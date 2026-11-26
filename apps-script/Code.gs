@@ -1,0 +1,203 @@
+/**
+ * DataSense — Google Apps Script รับข้อมูลจากเว็บลง Google Sheets (3 ชีต)
+ *   Progress : การเข้าเรียน/เวลา/แบบฝึกหัดรายคาบ (อัปเดตแถวเดิมถ้า uid + คาบ ซ้ำ)
+ *   Tests    : ผลแบบทดสอบก่อน/หลังเรียน (1 แถวต่อ 1 ครั้งที่ส่ง; id ซ้ำจะไม่เพิ่ม)
+ *   Survey   : แบบประเมินความพึงพอใจ (1 แถวต่อ 1 ครั้งที่ส่ง)
+ * วิธีติดตั้งดูที่ docs/คู่มือติดตั้ง-GoogleSheets.md
+ *
+ * เว็บส่งข้อมูลแบบ POST (text/plain) ที่มีฟิลด์ type = 'progress' (หรือไม่มี) | 'test' | 'survey'
+ * ครูดึงข้อมูลกลับด้วย GET ?action=read&tk=<TEACHER_KEY> (ต้องตั้ง TEACHER_KEY ก่อน)
+ */
+var SECRET_KEY = '';      // ใส่รหัสเดียวกับ key ใน js/config.js (ว่างไว้ = ไม่ตรวจ)
+var CLASS_PUBLIC = true;  // true = หน้า "ข้อมูลของห้องเรา" ดึงข้อมูลห้องแบบไม่ระบุชื่อได้ (ไม่มี uid/ชื่อ) · false = ปิด
+var BOARD_PUBLIC = true;  // true = หน้า "ตารางคะแนนประจำสัปดาห์" ดึงอันดับได้ (เฉพาะชื่อเล่น ห้อง XP ของคนที่สมัครใจ) · false = ปิด
+var TEACHER_KEY = '';     // รหัสสำหรับให้หน้าครูดึงข้อมูล (ว่างไว้ = ปิดการดึงข้อมูล ปลอดภัยที่สุด)
+
+var SHEETS = {
+  Progress: ['uid', 'ชื่อ', 'เลขที่', 'ห้อง', 'คาบ (0=หน้าแรก)', 'เวลาเรียน (วินาที)', 'เวลาเรียน (นาที)',
+    'จำนวนครั้งที่เข้า', 'ลองทำเองถูก', 'ลองทำเองทั้งหมด', 'คะแนนเช็กความเข้าใจ', 'เต็มเช็กความเข้าใจ', 'เรียนจบ (1=จบ)', 'บันทึกล่าสุด', 'ฝึกเพิ่มถูก', 'ฝึกเพิ่มทั้งหมด'],
+  Tests: ['id', 'เวลาส่ง', 'uid', 'ชื่อ', 'เลขที่', 'ห้อง', 'ชนิด (pre/post)', 'คะแนน', 'เต็ม', 'คำตอบ (A-D)', 'เวลาที่ใช้ (วินาที)', 'รายหัวข้อ (JSON)'],
+  ClassData: ['uid', 'เวลา', 'ห้อง', 'ส่วนสูง (ซม.)', 'เวลานอน (ชม.)', 'เวลาหน้าจอ (ชม.)', 'เวลาเดินทาง (นาที)', 'ค่าใช้จ่ายต่อวัน (บาท)'],
+  Weekly: ['uid', 'สัปดาห์ (วันจันทร์)', 'ชื่อเล่น', 'ห้อง', 'XP สัปดาห์นี้', 'XP รวม', 'ระดับ', 'อัปเดตล่าสุด'],
+  Confused: ['uid', 'คาบ', 'ตัวอย่าง (id)', 'ขั้นที่', 'ชื่อขั้น', 'ติดอยู่ (1/0)', 'อัปเดตล่าสุด'],
+  Survey: ['id', 'เวลาส่ง', 'uid', 'ชื่อ', 'เลขที่', 'ห้อง', 'ค่าเฉลี่ย', 'คะแนนรายข้อ (JSON)', 'สิ่งที่ชอบ', 'สิ่งที่ควรปรับปรุง']
+};
+
+function getSheet_(name) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sh.getLastRow() === 0) {
+    var h = SHEETS[name];
+    sh.appendRow(h);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, h.length).setFontWeight('bold').setBackground('#dbeafe');
+  }
+  textFormat_(sh, name);
+  return sh;
+}
+
+// Google Sheets แปลงข้อความอย่าง "6/9" เป็นวันที่ให้เอง (ห้อง 6/9 → 5 ก.ย.) จึงตั้งคอลัมน์ที่เป็นข้อความให้เป็น "ข้อความธรรมดา" (ทำครั้งเดียวต่อแผ่น)
+var TEXT_COLS = ['uid', 'id', 'ชื่อ', 'ห้อง', 'ชื่อเล่น', 'ตัวอย่าง (id)', 'ชื่อขั้น'];
+// ค่าที่หน้าตาเหมือนวันที่/ตัวเลข (เช่น ห้อง 6/9) ใส่เครื่องหมาย ' นำหน้า เพื่อบังคับให้ Sheets เก็บเป็นข้อความ
+function t_(v) {
+  v = String(v === undefined || v === null ? '' : v);
+  return /^[0-9/.:-]+$/.test(v) ? "'" + v : v;
+}
+function textFormat_(sh, name) {
+  var props = PropertiesService.getScriptProperties(), k = 'fmt1_' + name;
+  if (props.getProperty(k)) return;
+  SHEETS[name].forEach(function (c, i) {
+    if (TEXT_COLS.indexOf(c) >= 0) sh.getRange(1, i + 1, sh.getMaxRows(), 1).setNumberFormat('@');
+  });
+  props.setProperty(k, '1');
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);                       // กันหลายคนเขียนพร้อมกันแล้วแถวซ้อน
+  try {
+    var d = JSON.parse(e.postData.contents);
+    if (SECRET_KEY && d.key !== SECRET_KEY) return out_({ ok: false, error: 'bad key' });
+    var type = d.type || 'progress';
+    if (type === 'test') saveTest_(d);
+    else if (type === 'survey') saveSurvey_(d);
+    else if (type === 'classdata') saveClass_(d);
+    else if (type === 'xp') saveXp_(d);
+    else if (type === 'confused') saveConfused_(d);
+    else saveProgress_(d);
+    return out_({ ok: true });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function saveProgress_(d) {
+  var sh = getSheet_('Progress');
+  var row = [d.uid, d.name, d.number, t_(d.room), d.lesson, d.seconds, Math.round(d.seconds / 6) / 10,
+    d.visits, d.practiceCorrect, d.practiceTotal, d.quizScore, d.quizTotal, d.done, new Date(), d.drillCorrect || 0, d.drillTotal || 0];
+  var last = sh.getLastRow(), target = 0;
+  if (last > 1) {
+    var keys = sh.getRange(2, 1, last - 1, 5).getValues();     // คอลัมน์ uid..คาบ
+    for (var i = 0; i < keys.length; i++) {
+      if (String(keys[i][0]) === String(d.uid) && Number(keys[i][4]) === Number(d.lesson)) { target = i + 2; break; }
+    }
+  }
+  if (target) sh.getRange(target, 1, 1, row.length).setValues([row]);
+  else sh.appendRow(row);
+}
+
+function hasId_(sh, id) {
+  var last = sh.getLastRow();
+  if (last < 2) return false;
+  var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(id)) return true;
+  return false;
+}
+
+function saveTest_(d) {
+  var sh = getSheet_('Tests');
+  if (hasId_(sh, d.id)) return;                                // ส่งซ้ำ (เช่น retry) ไม่เพิ่มแถว
+  sh.appendRow([d.id, new Date(), d.uid, d.name, d.number, t_(d.room), d.mode, d.score, d.total, d.answers, d.seconds, JSON.stringify(d.topics || {})]);
+}
+
+// ข้อมูลของห้อง: ไม่เก็บชื่อ/เลขที่ มี uid สุ่มไว้เพื่ออัปเดตแถวเดิมเมื่อนักเรียนแก้ไข (1 คน = 1 แถว)
+function saveClass_(d) {
+  var sh = getSheet_('ClassData');
+  var row = [d.uid, new Date(), t_(d.room), d.height === undefined ? '' : d.height, d.sleep === undefined ? '' : d.sleep, d.screen === undefined ? '' : d.screen,
+    d.commute === undefined ? '' : d.commute, d.spend === undefined ? '' : d.spend];
+  var last = sh.getLastRow(), target = 0;
+  if (last > 1) {
+    var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(d.uid)) { target = i + 2; break; }
+  }
+  if (target) sh.getRange(target, 1, 1, row.length).setValues([row]);
+  else sh.appendRow(row);
+}
+
+// ตารางคะแนนรายสัปดาห์: 1 แถวต่อ 1 คนต่อ 1 สัปดาห์ (uid + week) ส่ง hide = ลบแถวทั้งหมดของ uid นี้ (เมื่อนักเรียนเลิกเข้าร่วม)
+function saveXp_(d) {
+  var sh = getSheet_('Weekly');
+  var last = sh.getLastRow(), keys = last > 1 ? sh.getRange(2, 1, last - 1, 2).getValues() : [];
+  if (d.hide) {
+    for (var i = keys.length - 1; i >= 0; i--) if (String(keys[i][0]) === String(d.uid)) sh.deleteRow(i + 2);
+    return;
+  }
+  var nick = String(d.nick || '').replace(/[\r\n]/g, ' ').slice(0, 20);
+  var wx = Math.max(0, Number(d.weekXp) || 0), tx = Math.max(0, Number(d.totalXp) || 0);
+  if (!nick || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.week))) return;
+  var row = [d.uid, String(d.week), nick, t_(String(d.room || '').slice(0, 10)), wx, tx, String(d.level || ''), new Date()], target = 0;
+  for (var j = 0; j < keys.length; j++) {
+    if (String(keys[j][0]) === String(d.uid) && wk_(keys[j][1]) === String(d.week)) { target = j + 2; break; }
+  }
+  if (target) sh.getRange(target, 1, 1, row.length).setValues([row]);
+  else sh.appendRow(row);
+}
+
+// ปุ่ม "ไม่เข้าใจขั้นนี้" (ไม่ระบุชื่อ): 1 แถวต่อ 1 คนต่อ 1 ขั้น · flag 1 = ติดอยู่, 0 = ยกเลิก
+function saveConfused_(d) {
+  var sh = getSheet_('Confused');
+  var lesson = Number(d.lesson) || 0, step = Number(d.step) || 0, ex = String(d.ex || '').slice(0, 20);
+  if (!lesson || !step || !ex) return;
+  var last = sh.getLastRow(), keys = last > 1 ? sh.getRange(2, 1, last - 1, 4).getValues() : [];
+  var row = [d.uid, lesson, ex, step, String(d.title || '').replace(/[\r\n]/g, ' ').slice(0, 80), d.flag ? 1 : 0, new Date()], target = 0;
+  for (var i = 0; i < keys.length; i++) {
+    if (String(keys[i][0]) === String(d.uid) && Number(keys[i][1]) === lesson && String(keys[i][2]) === ex && Number(keys[i][3]) === step) { target = i + 2; break; }
+  }
+  if (target) sh.getRange(target, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+}
+
+function saveSurvey_(d) {
+  var sh = getSheet_('Survey');
+  if (hasId_(sh, d.id)) return;
+  sh.appendRow([d.id, new Date(), d.uid, d.name, d.number, t_(d.room), d.mean, JSON.stringify(d.scores || []), d.liked, d.improve]);
+}
+
+/**
+ * GET
+ *  - ไม่มีพารามิเตอร์: ตรวจว่าสคริปต์ทำงาน (ไม่เปิดเผยข้อมูลนักเรียน)
+ *  - ?action=read&tk=<TEACHER_KEY>: คืนข้อมูลทั้ง 3 ชีตเป็น JSON ให้หน้าครู (ต้องตั้ง TEACHER_KEY และรหัสตรงกัน)
+ */
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.action === 'class') {                                  // ข้อมูลห้องแบบไม่ระบุชื่อ (เฉพาะตัวเลข)
+    if (!CLASS_PUBLIC) return out_({ ok: false, error: 'disabled' });
+    return out_({ ok: true, rows: rows_('ClassData').map(function (r) { return { room: r[2], height: r[3], sleep: r[4], screen: r[5], commute: r[6], spend: r[7] }; }) });
+  }
+  if (p.action === 'board') {                                  // อันดับ XP รายสัปดาห์ (ไม่มี uid)
+    if (!BOARD_PUBLIC) return out_({ ok: false, error: 'disabled' });
+    return out_({ ok: true, rows: rows_('Weekly').map(function (r) { return { week: wk_(r[1]), nick: r[2], room: r[3], weekXp: r[4], totalXp: r[5], level: r[6] }; }) });
+  }
+  if (p.action !== 'read') return out_({ ok: true, message: 'DataSense endpoint is running' });
+  if (!TEACHER_KEY || p.tk !== TEACHER_KEY) return out_({ ok: false, error: 'unauthorized' });
+  var tests = rows_('Tests').map(function (r) {
+    return { id: r[0], at: toIso_(r[1]), uid: r[2], name: r[3], number: r[4], room: r[5], mode: r[6], score: r[7], total: r[8], answers: r[9], seconds: r[10], topics: r[11] };
+  });
+  var surveys = rows_('Survey').map(function (r) {
+    return { id: r[0], at: toIso_(r[1]), uid: r[2], name: r[3], number: r[4], room: r[5], mean: r[6], scores: r[7], liked: r[8], improve: r[9] };
+  });
+  var progress = rows_('Progress').map(function (r) {
+    var o = {};
+    SHEETS.Progress.forEach(function (h, i) { o[h] = r[i] instanceof Date ? toIso_(r[i]) : r[i]; });
+    return o;
+  });
+  var confused = rows_('Confused').map(function (r) { return { uid: r[0], lesson: r[1], ex: r[2], step: r[3], title: r[4], flag: r[5] }; });
+  return out_({ ok: true, tests: tests, surveys: surveys, progress: progress, confused: confused });
+}
+
+// Google Sheets แปลงข้อความรูปแบบ yyyy-mm-dd เป็นวันที่ให้เอง จึงแปลงกลับเป็นข้อความก่อนเทียบ/ส่งออก
+function wk_(v) {
+  return v instanceof Date ? Utilities.formatDate(v, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), 'yyyy-MM-dd') : String(v);
+}
+
+function rows_(name) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, SHEETS[name].length).getValues();
+}
+function toIso_(v) { return v instanceof Date ? v.toISOString() : String(v); }
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}

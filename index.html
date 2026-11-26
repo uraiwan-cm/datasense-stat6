@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DataSense สถิติ ม.6 | เรียนบทที่ 3 เรื่อง การนำเสนอและการวิเคราะห์ข้อมูลเชิงปริมาณ</title>
+  <meta name="description" content="เว็บไซต์การเรียนรู้ออนไลน์ บทที่ 3 เรื่อง การนำเสนอและการวิเคราะห์ข้อมูลเชิงปริมาณ สำหรับนักเรียน ม.6 ภาคเรียนที่ 2 ครบ 14 คาบ">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/effects.css">
+  <script>
+    /* ตั้งโหมดมืด/สว่างก่อนวาดหน้า ป้องกันจอกะพริบ */
+    try { var t = JSON.parse(localStorage.getItem('ds6.theme')); if (!t && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; document.documentElement.setAttribute('data-theme', t || 'light'); } catch (e) {}
+  </script>
+</head>
+<body data-page="home" data-base="">
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <span class="floaty f1" aria-hidden="true">📊</span><span class="floaty f2" aria-hidden="true">📦</span><span class="floaty f3" aria-hidden="true">🎯</span><span class="floaty f4" aria-hidden="true">✨</span>
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <span class="school-pill rise" style="--d:0"><img src="assets/school-logo.png" alt="" width="28" height="28"> โรงเรียนบุรีรัมย์พิทยาคม</span><br>
+          <span class="eyebrow rise" style="--d:1">สถิติ ม.6 ภาคเรียนที่ 2 · 14 คาบ</span>
+          <h1 class="rise" style="--d:2">เข้าใจข้อมูล <em>อ่านให้ออก วิเคราะห์ให้เป็น</em></h1>
+          <p class="lead rise" style="--d:3">เรียนบทที่ 3 เรื่อง การนำเสนอและการวิเคราะห์ข้อมูลเชิงปริมาณ ด้วยตัวเองได้ทีละคาบ อ่านแล้วเหมือนมีครูนั่งสอนอยู่ข้าง ๆ มีตัวอย่างละเอียดทุกขั้นตอน แบบฝึกหัดตรวจให้ทันที และเครื่องมือช่วยคิด</p>
+          <div class="hero-cta rise" style="--d:4">
+            <a class="btn btn-primary" href="lessons/lesson-01.html">🚀 เริ่มเรียนคาบที่ 1</a>
+            <a class="btn btn-ghost" href="#path">🗺️ ดูแผนการเรียนรู้</a>
+          </div>
+          <div class="hero-stats rise" style="--d:5">
+            <div><b data-count="14">0</b><span>คาบเรียน</span></div>
+            <div><b id="stat-ready" data-count="1">0</b><span>คาบที่เปิดแล้ว</span></div>
+            <div><b data-count="20">0</b><span>ข้อสอบก่อน/หลังเรียน</span></div>
+          </div>
+        </div>
+        <figure class="mock" aria-label="ตัวอย่างแผนภาพกล่องและฮิสโทแกรม">
+          <div class="mock-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <svg viewBox="0 0 420 300" role="img" aria-label="ภาพตัวอย่างฮิสโทแกรมและแผนภาพกล่อง">
+            <defs>
+              <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+              <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9a8d4"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+            </defs>
+            <g stroke="var(--border)"><line x1="30" y1="20" x2="30" y2="170"/><line x1="30" y1="170" x2="400" y2="170"/></g>
+            <rect x="40" y="130" width="46" height="40" rx="6" fill="url(#gb)"/>
+            <rect x="90" y="95" width="46" height="75" rx="6" fill="url(#gb)"/>
+            <rect x="140" y="40" width="46" height="130" rx="6" fill="url(#gp)"/>
+            <rect x="190" y="62" width="46" height="108" rx="6" fill="url(#gb)"/>
+            <rect x="240" y="105" width="46" height="65" rx="6" fill="url(#gb)"/>
+            <rect x="290" y="140" width="46" height="30" rx="6" fill="url(#gb)"/>
+            <rect x="340" y="156" width="46" height="14" rx="6" fill="url(#gb)"/>
+            <g class="dp-tick" fill="var(--muted)" font-size="11"><text x="52" y="188">10</text><text x="102" y="188">20</text><text x="152" y="188">30</text><text x="202" y="188">40</text><text x="252" y="188">50</text></g>
+            <!-- box plot -->
+            <g stroke="var(--text)" stroke-width="2.4" stroke-linecap="round">
+              <line x1="60" y1="244" x2="130" y2="244"/><line x1="300" y1="244" x2="360" y2="244"/>
+              <line x1="60" y1="232" x2="60" y2="256"/><line x1="360" y1="232" x2="360" y2="256"/>
+            </g>
+            <rect x="130" y="226" width="170" height="36" rx="8" fill="url(#gb)" opacity=".92"/>
+            <line x1="205" y1="226" x2="205" y2="262" stroke="#fff" stroke-width="3.5"/>
+            <circle cx="392" cy="244" r="5" fill="#ec4899"/>
+            <text x="30" y="290" font-size="12" fill="var(--muted)">Min · Q1 · Q2 · Q3 · Max · ค่าผิดปกติ</text>
+          </svg>
+          <figcaption>ฮิสโทแกรมและ Box Plot ที่จะได้ฝึกวาดและอ่านในคอร์สนี้</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- แถบคำศัพท์เลื่อน -->
+    <div class="marquee" aria-hidden="true"><div class="marquee-track">
+      <span>แผนภาพจุด</span><span>ต้น-ใบ</span><span>ฮิสโทแกรม</span><span>Box Plot</span><span>ค่าเฉลี่ย</span><span>มัธยฐาน</span><span>ฐานนิยม</span><span>IQR</span><span>ส่วนเบี่ยงเบนมาตรฐาน</span><span>C.V.</span>
+      <span>แผนภาพจุด</span><span>ต้น-ใบ</span><span>ฮิสโทแกรม</span><span>Box Plot</span><span>ค่าเฉลี่ย</span><span>มัธยฐาน</span><span>ฐานนิยม</span><span>IQR</span><span>ส่วนเบี่ยงเบนมาตรฐาน</span><span>C.V.</span>
+    </div></div>
+
+    <!-- ความก้าวหน้าของฉัน -->
+    <section class="section me-section" id="me">
+      <div class="container">
+        <div class="me-box reveal">
+          <div class="me-head"><div><h2>ความก้าวหน้า<em>ของฉัน</em></h2><p id="me-who" class="me-who"></p></div>
+            <button class="btn btn-ghost btn-sm" type="button" id="me-csv">⬇️ ดาวน์โหลดสถิติของฉัน (CSV)</button></div>
+          <div class="me-grid" id="me-stats"></div>
+          <h3 class="me-sub">ระดับและเหรียญรางวัล</h3>
+          <div id="rewards-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- คุณจะได้เรียนอะไร -->
+    <section class="section" id="learn">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">เนื้อหา</span>
+          <h2>คุณจะได้เรียน<em>อะไรบ้าง</em></h2>
+          <p>แบ่งเป็น 4 กลุ่ม เรียงจากการเห็นภาพของข้อมูล ไปจนถึงการวิเคราะห์ข้อมูลจริง</p>
+        </div>
+        <div class="cards" id="groups"></div>
+      </div>
+    </section>
+
+    <!-- แผนที่การเรียนรู้ -->
+    <section class="section alt" id="path">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">LEARNING PATH</span>
+          <h2>แผนที่<em>การเรียนรู้</em> 14 คาบ</h2>
+          <p>เรียนตามลำดับจะเข้าใจง่ายที่สุด ระบบจำความคืบหน้าของคุณไว้ในเบราว์เซอร์เครื่องนี้</p>
+        </div>
+        <div class="overall reveal" id="overall-wrap" role="progressbar" aria-label="ความคืบหน้ารวม" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="overall-top"><span>ความคืบหน้ารวม</span><span id="overall-text">เรียนจบแล้ว 0 จาก 14 คาบ</span></div>
+          <div class="bar"><i id="overall-bar"></i></div>
+        </div>
+        <div id="path-list"></div>
+      </div>
+    </section>
+
+    <!-- เครื่องมือช่วยคิด -->
+    <section class="section" id="tools">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">ใช้ได้เลย</span>
+          <h2>เครื่องมือ<em>ช่วยคิด</em></h2>
+          <p>ใส่ข้อมูลของตัวเอง แล้วดูกราฟและวิธีคิดทีละขั้น ใช้ตรวจคำตอบหรือทำโครงงานได้</p>
+        </div>
+        <div class="cards">
+          <a class="card tool-card hoverable reveal" href="tools/graph.html"><span class="emoji" aria-hidden="true">📈</span><h3>เครื่องสร้างกราฟ</h3><p>พิมพ์ข้อมูล แล้วได้แผนภาพจุด ต้น-ใบ ฮิสโทแกรม และ Box Plot ทันที</p></a>
+          <a class="card tool-card hoverable reveal" href="tools/calculator.html"><span class="emoji" aria-hidden="true">🧮</span><h3>เครื่องคำนวณสถิติ</h3><p>ได้ค่าเฉลี่ย มัธยฐาน s² s C.V. พร้อมแสดงวิธีทำทีละขั้น</p></a>
+          <a class="card tool-card hoverable reveal" href="tools/compare.html"><span class="emoji" aria-hidden="true">⚖️</span><h3>เปรียบเทียบข้อมูลสองชุด</h3><p>กล่องคู่ ตารางเทียบ และประโยคอ่านผล</p></a>
+          <a class="card tool-card hoverable reveal" href="tools/grouped.html"><span class="emoji" aria-hidden="true">📋</span><h3>ตารางแจกแจงความถี่</h3><p>กรอกชั้นและความถี่ แล้วคำนวณค่าสถิติจากตาราง</p></a>
+          <a class="card tool-card hoverable reveal" href="tools/outlier.html"><span class="emoji" aria-hidden="true">🎚️</span><h3>ตัวเลื่อนค่าผิดปกติ</h3><p>ลากค่าผิดปกติ 1 ค่า แล้วดูว่าค่าเฉลี่ย มัธยฐาน และ s เปลี่ยนอย่างไร</p></a>
+          <a class="card tool-card hoverable reveal" href="classdata.html"><span class="emoji" aria-hidden="true">🏫</span><h3>ข้อมูลของห้องเรา</h3><p>กรอกส่วนสูง เวลานอน ฯลฯ แบบไม่ระบุชื่อ แล้ววิเคราะห์ข้อมูลจริงของทั้งห้อง</p></a>
+          <a class="card tool-card hoverable reveal" href="review.html"><span class="emoji" aria-hidden="true">🔁</span><h3>ทบทวนข้อที่ผิดบ่อย</h3><p>ข้อที่เคยตอบผิดมารวมให้ลองใหม่ + การ์ดสรุปทุกคาบ</p></a>
+          <a class="card tool-card hoverable reveal" href="formula.html"><span class="emoji" aria-hidden="true">📐</span><h3>สรุปสูตรทุกคาบ</h3><p>รวมสูตรทั้งหมดไว้หน้าเดียว พิมพ์เป็นใบสรุปได้</p></a>
+          <a class="card tool-card hoverable reveal" href="assessment.html"><span class="emoji" aria-hidden="true">📝</span><h3>ทดสอบและประเมิน</h3><p>แบบทดสอบก่อน–หลังเรียน 20 ข้อ และแบบประเมินความพึงพอใจ</p></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section alt" id="faq">
+      <div class="container">
+        <div class="section-head reveal"><span class="eyebrow">FAQ</span><h2>คำถามที่<em>พบบ่อย</em></h2></div>
+        <div class="faq reveal">
+          <details><summary>ต้องสมัครสมาชิกหรือติดตั้งโปรแกรมไหม</summary><p>ไม่ต้อง เปิดเว็บแล้วเรียนได้เลย ใช้ได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์</p></details>
+          <details><summary>ความคืบหน้าของฉันถูกเก็บไว้ที่ไหน</summary><p>เก็บไว้ในเบราว์เซอร์ของเครื่องที่ใช้เรียน ถ้าเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์ ความคืบหน้าจะหายไป</p></details>
+          <details><summary>ควรเรียนคาบไหนก่อน</summary><p>เรียงตามลำดับคาบที่ 1 ถึง 14 จะเข้าใจง่ายที่สุด เพราะแต่ละคาบต่อยอดจากคาบก่อนหน้า</p></details>
+          <details><summary>ทำแบบฝึกหัดผิดแล้วเกิดอะไรขึ้น</summary><p>ไม่มีผลเสียใด ๆ ลองคิดใหม่ได้ไม่จำกัดครั้ง และกดดูเฉลยวิธีคิดได้ทุกข้อ</p></details>
+          <details><summary>ใช้โหมดมืดได้ไหม</summary><p>ได้ กดปุ่ม 🌙 มุมขวาบนของหน้าเว็บ</p></details>
+        </div>
+      </div>
+    </section>
+    <!-- ผู้จัดทำ -->
+    <section class="section" id="author">
+      <div class="container author reveal">
+        <div class="author-text">
+          <span class="eyebrow">ผู้จัดทำ</span>
+          <h2>ครูอุไรวรรณ <em>คำเมือง</em></h2>
+          <p>กลุ่มสาระการเรียนรู้คณิตศาสตร์ โรงเรียนบุรีรัมย์พิทยาคม</p>
+          <p class="muted">จัดทำเว็บไซต์นี้เพื่อให้นักเรียน ม.6 เรียนสถิติบทที่ 3 ได้ทีละขั้น ลองทำเอง และตรวจคำตอบได้ทันที ขอให้สนุกกับการวิเคราะห์ข้อมูลนะคะ 😊</p>
+        </div>
+        <div class="author-photos">
+          <figure><img src="assets/teacher-1.webp" alt="ครูอุไรวรรณ คำเมือง ยิ้มในชุดข้าราชการครู ภาพถ่ายหน้าตรง" loading="lazy" width="1065" height="1476"></figure>
+          <figure><img src="assets/teacher-2.webp" alt="ครูอุไรวรรณ คำเมือง ยืนประสานมือยิ้มในชุดข้าราชการครู" loading="lazy" width="1068" height="1472"></figure>
+          </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/rewards.js"></script>
+</body>
+</html>

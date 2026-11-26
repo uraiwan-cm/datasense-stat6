@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สรุปสูตร | DataSense</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/effects.css">
+  <link rel="stylesheet" href="css/tools.css">
+  <script>
+    try { var t = JSON.parse(localStorage.getItem('ds6.theme')); if (!t && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; document.documentElement.setAttribute('data-theme', t || 'light'); } catch (e) {}
+  </script>
+</head>
+<body data-page="formula" data-base="">
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
+  <header id="site-header"></header>
+  <div class="page-hero"><div class="container"><div class="crumbs"><a href="index.html">หน้าแรก</a></div><h1>สรุปสูตรทุกคาบ</h1><p>รวบรวมสูตรของบทที่ 3 การนำเสนอและการวิเคราะห์ข้อมูลเชิงปริมาณ ม.6 ไว้ในหน้าเดียว พร้อมวิธีใช้สั้น ๆ กดพิมพ์เป็นใบสรุปได้</p></div></div>
+  <main id="main" class="tool-main"><div class="container">
+    <div class="no-print" style="margin-bottom:14px"><button class="btn btn-ghost btn-sm" type="button" onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF</button></div>
+    <h2 class="f-group">ตารางแจกแจงความถี่</h2>
+    <div class="formula-grid">
+      <article class="f-card"><h3>ความกว้างชั้น</h3><div class="tex">$$I=\dfrac{\text{ค่าสูงสุด}-\text{ค่าต่ำสุด}}{\text{จำนวนชั้น}}\ (\text{ปัดขึ้น})$$</div><p>ขีดจำกัดชั้นถัดไป = ขีดจำกัดล่างชั้นก่อน + I</p><span class="lesson-tag">คาบที่ 2</span></article>
+      <article class="f-card"><h3>ขอบชั้น</h3><div class="tex">$$\text{ขอบล่าง}=\text{ขีดจำกัดล่าง}-\dfrac{\text{ช่องว่าง}}{2}\quad \text{ขอบบน}=\text{ขีดจำกัดบน}+\dfrac{\text{ช่องว่าง}}{2}$$</div><p>ข้อมูลจำนวนเต็มช่องว่างคือ 1 (∓0.5) ทศนิยม 1 ตำแหน่งคือ 0.1 (∓0.05)</p><span class="lesson-tag">คาบที่ 2</span></article>
+      <article class="f-card"><h3>จุดกึ่งกลางชั้น และร้อยละ</h3><div class="tex">$$x=\dfrac{\text{ขีดจำกัดล่าง}+\text{ขีดจำกัดบน}}{2}\qquad \text{ร้อยละ}=\dfrac{f}{N}\times100$$</div><p>ความถี่สะสม = ผลบวกความถี่ตั้งแต่ชั้นแรกถึงชั้นนั้น</p><span class="lesson-tag">คาบที่ 2</span></article>
+    </div>
+    <h2 class="f-group">แผนภาพกล่อง</h2>
+    <div class="formula-grid">
+      <article class="f-card"><h3>ควอร์ไทล์ (ข้อมูลดิบ เรียงน้อยไปมาก)</h3><div class="tex">$$Q_r \text{ อยู่ตำแหน่ง } \dfrac{r(N+1)}{4}$$</div><p>ถ้าตำแหน่งไม่เป็นจำนวนเต็ม ให้เทียบสัดส่วนระหว่างค่าสองตัวที่ขนาบ</p><span class="lesson-tag">คาบที่ 3</span></article>
+      <article class="f-card"><h3>ค่าผิดปกติ</h3><div class="tex">$$IQR=Q_3-Q_1\qquad \text{รั้วล่าง}=Q_1-1.5\,IQR\quad \text{รั้วบน}=Q_3+1.5\,IQR$$</div><p>ข้อมูลนอกรั้วถือเป็นค่าผิดปกติ</p><span class="lesson-tag">คาบที่ 3</span></article>
+      <article class="f-card"><h3>ค่าห้าตัว</h3><div class="tex">$$\text{Min},\ Q_1,\ Q_2(=\text{มัธยฐาน}),\ Q_3,\ \text{Max}$$</div><p>เส้นหนวดลากถึงค่าที่อยู่ในรั้วไกลสุด</p><span class="lesson-tag">คาบที่ 3</span></article>
+    </div>
+    <h2 class="f-group">ค่ากลาง</h2>
+    <div class="formula-grid">
+      <article class="f-card"><h3>ค่าเฉลี่ยเลขคณิต</h3><div class="tex">$$\bar{x}=\dfrac{\sum x}{n}\qquad \mu=\dfrac{\sum x}{N}$$</div><p>ได้รับผลจากค่าผิดปกติมาก</p><span class="lesson-tag">คาบที่ 4</span></article>
+      <article class="f-card"><h3>ค่าเฉลี่ยจากตารางความถี่ / ถ่วงน้ำหนัก</h3><div class="tex">$$\bar{x}=\dfrac{\sum fx}{N}\qquad \bar{x}_w=\dfrac{\sum wx}{\sum w}$$</div><p>x คือจุดกึ่งกลางชั้น (ตาราง) หรือค่าของแต่ละรายการ (ถ่วงน้ำหนัก)</p><span class="lesson-tag">คาบที่ 4</span></article>
+      <article class="f-card"><h3>มัธยฐาน (ข้อมูลดิบ)</h3><div class="tex">$$\text{ตำแหน่ง}=\dfrac{N+1}{2}$$</div><p>N คู่ → เฉลี่ยค่าสองตัวกลาง</p><span class="lesson-tag">คาบที่ 5</span></article>
+      <article class="f-card"><h3>มัธยฐาน (ตารางความถี่)</h3><div class="tex">$$Med=L+I\left(\dfrac{\frac{N}{2}-F}{f}\right)$$</div><p>L = ขอบล่างของชั้นที่มีมัธยฐาน F = ความถี่สะสมก่อนชั้นนั้น f = ความถี่ของชั้นนั้น</p><span class="lesson-tag">คาบที่ 5</span></article>
+      <article class="f-card"><h3>ฐานนิยม (ตารางความถี่)</h3><div class="tex">$$Mode=L+I\left(\dfrac{d_1}{d_1+d_2}\right)$$</div><p>d₁ = f ชั้นฐานนิยม − f ชั้นก่อนหน้า, d₂ = f ชั้นฐานนิยม − f ชั้นถัดไป</p><span class="lesson-tag">คาบที่ 5</span></article>
+    </div>
+    <h2 class="f-group">การวัดการกระจาย</h2>
+    <div class="formula-grid">
+      <article class="f-card"><h3>พิสัยและ IQR</h3><div class="tex">$$R=\text{สูงสุด}-\text{ต่ำสุด}\qquad IQR=Q_3-Q_1$$</div><p>IQR วัดความกว้างของข้อมูลช่วงกลาง 50%</p><span class="lesson-tag">คาบที่ 6</span></article>
+      <article class="f-card"><h3>ควอร์ไทล์ (ตารางความถี่)</h3><div class="tex">$$Q_r=L+I\left(\dfrac{\frac{rN}{4}-F}{f}\right)$$</div><p>ใช้วิธีเดียวกับมัธยฐาน แต่ใช้ตำแหน่ง rN/4</p><span class="lesson-tag">คาบที่ 6</span></article>
+      <article class="f-card"><h3>ความแปรปรวนและส่วนเบี่ยงเบนมาตรฐาน (ข้อมูลดิบ)</h3><div class="tex">$$\sigma^2=\dfrac{\sum(x-\mu)^2}{N}\qquad s^2=\dfrac{\sum(x-\bar{x})^2}{n-1}\qquad \sigma=\sqrt{\sigma^2},\ s=\sqrt{s^2}$$</div><p>σ ใช้เมื่อมีข้อมูลทั้งหมด (ประชากร) s ใช้เมื่อเป็นตัวอย่าง</p><span class="lesson-tag">คาบที่ 7</span></article>
+      <article class="f-card"><h3>สูตรลัดของความแปรปรวน</h3><div class="tex">$$\sigma^2=\dfrac{\sum x^2}{N}-\mu^2$$</div><p>สะดวกเมื่อใช้เครื่องคิดเลข</p><span class="lesson-tag">คาบที่ 7</span></article>
+      <article class="f-card"><h3>ส่วนเบี่ยงเบนมาตรฐาน (ตารางความถี่)</h3><div class="tex">$$\sigma^2=\dfrac{\sum fx^2}{N}-\mu^2\qquad \sigma=\sqrt{\sigma^2}$$</div><p>x คือจุดกึ่งกลางชั้น</p><span class="lesson-tag">คาบที่ 8</span></article>
+      <article class="f-card"><h3>สัมประสิทธิ์การแปรผัน</h3><div class="tex">$$C.V.=\dfrac{\sigma}{\mu}\times100\ (\%)$$</div><p>ค่าน้อยกว่า = กระจายน้อยกว่าเมื่อเทียบกับระดับค่าเฉลี่ย ใช้เทียบข้อมูลต่างหน่วย</p><span class="lesson-tag">คาบที่ 9</span></article>
+    </div>
+    <h2 class="f-group">การเปลี่ยนข้อมูลและเลือกใช้สถิติ</h2>
+    <div class="formula-grid">
+      <article class="f-card"><h3>บวก/คูณข้อมูลด้วยค่าคงที่</h3><div class="tex">$$y=ax+b\ \Rightarrow\ \bar{y}=a\bar{x}+b,\ \ s_y=|a|\,s_x$$</div><p>บวกค่าคงที่ไม่เปลี่ยนการกระจาย คูณเปลี่ยนตามสัดส่วน</p><span class="lesson-tag">คาบที่ 10</span></article>
+      <article class="f-card"><h3>เลือกค่ากลาง</h3><div class="tex">$$\text{สมมาตร/ไม่มีค่าผิดปกติ}\to\bar{x},\ s\qquad \text{เบ้/มีค่าผิดปกติ}\to Med,\ IQR$$</div><p>ฐานนิยมใช้กับข้อมูลที่ต้องการ "ค่าที่พบบ่อยที่สุด"</p><span class="lesson-tag">คาบที่ 10</span></article>
+      <article class="f-card"><h3>เปรียบเทียบสองชุด</h3><div class="tex">$$\text{ระดับ: } \bar{x}\text{ หรือ } Med\qquad \text{เสถียรภาพ: } s,\ IQR,\ C.V.$$</div><p>ชุดที่ C.V. น้อยกว่าสม่ำเสมอกว่า</p><span class="lesson-tag">คาบที่ 11</span></article>
+    </div>
+  </div></main>
+  <footer id="site-footer"></footer>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/rewards.js"></script>
+  <script>document.addEventListener('ds:ready', function () { DS.renderMath(document.getElementById('main')); });</script>
+</body>
+</html>

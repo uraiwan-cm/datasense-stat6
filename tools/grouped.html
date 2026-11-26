@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ตารางแจกแจงความถี่ | DataSense</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/effects.css">
+  <link rel="stylesheet" href="../css/tools.css">
+  <script>
+    try { var t = JSON.parse(localStorage.getItem('ds6.theme')); if (!t && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; document.documentElement.setAttribute('data-theme', t || 'light'); } catch (e) {}
+  </script>
+</head>
+<body data-page="tool" data-tool="grouped" data-base="../">
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
+  <header id="site-header"></header>
+  <div class="page-hero"><div class="container">
+    <div class="crumbs"><a href="../index.html">หน้าแรก</a> › <a href="index.html">เครื่องมือช่วยคิด</a></div>
+    <h1>ตารางแจกแจงความถี่</h1><p>กรอกชั้นและความถี่ (หรือสร้างจากข้อมูลดิบ) เพื่อหาค่าเฉลี่ย มัธยฐาน ฐานนิยม ควอร์ไทล์ และ σ</p>
+  </div></div>
+  <main id="main" class="tool-main"><div class="container"><div class="tool-wrap two">
+    <section class="panel no-print" aria-label="ใส่ข้อมูล">
+    <h2>กรอกตาราง</h2>
+    <table class="cls-table"><thead><tr><th>ขีดจำกัดล่าง</th><th>ขีดจำกัดบน</th><th>ความถี่ f</th><th></th></tr></thead><tbody id="cls-body"></tbody></table>
+    <div class="row" style="margin-top:8px"><button class="btn btn-ghost btn-sm" id="add" type="button">＋ เพิ่มชั้น</button></div>
+    <label for="half">ชนิดข้อมูล (กำหนดขอบชั้น)</label>
+    <select id="half"><option value="0.5">จำนวนเต็ม (ขอบชั้น = ขีดจำกัด ∓ 0.5)</option><option value="0.05">ทศนิยม 1 ตำแหน่ง (∓ 0.05)</option></select>
+    <h3>หรือ สร้างตารางจากข้อมูลดิบ</h3>
+    <label for="raw">ข้อมูลดิบ</label><textarea id="raw" rows="3" spellcheck="false" placeholder="เช่น 3 7 12 14 18 ..."></textarea>
+    <div class="row"><div><label for="raw-s">ค่าเริ่มต้นชั้นแรก</label><input id="raw-s" type="number" step="any" placeholder="อัตโนมัติ"></div><div><label for="raw-w">ความกว้างชั้น</label><input id="raw-w" type="number" step="any" min="0.1" value="5"></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn btn-primary btn-sm" id="make" type="button">สร้างตาราง</button></div>
+    <div class="row no-print" style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="csv" type="button">⬇️ ดาวน์โหลด CSV</button><button class="btn btn-ghost btn-sm" id="print" type="button">🖨️ พิมพ์ / PDF</button></div></section>
+    <section class="panel" aria-live="polite"><h2>ผลลัพธ์และวิธีทำ</h2><div id="err" class="err" role="alert"></div><div id="out"></div></section>
+  </div></div></main>
+  <footer id="site-footer"></footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tracker.js"></script>
+  <script src="../js/rewards.js"></script>
+  <script src="../js/stats.js"></script>
+  <script src="../js/charts.js"></script>
+  <script src="../js/tools.js"></script>
+</body>
+</html>

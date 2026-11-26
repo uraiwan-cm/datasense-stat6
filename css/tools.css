@@ -1,0 +1,165 @@
+/* ==========================================================
+   tools.css — สไตล์สำหรับเครื่องมือช่วยคิด แบบทดสอบ แบบประเมิน และหน้าครู
+   ใช้ตัวแปรสีเดียวกับ style.css จึงรองรับโหมดมืดอัตโนมัติ
+   ========================================================== */
+.page-hero { background: var(--grad); color: #fff; padding: 40px 0 34px; }
+.page-hero h1 { font-family: var(--font-head); margin: 6px 0 6px; font-size: clamp(1.7rem, 4.5vw, 2.5rem); line-height: 1.25; color: #fff; }
+.page-hero p { margin: 0; max-width: 720px; opacity: .95; }
+.page-hero .crumbs { font-size: .9rem; opacity: .9; }
+.page-hero .crumbs a { color: #fff; text-decoration: underline; }
+.tool-main { padding: 28px 0 64px; }
+.tool-wrap { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 980px) { .tool-wrap.two { grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); align-items: start; } }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); }
+.panel h2 { font-family: var(--font-head); font-size: 1.15rem; margin: 0 0 10px; }
+.panel h3 { font-family: var(--font-head); font-size: 1.02rem; margin: 18px 0 8px; }
+.panel label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: .95rem; }
+.panel textarea, .panel input[type="text"], .panel input[type="number"], .panel select, .form-card input, .form-card textarea, .form-card select {
+  width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 10px 12px; min-height: 46px;
+}
+.panel textarea { min-height: 92px; resize: vertical; }
+.panel textarea:focus, .panel input:focus, .panel select:focus, .form-card input:focus, .form-card textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px var(--tip-bg); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.row > * { flex: 1 1 120px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.chip-btn { border: 2px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .92rem; cursor: pointer; min-height: 40px; }
+.chip-btn:hover { border-color: var(--pink); }
+.chip-btn[aria-pressed="true"], .chip-btn.on { background: var(--grad); color: #fff; border-color: transparent; }
+.hint { color: var(--muted); font-size: .92rem; margin: 6px 0 0; }
+.err { color: var(--bad); background: var(--bad-bg); border-radius: 10px; padding: 8px 12px; font-size: .95rem; margin: 8px 0; }
+.err:empty { display: none; }
+.kv { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.kv th, .kv td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: .96rem; }
+.kv th { color: var(--muted); font-weight: 500; width: 46%; }
+.kv td { font-weight: 700; font-variant-numeric: tabular-nums; }
+.kv td.chg-up { color: var(--pink-ink); } .kv td.chg-0 { color: var(--muted); font-weight: 500; }
+.result-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 10px 0 4px; }
+.stat-tile { background: var(--grad-soft); border-radius: 16px; padding: 12px 14px; }
+.stat-tile small { display: block; color: var(--muted); font-size: .85rem; }
+.stat-tile b { font-family: var(--font-head); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.step-list { counter-reset: st; display: grid; gap: 10px; margin: 8px 0; padding: 0; list-style: none; }
+.step-list li { counter-increment: st; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px 10px 50px; position: relative; font-size: .97rem; }
+.step-list li::before { content: counter(st); position: absolute; left: 12px; top: 10px; width: 28px; height: 28px; border-radius: 50%; background: var(--grad); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+.step-list li b { color: var(--pink-ink); }
+/* ไฮไลต์ที่มาของตัวเลขในสูตร (เครื่องมือตารางแจกแจงความถี่) */
+.hlt { font-weight: 700; color: var(--c); }
+.hl-steps li { cursor: pointer; transition: box-shadow .15s, border-color .15s; }
+.hl-steps li:hover, .hl-steps li:focus-visible, .hl-steps li.pinned { border-color: var(--pink-ink, #be185d); box-shadow: 0 0 0 3px rgba(190, 24, 93, .18); outline: none; }
+.hl-hint { margin: 4px 0 8px; }
+.data-table td.hl-cell, .stat-tile.hl-cell { position: relative; background: color-mix(in srgb, var(--c) 30%, transparent) !important; box-shadow: inset 0 0 0 2px var(--c); font-weight: 700; }
+.data-table td.hl-cell.hl-soft { background: color-mix(in srgb, var(--c) 13%, transparent) !important; box-shadow: none; font-weight: inherit; }
+.data-table td.hl-cell[style*="--c2"] { outline: 2px dashed var(--c2); outline-offset: -4px; }
+.data-table td.hl-cell[data-tag]:not(.hl-soft)::after, .stat-tile.hl-cell[data-tag]::after { content: attr(data-tag); position: absolute; top: -9px; right: 2px; font: 700 .68rem var(--font-body, sans-serif); background: var(--c); color: #fff; border-radius: 6px; padding: 0 5px; line-height: 1.5; white-space: nowrap; pointer-events: none; z-index: 2; }
+@media print { .hl-hint { display: none; } }
+.step-list .eq { display: block; font-family: var(--font-head); margin-top: 4px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.scroll-x { overflow-x: auto; }
+.tool-cards { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.tool-cards .card { display: block; text-decoration: none; color: inherit; }
+.tool-cards .card .emoji { font-size: 2.2rem; display: block; }
+.tool-cards .card h3 { font-family: var(--font-head); margin: 8px 0 4px; }
+.tool-cards .card p { color: var(--muted); margin: 0; font-size: .95rem; }
+/* ตารางกรอกชั้น */
+.cls-table { width: 100%; border-collapse: collapse; }
+.cls-table th { font-size: .85rem; color: var(--muted); font-weight: 500; text-align: left; padding: 2px 4px; }
+.cls-table td { padding: 3px 4px; }
+.cls-table input { min-height: 40px !important; padding: 6px 8px !important; }
+.icon-sm { border: 0; background: none; cursor: pointer; font-size: 1.1rem; color: var(--bad); min-height: 40px; min-width: 40px; }
+/* ตัวเลื่อน */
+.slider-box { background: var(--grad-soft); border-radius: 16px; padding: 14px 16px; margin: 12px 0; }
+.slider-box input[type="range"] { width: 100%; accent-color: var(--pink); height: 36px; }
+.big-val { font-family: var(--font-head); font-size: 1.8rem; color: var(--pink-ink); font-variant-numeric: tabular-nums; }
+/* ตัวอย่างสูตร */
+.formula-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.f-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; break-inside: avoid; }
+.f-card h3 { font-family: var(--font-head); font-size: 1.02rem; margin: 0 0 6px; }
+.f-card .tex { overflow-x: auto; padding: 4px 0; }
+.f-card p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.6; }
+.f-card .lesson-tag { display: inline-block; font-size: .78rem; background: var(--tip-bg); border-radius: 999px; padding: 0 10px; margin-top: 6px; }
+@media print { .site-header, .site-footer, .no-print, .skip-link { display: none !important; } .page-hero { background: none; color: #000; padding: 0; } .page-hero h1, .page-hero p { color: #000; } body { font-size: 12pt; } .f-card { border-color: #999; } }
+/* แบบทดสอบ */
+.form-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); max-width: 860px; margin: 0 auto 22px; }
+.form-card label { display: block; font-weight: 600; margin: 12px 0 4px; }
+.form-card .m-row, .form-card .row { display: flex; gap: 12px; flex-wrap: wrap; } .form-card .m-row > label { flex: 1 1 140px; }
+.q-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px 20px; margin: 0 auto 16px; max-width: 860px; box-shadow: var(--shadow); }
+.q-card .q-no { display: inline-block; background: var(--grad); color: #fff; border-radius: 999px; padding: 0 12px; font-weight: 700; font-size: .9rem; margin-right: 8px; }
+.q-card .q-topic { float: right; font-size: .8rem; color: var(--muted); background: var(--tip-bg); padding: 0 10px; border-radius: 999px; }
+.q-card .q-text { margin: 8px 0 10px; font-weight: 500; overflow-wrap: anywhere; }
+.q-card.missing { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-bg); }
+.q-card .opt.right { border-color: #10b981; background: var(--ok-bg); } .q-card .opt.wrong { border-color: #ef4444; background: var(--bad-bg); }
+.sticky-bar { position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--border); padding: 10px 0; z-index: 5; }
+.progress-mini { height: 8px; border-radius: 99px; background: var(--border); overflow: hidden; } .progress-mini i { display: block; height: 100%; background: var(--grad); width: 0; transition: width .3s; }
+.score-big { text-align: center; padding: 18px; } .score-big b { font-family: var(--font-head); font-size: clamp(2.6rem, 10vw, 4rem); background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bar-row { display: grid; grid-template-columns: minmax(110px, 190px) 1fr 58px; gap: 10px; align-items: center; margin: 6px 0; font-size: .95rem; }
+.bar-row .bar { height: 14px; background: var(--border); border-radius: 99px; overflow: hidden; } .bar-row .bar i { display: block; height: 100%; background: var(--grad); border-radius: 99px; }
+.likert { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.likert label { margin: 0; text-align: center; border: 2px solid var(--border); border-radius: 12px; padding: 8px 2px; cursor: pointer; font-weight: 500; font-size: .85rem; line-height: 1.3; }
+.likert input { position: absolute; opacity: 0; } .likert label:has(input:checked) { background: var(--grad); color: #fff; border-color: transparent; } .likert label:has(input:focus-visible) { outline: 3px solid var(--blue); }
+.likert b { display: block; font-size: 1.2rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.pill { display: inline-block; padding: 2px 12px; border-radius: 999px; font-size: .85rem; background: var(--tip-bg); }
+.pill.ok { background: var(--ok-bg); color: var(--ok); } .pill.no { background: var(--bad-bg); color: var(--bad); }
+.table-wrap { overflow-x: auto; } .table-wrap table { min-width: 560px; }
+.assess-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.assess-grid .card h3 { font-family: var(--font-head); margin: 6px 0; } .assess-grid .card .emoji { font-size: 2.2rem; }
+@media (max-width: 520px) { .likert label { font-size: .78rem; } .bar-row { grid-template-columns: 1fr 52px; } .bar-row .bar { grid-column: 1 / -1; order: 3; } }
+.f-group { font-family: var(--font-head); font-size: 1.25rem; margin: 28px 0 12px; color: var(--navy); } [data-theme="dark"] .f-group { color: var(--text); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+fieldset.q-card { min-width: 0; }
+.opt input[type="radio"] { min-height: 0 !important; }
+
+/* ตารางคะแนนประจำสัปดาห์ */
+table.lb { width: 100%; border-collapse: collapse; margin: 12px 0; }
+table.lb th, table.lb td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border, #d6dbe6); }
+table.lb th { font-size: .85rem; opacity: .75; }
+table.lb td.rk { width: 4.5rem; font-weight: 700; font-size: 1.15rem; }
+table.lb td.sc { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; } table.lb th:last-child { text-align: right; }
+table.lb tr.top td { font-size: 1.05rem; }
+table.lb tr.me td { background: rgba(37, 99, 235, .14); font-weight: 700; }
+table.lb tr.gap td { text-align: center; opacity: .6; }
+table.lb .you { background: #2563eb; color: #fff; border-radius: 99px; padding: 1px 8px; font-size: .75rem; margin-left: 6px; }
+
+/* ภารกิจนักสืบข้อมูล */
+.dt-card { max-width: 960px; } .dt-card.solved { border-color: #16a34a; }
+.dt-opts { display: grid; gap: 6px; } .dt-opt { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--border, #d6dbe6); border-radius: 10px; cursor: pointer; }
+.dt-opt input { width: auto; min-height: 0; }
+.dt-svg { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
+.dt-svg .t { font: 700 13px var(--font-head, sans-serif); fill: currentColor; } .dt-svg .l { font: 11px var(--font-body, sans-serif); fill: currentColor; } .dt-svg .l.b { font-weight: 700; } .dt-svg .l.r { fill: #e11d48; font-weight: 700; }
+.dt-svg .g { stroke: currentColor; opacity: .15; }
+.dt-reveal { margin-top: 12px; padding-top: 4px; border-top: 2px dashed #16a34a; }
+.hl-float { position: fixed; top: 76px; left: 8px; right: 8px; z-index: 1200; max-height: 42vh; overflow: auto; background: var(--bg, #fff); border: 2px solid var(--pink-ink, #be185d); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); padding: 6px; pointer-events: none; }
+.hl-float .data-table { font-size: .8rem; margin: 0; }
+
+/* แถบข้อมูลที่เรียงแล้ว (เครื่องคำนวณสถิติ) — ใช้ไฮไลต์ร่วมกับขั้นตอน */
+.hl-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+.hl-strip .dcell { position: relative; min-width: 42px; text-align: center; padding: 14px 8px 6px; border-radius: 10px; background: var(--grad-soft); font-variant-numeric: tabular-nums; font-weight: 600; }
+.hl-strip .dcell sup { position: absolute; top: 2px; left: 6px; font-size: .62rem; color: var(--muted); font-weight: 400; }
+.hl-strip .dcell.hl-cell { background: color-mix(in srgb, var(--c) 30%, transparent) !important; box-shadow: inset 0 0 0 2px var(--c); font-weight: 800; }
+.hl-strip .dcell.hl-cell.hl-soft { background: color-mix(in srgb, var(--c) 13%, transparent) !important; box-shadow: none; font-weight: 600; }
+.hl-strip .dcell.hl-cell[style*="--c2"] { outline: 2px dashed var(--c2); outline-offset: -4px; }
+.hl-strip .dcell.hl-cell[data-tag]:not(.hl-soft)::after { content: attr(data-tag); position: absolute; top: -9px; right: 2px; font: 700 .68rem var(--font-body, sans-serif); background: var(--c); color: #fff; border-radius: 6px; padding: 0 5px; line-height: 1.5; white-space: nowrap; pointer-events: none; z-index: 2; }
+.hl-float .hl-strip { margin: 0; }
+
+/* โหมดลองเอง (เครื่องคำนวณสถิติ) */
+.try-switch { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding: 10px 12px; border: 2px dashed var(--blue, #3b82f6); border-radius: 12px; cursor: pointer; font-size: .95rem; }
+.try-switch input { margin-top: 4px; width: 18px; height: 18px; }
+.try-note { background: color-mix(in srgb, var(--blue, #3b82f6) 10%, transparent); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: .95rem; }
+.try-note .score-pill { margin-left: 8px; }
+.try-li .try-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 8px 0; }
+.try-li label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.try-li input[type=text] { width: 7.5em; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--line, #cbd5e1); background: var(--card, #fff); color: inherit; font: inherit; }
+.try-li input.bad { border-color: #ef4444; }
+.try-fb { font-weight: 600; min-height: 1.2em; }
+.try-fb.ok { color: #16a34a; } .try-fb.no { color: #dc2626; }
+.try-sol { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line, #cbd5e1); }
+
+/* หน้าทบทวน */
+.rv-sec { margin-bottom: 18px; } .rv-sec h2 { margin-top: 0; }
+.rv-card { border: 1px solid var(--line, #e2e8f0); border-radius: 14px; padding: 12px 14px; margin: 12px 0; transition: opacity .4s, transform .4s; }
+.rv-card.rv-gone { opacity: 0; transform: scale(.96); }
+.rv-meta { font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+.rv-empty { color: var(--muted); }
+.rv-weak { display: flex; flex-wrap: wrap; gap: 8px; } .rv-weak small { color: var(--muted); }
+.rv-sumhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.rv-sums { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.rv-sum h3 { font-size: 1.02rem; margin: 0 0 6px; } .rv-sum ul { margin: 0; padding-left: 1.1em; font-size: .93rem; }
+@media print { .rv-card, .rv-weak, #rv-left, .rv-sec:not(:last-child) { display: none !important; } .rv-sum { break-inside: avoid; box-shadow: none; border: 1px solid #999; } }

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เปรียบเทียบข้อมูลสองชุด | DataSense</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/effects.css">
+  <link rel="stylesheet" href="../css/tools.css">
+  <script>
+    try { var t = JSON.parse(localStorage.getItem('ds6.theme')); if (!t && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; document.documentElement.setAttribute('data-theme', t || 'light'); } catch (e) {}
+  </script>
+</head>
+<body data-page="tool" data-tool="compare" data-base="../">
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
+  <header id="site-header"></header>
+  <div class="page-hero"><div class="container">
+    <div class="crumbs"><a href="../index.html">หน้าแรก</a> › <a href="index.html">เครื่องมือช่วยคิด</a></div>
+    <h1>เปรียบเทียบข้อมูลสองชุด</h1><p>ใส่ข้อมูลสองชุด ดูแผนภาพกล่องคู่กัน ตารางเทียบค่าสถิติ และประโยคอ่านผลที่ชี้แล้วเห็นว่ามาจากช่องไหน</p>
+  </div></div>
+  <main id="main" class="tool-main"><div class="container"><div class="tool-wrap two">
+    <section class="panel no-print" aria-label="ใส่ข้อมูล">
+    <h2>ใส่ข้อมูล</h2><label for="name-a">ชื่อชุดที่ 1 <small class="muted">(ตั้งเองได้ เช่น ห้อง 6/1)</small></label><input id="name-a" type="text" value="ชุด A" maxlength="24"><label for="data-a">ข้อมูลชุดที่ 1 (คั่นด้วยเว้นวรรคหรือจุลภาค)</label><textarea id="data-a" rows="3" inputmode="decimal" spellcheck="false"></textarea><label for="name-b">ชื่อชุดที่ 2</label><input id="name-b" type="text" value="ชุด B" maxlength="24"><label for="data-b">ข้อมูลชุดที่ 2</label><textarea id="data-b" rows="3" inputmode="decimal" spellcheck="false"></textarea><p class="hint">เปรียบเทียบ 2 เรื่อง: <b>ระดับ</b> (ค่าเฉลี่ย/มัธยฐาน) และ <b>ความสม่ำเสมอ</b> (σ, IQR, C.V.)</p><div class="row no-print" style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="sample" type="button">ใส่ข้อมูลตัวอย่าง</button><button class="btn btn-ghost btn-sm" id="swap" type="button">⇄ สลับชุด</button><button class="btn btn-ghost btn-sm" id="print" type="button">🖨️ พิมพ์</button></div></section>
+    <section class="panel" aria-live="polite"><h2>ผลลัพธ์และวิธีทำ</h2><div id="err" class="err" role="alert"></div><div id="out"></div></section>
+  </div></div></main>
+  <footer id="site-footer"></footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tracker.js"></script>
+  <script src="../js/rewards.js"></script>
+  <script src="../js/stats.js"></script>
+  <script src="../js/charts.js"></script>
+  <script src="../js/tools.js"></script>
+</body>
+</html>

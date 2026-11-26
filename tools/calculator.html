@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เครื่องคำนวณสถิติ | DataSense</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/effects.css">
+  <link rel="stylesheet" href="../css/tools.css">
+  <script>
+    try { var t = JSON.parse(localStorage.getItem('ds6.theme')); if (!t && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; document.documentElement.setAttribute('data-theme', t || 'light'); } catch (e) {}
+  </script>
+</head>
+<body data-page="tool" data-tool="calc" data-base="../">
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
+  <header id="site-header"></header>
+  <div class="page-hero"><div class="container">
+    <div class="crumbs"><a href="../index.html">หน้าแรก</a> › <a href="index.html">เครื่องมือช่วยคิด</a></div>
+    <h1>เครื่องคำนวณสถิติ</h1><p>ใส่ข้อมูลดิบ ได้ค่าสถิติทั้งหมดพร้อมวิธีทำทีละขั้นตอน</p>
+  </div></div>
+  <main id="main" class="tool-main"><div class="container"><div class="tool-wrap two">
+    <section class="panel no-print" aria-label="ใส่ข้อมูล">
+    <h2>ใส่ข้อมูล</h2>
+    <label for="data-a">ข้อมูล (คั่นด้วยเว้นวรรคหรือจุลภาค)</label>
+    <textarea id="data-a" rows="5" inputmode="decimal" spellcheck="false"></textarea>
+    <p class="hint">ใช้ตำแหน่งควอร์ไทล์ r(N+1)/4 ตามหลักสูตร สสวท. ถ้าหนังสือเรียนของโรงเรียนใช้วิธีอื่น ผลอาจต่างเล็กน้อย</p>
+    <label class="try-switch no-print"><input type="checkbox" id="try"> <span>🧪 <b>โหมดลองเอง</b> — ซ่อนผล ให้คำนวณแต่ละขั้นเอง แล้วกดตรวจ</span></label><div class="row no-print" style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="sample" type="button">ใส่ข้อมูลตัวอย่าง</button><button class="btn btn-ghost btn-sm" id="print" type="button">🖨️ พิมพ์ / บันทึก PDF</button></div></section>
+    <section class="panel" aria-live="polite"><h2>ผลลัพธ์และวิธีทำ</h2><div id="err" class="err" role="alert"></div><div id="out"></div></section>
+  </div></div></main>
+  <footer id="site-footer"></footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/tracker.js"></script>
+  <script src="../js/rewards.js"></script>
+  <script src="../js/stats.js"></script>
+  <script src="../js/charts.js"></script>
+  <script src="../js/tools.js"></script>
+</body>
+</html>

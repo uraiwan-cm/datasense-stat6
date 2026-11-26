@@ -1,0 +1,218 @@
+/* ==========================================================
+   effects.css — โลโก้โรงเรียน, ความก้าวหน้าของฉัน, แอนิเมชันสไตล์เล่นสนุก
+   (แยกจาก style.css เพื่อให้ปรับ/ปิดแอนิเมชันได้ง่าย)
+   ========================================================== */
+html, body { overflow-x: clip; }   /* ป้องกันแถบเลื่อนแนวนอนจากองค์ประกอบที่เอียง/ลอย */
+.logo img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(30, 58, 138, .25)); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+.logo:hover img { transform: rotate(18deg) scale(1.1); }
+.foot-logo { display: block; margin-bottom: 10px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); }
+.school-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 16px 4px 6px; margin-bottom: 12px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border); font-family: var(--font-head); font-weight: 600; font-size: .9rem; box-shadow: var(--shadow);
+}
+.school-pill img { width: 28px; height: 28px; }
+
+/* ชื่อนักเรียนบน header */
+.who-chip { min-height: 44px; max-width: 150px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: 600 .9rem var(--font-head); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who-chip:hover { border-color: var(--pink); }
+@media (max-width: 420px) { .who-chip { max-width: 96px; padding: 0 10px; } }
+
+/* กล่องกรอกชื่อ */
+.modal-back { position: fixed; inset: 0; z-index: 400; background: rgba(10, 20, 60, .55); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; animation: fade .25s; }
+.modal { width: min(440px, 100%); background: var(--card); color: var(--text); border-radius: 28px; padding: 28px; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); animation: pop-in .45s cubic-bezier(.3, 1.5, .5, 1); max-height: 92vh; overflow: auto; }
+.modal-logo { text-align: center; }
+.modal h2 { font-size: 1.4rem; text-align: center; margin-top: 8px; }
+.modal p { color: var(--muted); font-size: .92rem; text-align: center; }
+.modal label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 12px; }
+.modal input { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 6px 14px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font: inherit; }
+.modal input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px var(--tip-bg); }
+.m-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal .btn-row { justify-content: center; }
+@keyframes pop-in { from { opacity: 0; transform: scale(.85) translateY(20px); } to { opacity: 1; transform: none; } }
+
+/* ความก้าวหน้าของฉัน */
+.me-section { padding: 36px 0 8px; }
+.me-box { background: var(--card); border: 1px solid var(--border); border-radius: 28px; padding: clamp(18px, 3vw, 30px); box-shadow: var(--shadow); }
+.me-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.me-head h2 { font-size: 1.4rem; margin: 0; }
+.me-who { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
+.me-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.me-card { background: var(--grad-soft); border-radius: 20px; padding: 16px; text-align: center; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.me-card:hover { transform: translateY(-4px) rotate(-1.5deg); }
+.me-ic { display: block; font-size: 1.8rem; }
+.me-card b { display: block; font: 700 1.45rem var(--font-head); color: var(--navy); }
+[data-theme="dark"] .me-card b { color: #cfdcff; }
+.me-card small { color: var(--muted); }
+
+/* ---------- แอนิเมชัน ---------- */
+/* ข้อความ Hero โผล่ทีละบรรทัด */
+.rise { opacity: 0; animation: rise .8s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(var(--d, 0) * 110ms + 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+/* ไฮไลต์ชมพูในหัวข้อใหญ่ "ลากสี" ออกมา */
+.hero h1 em { background-repeat: no-repeat; background-size: 0% 100%; background-image: linear-gradient(transparent 58%, rgba(249, 168, 212, .75) 58%); animation: sweep 1s .9s ease forwards; }
+@keyframes sweep { to { background-size: 100% 100%; } }
+/* สัญลักษณ์ลอย ๆ ใน Hero */
+.floaty { position: absolute; z-index: 1; font-size: clamp(1.8rem, 4vw, 3rem); filter: drop-shadow(0 8px 6px rgba(30, 58, 138, .25)); animation: drift 7s ease-in-out infinite; pointer-events: none; }
+.f1 { left: 4%; top: 14%; } .f2 { right: 6%; top: 8%; animation-delay: -2s; } .f3 { left: 46%; bottom: 6%; animation-delay: -4s; } .f4 { right: 3%; bottom: 30%; animation-delay: -1s; }
+@keyframes drift { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-18px) rotate(8deg); } }
+@media (max-width: 860px) { .f3, .f1 { display: none; } }
+/* แถบคำศัพท์เลื่อน */
+.marquee { overflow: hidden; background: var(--grad); color: #fff; padding: 12px 0; transform: rotate(-1deg) scale(1.02); margin: -10px 0 0; position: relative; z-index: 2; box-shadow: 0 8px 20px rgba(30, 58, 138, .25); }
+.marquee-track { display: flex; width: max-content; gap: 34px; animation: scroll-x 32s linear infinite; font: 600 1.05rem var(--font-head); white-space: nowrap; }
+.marquee-track span::after { content: "✦"; margin-left: 34px; color: var(--pink-soft); }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes scroll-x { to { transform: translateX(-50%); } }
+/* โผล่ทีละใบ (stagger) */
+.js .reveal { transition-delay: calc(var(--i, 0) * 80ms); }
+.js .reveal:not(.in) { transform: translateY(28px) scale(.97); }
+/* ปุ่มมีแสงวิ่ง + กดแล้วยุบ */
+.btn { position: relative; overflow: hidden; }
+.btn:active { transform: scale(.95); }
+.btn-primary::after { content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent); transform: skewX(-20deg); }
+.btn-primary:hover::after { animation: shine .8s; }
+@keyframes shine { to { left: 140%; } }
+/* การ์ดเด้งตอน hover */
+.group-card .emoji { transition: transform .45s cubic-bezier(.3, 1.8, .5, 1); display: inline-block; }
+.group-card:hover .emoji { transform: scale(1.25) rotate(-10deg); }
+.lesson-card .no { transition: transform .45s cubic-bezier(.3, 1.8, .5, 1); }
+.lesson-card:not(.is-soon):hover .no { transform: rotate(-10deg) scale(1.15); }
+.lesson-card:not(.is-soon) .emoji { transition: transform .45s; }
+.lesson-card:not(.is-soon):hover .emoji { transform: translateY(-4px) scale(1.2); }
+.tool-card .emoji { transition: transform .4s cubic-bezier(.3, 1.8, .5, 1); display: inline-block; }
+.tool-card:hover .emoji { transform: rotate(14deg) scale(1.2); }
+/* จุดในแผนภาพจุดเด้งขึ้นทีละจุด / แถวต้น-ใบไหลเข้า */
+.chart-fig .dp-dot { opacity: 0; transform-box: fill-box; transform-origin: center bottom; }
+.chart-fig.go .dp-dot { animation: dot-pop .55s cubic-bezier(.3, 1.8, .5, 1) forwards; animation-delay: calc(var(--k, 0) * 45ms); }
+@keyframes dot-pop { 0% { opacity: 0; transform: translateY(-34px) scale(.3); } 100% { opacity: 1; transform: none; } }
+.chart-fig table.stemleaf tr { opacity: 0; }
+.chart-fig.go table.stemleaf tr { animation: row-in .5s ease forwards; animation-delay: calc(var(--k, 0) * 90ms); }
+@keyframes row-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+/* คำตอบถูกเด้ง / ผิดสั่น */
+.feedback.ok { animation: fade .3s, bounce .5s; }
+.feedback.no { animation: shake .4s; }
+.opt.right { animation: bounce .5s; }
+.opt.wrong { animation: shake .4s; }
+@keyframes bounce { 0%, 100% { transform: none; } 40% { transform: scale(1.04); } 70% { transform: scale(.98); } }
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+/* ดอกไม้ไฟตอนเรียนจบ */
+.confetti { position: fixed; width: 10px; height: 14px; border-radius: 3px; z-index: 500; pointer-events: none; animation: confetti 1.3s cubic-bezier(.2, .7, .4, 1) forwards; }
+@keyframes confetti { to { transform: translate(var(--dx), calc(var(--dy) + 340px)) rotate(var(--r)); opacity: 0; } }
+/* emoji ในหัวบทเรียนลอยเบา ๆ */
+.lesson-hero::after { animation: drift 8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .hero h1 em { opacity: 1; background-size: 100% 100%; }
+  .chart-fig .dp-dot, .chart-fig table.stemleaf tr { opacity: 1; }
+  .marquee { transform: none; }
+}
+
+/* ฮิสโทแกรม / แผนภาพกล่อง */
+.hist-bar { fill: var(--blue); stroke: var(--card); stroke-width: 1; transform-box: fill-box; transform-origin: bottom; }
+.hist-bar.cum { fill: var(--pink); }
+.chart-fig .hist-bar { transform: scaleY(0); }
+.chart-fig.go .hist-bar { animation: grow .7s cubic-bezier(.2, .9, .3, 1.2) forwards; animation-delay: calc(var(--k, 0) * 80ms); }
+.chart-fig .hist-val { opacity: 0; }
+.chart-fig.go .hist-val { animation: fade .4s forwards; animation-delay: calc(var(--k, 0) * 80ms + 500ms); }
+@keyframes grow { to { transform: scaleY(1); } }
+.bx-line { stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; }
+.bx-box { fill: var(--blue); fill-opacity: .85; stroke: var(--text); stroke-width: 2; }
+.bx-med { stroke: #fff; stroke-width: 4; }
+.bx-out { fill: var(--pink); stroke: var(--card); stroke-width: 1.5; }
+.chart-fig .box-g { opacity: 0; }
+.chart-fig.go .box-g { animation: row-in .6s ease forwards; animation-delay: calc(var(--k, 0) * 150ms); }
+@media (prefers-reduced-motion: reduce) { .chart-fig .hist-bar { transform: none; } .chart-fig .hist-val, .chart-fig .box-g { opacity: 1; } }
+
+/* เส้นแสดงค่ากลางบนแผนภาพจุด */
+.dp-mark { stroke: var(--blue); stroke-width: 2.4; stroke-dasharray: 6 4; }
+.dp-marklabel { fill: var(--blue); font: 700 12px var(--font-head); }
+.dp-mark.median { stroke: var(--pink-deep); } .dp-marklabel.median { fill: var(--pink-ink); }
+.dp-mark.mode { stroke: #059669; } .dp-marklabel.mode { fill: #047857; }
+[data-theme="dark"] .dp-mark { stroke: #8db4ff; } [data-theme="dark"] .dp-marklabel { fill: #8db4ff; }
+[data-theme="dark"] .dp-mark.mode { stroke: #6ee7b7; } [data-theme="dark"] .dp-marklabel.mode { fill: #6ee7b7; }
+
+/* ===== เป้าหมายประจำคาบ / ระดับ / เหรียญ / ฝึกเพิ่ม ===== */
+.goal-box { background: var(--grad-soft); border-radius: 20px; padding: 14px 18px; margin: 0 0 20px; border: 1px solid var(--border); }
+.goal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.goal-box ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.goal-box li { font-size: .95rem; color: var(--muted); } .goal-box li.ok { color: var(--ok); font-weight: 600; }
+.goal-done { margin: 8px 0 0; font-weight: 600; color: var(--pink-ink); }
+.lv-row { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.lv-emoji { font-size: 2.6rem; width: 64px; height: 64px; display: grid; place-items: center; background: var(--grad-soft); border-radius: 50%; flex: none; }
+.lv-main { flex: 1; min-width: 0; } .lv-name { font-size: 1.05rem; }
+.lv-bar { height: 12px; background: var(--border); border-radius: 99px; overflow: hidden; margin: 6px 0 2px; }
+.lv-bar i { display: block; height: 100%; background: var(--grad); border-radius: 99px; transition: width .8s cubic-bezier(.2, .9, .3, 1); }
+.badge-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+.badge { background: var(--card); border: 2px dashed var(--border); border-radius: 16px; padding: 10px; text-align: center; opacity: .65; }
+.badge.got { border: 2px solid var(--pink); opacity: 1; background: var(--grad-soft); animation: bounce .6s; }
+.badge .b-ic { font-size: 1.9rem; display: block; } .badge b { display: block; font-size: .95rem; } .badge small { color: var(--muted); font-size: .78rem; line-height: 1.3; display: block; }
+.drill { background: var(--bg); border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; }
+.drill-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.lvl-pills { display: flex; gap: 6px; } .lvl-pills span { padding: 2px 12px; border-radius: 999px; font-size: .85rem; border: 2px solid var(--border); color: var(--muted); }
+.lvl-pills span.on { background: var(--grad); color: #fff; border-color: transparent; font-weight: 600; }
+.drill .q { font-size: 1.02rem; margin: 6px 0 10px; overflow-wrap: anywhere; }
+.drill .mini-tbl { margin-top: 8px; } .drill .mini-tbl .data-table { font-size: .9rem; }
+.drill-stat { font-size: .9rem; color: var(--muted); margin-top: 10px; }
+.drill-note { background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 8px 12px; font-size: .93rem; margin-bottom: 10px; }
+.feedback .streak { display: inline-block; margin-left: 6px; font-weight: 700; color: var(--pink-ink); }
+.me-sub { font-family: var(--font-head); font-size: 1.1rem; margin: 22px 0 10px; }
+
+/* ผู้จัดทำ (หน้าแรก) */
+.author { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(20px, 4vw, 48px); align-items: center; }
+.author-text h2 { margin: 6px 0 10px; } .author-text .muted { color: var(--muted); }
+.author-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 520px; justify-self: center; }
+.author-photos figure { margin: 0; aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 28px rgba(15, 23, 42, .18); transition: transform .35s ease; }
+.author-photos figure:nth-child(2) { transform: translateY(18px); }
+.author-photos figure:hover { transform: translateY(-6px) scale(1.02); }
+.author-photos img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+@media (max-width: 760px) { .author { grid-template-columns: 1fr; text-align: center; } .author-photos figure:nth-child(2) { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .author-photos figure, .author-photos figure:hover { transition: none; transform: none; } }
+
+/* โหมดนำเสนอ (ครู) */
+.present-btn { margin-top: 14px; } .present-btn kbd { font: inherit; font-size: .75em; border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; margin-left: 4px; opacity: .8; }
+html.presenting { font-size: calc(100% * var(--pz, 1.25)); }
+html.presenting #site-header, html.presenting #site-footer, html.presenting .lesson-hero, html.presenting .toc, html.presenting .lesson-nav, html.presenting .goal-box, html.presenting .skip-link, html.presenting .who-chip { display: none !important; }
+html.presenting body { overflow: hidden; }
+html.presenting .lsec { display: none; }
+html.presenting .lsec.sl-on { display: block; position: fixed; inset: 0 0 56px 0; overflow: auto; z-index: 900; background: var(--bg, #fff); padding: 20px clamp(16px, 4vw, 64px) 28px; }
+html.presenting .lsec.sl-on > .card { max-width: 1280px; margin: 0 auto; box-shadow: none; }
+html.presenting .lsec[data-multi] > .card > [data-sl]:not(.sl-cur) { display: none; }
+html.presenting .reveal { opacity: 1 !important; transform: none !important; }
+html.presenting .lsec .chart-fig svg { max-height: 62vh; }
+.pr-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; background: #0f172a; color: #fff; }
+.pr-prog { height: 4px; background: rgba(255, 255, 255, .2); } .pr-prog i { display: block; height: 100%; width: 0; background: #38bdf8; transition: width .25s; }
+.pr-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font: 500 14px var(--font-body, sans-serif); flex-wrap: wrap; }
+.pr-row button { background: rgba(255, 255, 255, .12); color: #fff; border: 0; border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; font: inherit; }
+.pr-row button:hover:not(:disabled) { background: rgba(255, 255, 255, .24); } .pr-row button:disabled { opacity: .35; cursor: default; }
+.pr-count { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; } .pr-label { opacity: .8; } .pr-sp { flex: 1; }
+@media print { .pr-bar, .present-btn { display: none !important; } }
+
+/* เสียงอ่านประกอบ */
+.tts-btn { margin: 14px 0 0 8px; } .tts-btn[aria-pressed="true"] { background: #2563eb; color: #fff; }
+.tts-sec-btn { margin-left: auto; border: 1px solid var(--border, #d6dbe6); background: transparent; color: inherit; border-radius: 99px; width: 34px; height: 34px; cursor: pointer; font-size: 1rem; flex: none; }
+.tts-sec-btn:hover { background: rgba(37, 99, 235, .15); }
+.tts-now { outline: 3px solid #f59e0b; outline-offset: 4px; border-radius: 8px; background: rgba(245, 158, 11, .1); transition: background .2s; }
+.tts-bar { position: fixed; left: 12px; bottom: 12px; z-index: 1100; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: calc(100vw - 24px); padding: 8px 10px; background: #0f172a; color: #fff; border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); font: 500 14px var(--font-body, sans-serif); }
+.tts-bar button { background: rgba(255, 255, 255, .14); color: #fff; border: 0; border-radius: 8px; min-width: 38px; min-height: 38px; cursor: pointer; font-size: 1rem; } .tts-bar button:hover { background: rgba(255, 255, 255, .28); }
+.tts-rate select { background: #1e293b; color: #fff; border: 1px solid rgba(255, 255, 255, .3); border-radius: 8px; padding: 6px; min-height: 38px; }
+.tts-label { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
+html.presenting .tts-bar { bottom: 70px; }
+@media print { .tts-bar, .tts-btn, .tts-sec-btn { display: none !important; } }
+
+/* ===== ไฮไลต์ "เลขนี้มาจากไหน" ในเฉลยบทเรียน ===== */
+.hlt { border-bottom: 2px dotted transparent; }
+.hl-link .hlt { border-bottom-color: var(--c, currentColor); }
+.hl-link.hl-on .hlt { color: var(--c); font-weight: 800; border-bottom-style: solid; }
+li.step.hl-link, [data-sol].hl-link { cursor: pointer; border-radius: 12px; transition: background .15s, box-shadow .15s; }
+li.step.hl-link:hover, li.step.hl-link:focus-visible, li.step.hl-link.pinned, [data-sol].hl-link:hover, [data-sol].hl-link.pinned { box-shadow: 0 0 0 2px var(--blue, #3b82f6); background: color-mix(in srgb, var(--blue, #3b82f6) 7%, transparent); outline: none; }
+.hl-hint { font-size: .9rem; color: var(--muted); margin: 0 0 8px; }
+.dv.hl-cell, .data-table td.hl-cell { background: color-mix(in srgb, var(--c) 32%, transparent) !important; box-shadow: inset 0 0 0 2px var(--c); border-radius: 5px; font-weight: 800; }
+.dv.hl-cell { padding: 0 4px; margin: 0 -2px; }
+.hl-float { position: fixed; top: 76px; left: 8px; right: 8px; z-index: 1200; max-height: 42vh; overflow: auto; background: var(--bg, #fff); border: 2px solid var(--pink-ink, #be185d); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); padding: 6px 10px; pointer-events: none; }
+.hl-float .data-table { font-size: .8rem; margin: 0; }
+.hl-float .problem, .hl-float .q { margin: 4px 0; }
+@media print { .hl-float { display: none !important; } }
+
+/* ปุ่ม "ไม่เข้าใจขั้นนี้" */
+.conf-btn { margin-top: 8px; font: 600 .85rem var(--font-body, sans-serif); color: var(--muted); background: transparent; border: 1px dashed var(--muted); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.conf-btn:hover { color: var(--text, inherit); border-style: solid; }
+.conf-btn.on { color: #fff; background: #f59e0b; border: 1px solid #f59e0b; }
+html.presenting .conf-btn, html.presenting .hl-hint { display: none !important; }
