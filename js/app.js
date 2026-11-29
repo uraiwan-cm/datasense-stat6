@@ -111,6 +111,7 @@
           '<a href="' + BASE + 'tools/index.html"' + (page === 'tool' || page === 'tools' ? ' aria-current="page"' : '') + '>เครื่องมือช่วยคิด</a>' +
           '<a href="' + BASE + 'formula.html"' + (page === 'formula' ? ' aria-current="page"' : '') + '>สรุปสูตร</a>' +
           '<a href="' + BASE + 'assessment.html"' + (page === 'assess' ? ' aria-current="page"' : '') + '>ทดสอบ/ประเมิน</a>' +
+          '<a href="' + BASE + 'leaderboard.html"' + (page === 'board' ? ' aria-current="page"' : '') + '>🏆 ตารางคะแนน</a>' +
           '<a href="' + BASE + 'index.html#about">เกี่ยวกับ</a>' +
           '<a class="btn btn-primary btn-sm header-cta" href="' + lessonUrl(nextLessonNo(data)) + '">เริ่มเรียน</a>' +
         '</nav>' +
