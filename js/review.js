@@ -43,19 +43,22 @@
     const fb = card.querySelector('.feedback'), show = (ok, m) => { fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no'); fb.innerHTML = m; };
     card.querySelector('[data-a="sol"]').addEventListener('click', () => { const s = card.querySelector('[data-s]'); s.hidden = !s.hidden; });
     const check = () => {
-      let ok;
+      let ok, given;
       if (kind === 'quiz' || item.type === 'choice') {
         const c = card.querySelector('input:checked'); if (!c) return show(false, 'เลือกคำตอบก่อนนะ');
-        ok = Number(c.value) === item.correct;
+        given = Number(c.value); ok = given === item.correct;
       } else {
-        const v = toNumber(card.querySelector('input[type=text]').value); if (isNaN(v)) return show(false, 'พิมพ์คำตอบเป็นตัวเลขก่อนนะ');
-        ok = Math.abs(v - item.answer) <= (item.tol || 1e-6);
+        given = toNumber(card.querySelector('input[type=text]').value); if (isNaN(given)) return show(false, 'พิมพ์คำตอบเป็นตัวเลขก่อนนะ');
+        ok = Math.abs(given - item.answer) <= (item.tol || 1e-6);
       }
       if (ok) {
         show(true, '🎉 ถูกต้อง! ข้อนี้เคลียร์แล้ว');
         clear(item.id); if (window.Rewards) window.Rewards.check();
         setTimeout(() => { card.classList.add('rv-gone'); setTimeout(() => { card.remove(); left(); }, 400); }, 1200);
-      } else show(false, '🤔 ยังไม่ใช่ ลองอีกครั้ง หรือกด "ดูเฉลยวิธีคิด"');
+      } else {
+        const note = DS.wrongNote ? DS.wrongNote(item, given) : '';
+        show(false, note ? '🔍 ' + esc(note) : '🤔 ยังไม่ใช่ ลองอีกครั้ง หรือกด "ดูเฉลยวิธีคิด"');
+      }
     };
     card.querySelector('[data-a="chk"]').addEventListener('click', check);
     const t = card.querySelector('input[type=text]'); if (t) t.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });

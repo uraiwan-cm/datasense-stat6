@@ -304,3 +304,8 @@ html.presenting .au-note { display: none !important; }
 @keyframes xmas-glow { from { opacity: 1; } to { opacity: .45; box-shadow: 0 0 2px 0 var(--bulb); } }
 .site-header .nav { z-index: 1; }
 @media print { .xmas-lights { display: none; } }
+/* คำใบ้ทีละระดับ (js/lesson.js) */
+.hint-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.hint-list[hidden] { display: none; }
+.hint-list li { padding: 10px 14px; border-radius: 12px; background: var(--tip-bg); border-left: 4px solid var(--blue); font-size: .95rem; }
+.hint-list li b { font-family: var(--font-head); margin-right: 6px; }

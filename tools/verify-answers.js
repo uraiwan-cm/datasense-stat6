@@ -398,6 +398,42 @@ data.lessons.forEach((L) => {
   if (T.chunks(longText, 120).every((c) => c.length <= 120) && T.chunks(longText, 120).join('').replace(/\s/g, '').length === longText.replace(/\s/g, '').length) ok(); else fail('การแบ่งท่อนข้อความทำให้ข้อความหายหรือยาวเกิน');
 }
 
+// คำใบ้และคำอธิบายจุดผิด (ตรวจทุกข้อที่มี)
+{
+  let n = 0;
+  const hasNum = (text, v) => (String(text).match(/\d+(\.\d+)?/g) || []).some((t) => Number(t) === v);
+  data.lessons.forEach((L) => {
+    (L.practice || []).concat(L.quiz || []).forEach((it) => {
+      if (!it.hints && !it.traps && !it.wrong) return;
+      n++;
+      const lab = it.id + ' (คำใบ้)', isChoice = !!it.choices;
+      if (it.hints) {
+        if (it.hints.length === 3 && it.hints.every((h) => typeof h === 'string' && h.trim())) ok(); else fail(lab + ': คำใบ้ต้องมี 3 ระดับ');
+        if (!isChoice) { if (it.hints.some((h) => hasNum(h, it.answer))) fail(lab + ': คำใบ้มีตัวเลขคำตอบ'); else ok(); }
+        else { if (it.hints.some((h) => h.includes(it.choices[it.correct]))) fail(lab + ': คำใบ้มีข้อความคำตอบ'); else ok(); }
+      }
+      if (it.traps) {
+        if (isChoice) fail(lab + ': traps ใช้กับข้อเติมตัวเลขเท่านั้น'); else ok();
+        const seen = new Set();
+        it.traps.forEach((t) => {
+          if (Math.abs(t.v - it.answer) <= (it.tol || 1e-6)) fail(lab + ': ค่าผิด ' + t.v + ' ตรงกับคำตอบที่ถูก'); else ok();
+          if (seen.has(t.v)) fail(lab + ': ค่าผิดซ้ำ ' + t.v); else ok();
+          seen.add(t.v);
+          if (!t.msg || hasNum(t.msg, it.answer)) fail(lab + ': ข้อความของค่า ' + t.v + ' ว่างหรือบอกคำตอบ'); else ok();
+        });
+      }
+      if (it.wrong) {
+        if (isChoice && it.wrong.length === it.choices.length) ok(); else fail(lab + ': wrong ต้องมีครบทุกตัวเลือก');
+        it.wrong.forEach((m, k) => {
+          if (k === it.correct) { if (m === null) ok(); else fail(lab + ': ตัวเลือกที่ถูกต้องต้องเป็น null'); }
+          else if (m && !m.includes(it.choices[it.correct])) ok(); else fail(lab + ': ตัวเลือกที่ ' + (k + 1) + ' ไม่มีคำอธิบาย หรือบอกคำตอบ');
+        });
+      }
+    });
+  });
+  console.log('  ตรวจคำใบ้/จุดผิด ' + n + ' ข้อ');
+}
+
 console.log('\nตรวจแล้ว ' + checks + ' รายการ, ผิดพลาด ' + errors + ' รายการ');
 if (errors) { console.log('❌ มีข้อผิดพลาด ต้องแก้ก่อนส่งงาน'); process.exit(1); }
 console.log('✅ คำตอบทุกข้อผ่านการตรวจ');

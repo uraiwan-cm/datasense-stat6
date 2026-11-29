@@ -257,7 +257,14 @@
   }
 
   /* ---------- 8) เริ่มทำงาน ---------- */
-  window.DS = { Store, Progress, esc, fmtTitle, plainTitle, pad, lessonUrl, toast, loadData, observeReveal, renderMath, confetti, BASE };
+  // คำอธิบายจุดผิดของคำตอบที่เลือก/พิมพ์ (จาก wrong = รายตัวเลือก หรือ traps = ค่าที่มักตอบผิด) ไม่มีให้คืนค่าว่าง
+  function wrongNote(item, given) {
+    if (Array.isArray(item.wrong)) return item.wrong[given] || '';
+    const hit = (item.traps || []).find((t) => Math.abs(given - t.v) <= 1e-6);
+    return hit ? hit.msg : '';
+  }
+
+  window.DS = { Store, Progress, esc, fmtTitle, plainTitle, pad, lessonUrl, toast, loadData, observeReveal, renderMath, confetti, wrongNote, BASE };
   initTheme();
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -193,7 +193,9 @@
     return '<div class="qa" data-practice="' + p.id + '"><div class="q"><span class="qn">ข้อ ' + (i + 1) + '</span>' + fill(p.q, p) + '</div>' +
       (p.problemVisual ? visual(p.problemVisual, p) : '') + input +
       '<div class="btn-row"><button class="btn btn-primary btn-sm" type="button" data-act="check">ตรวจคำตอบ</button>' +
+      (p.hints ? '<button class="btn btn-ghost btn-sm" type="button" data-act="hint">💡 ขอคำใบ้</button>' : '') +
       '<button class="sol-link" type="button" data-act="sol" aria-expanded="false">ดูเฉลยวิธีคิด</button></div>' +
+      (p.hints ? '<ol class="hint-list" aria-live="polite" hidden></ol>' : '') +
       '<div class="feedback" hidden role="status"></div><div class="callout tip" data-sol hidden><span class="ic" aria-hidden="true">📝</span><div><b class="t">เฉลย</b>' + p.solution + '</div></div></div>';
   }
   // จดข้อที่ทำผิดไว้ให้หน้า "ทบทวน" (review.html): ผิด → ค้างทบทวน, ตอบถูกภายหลัง → เคลียร์
@@ -302,21 +304,38 @@
       const p = L.practice.find((x) => x.id === box.dataset.practice), fb = box.querySelector('.feedback');
       const show = (ok, msg) => { fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no'); fb.innerHTML = msg; };
       box.querySelector('[data-act="check"]').addEventListener('click', () => {
-        let ok;
+        let ok, given;
         if (p.type === 'choice') {
           const c = box.querySelector('input:checked');
           if (!c) return show(false, 'เลือกคำตอบก่อนนะ');
-          ok = Number(c.value) === p.correct;
+          given = Number(c.value);
+          ok = given === p.correct;
         } else {
-          const v = toNumber(box.querySelector('input[type=text]').value);
-          if (isNaN(v)) return show(false, 'พิมพ์คำตอบเป็นตัวเลขก่อนนะ');
-          ok = Math.abs(v - p.answer) <= (p.tol || 1e-6);
+          given = toNumber(box.querySelector('input[type=text]').value);
+          if (isNaN(given)) return show(false, 'พิมพ์คำตอบเป็นตัวเลขก่อนนะ');
+          ok = Math.abs(given - p.answer) <= (p.tol || 1e-6);
         }
         solved[p.id] = solved[p.id] || ok;
         logMiss(p.id, 'practice', no, ok);
-        show(ok, ok ? '🎉 ถูกต้อง! เก่งมาก' : '🤔 ยังไม่ใช่ ลองทบทวนวิธีทำแล้วคิดอีกรอบ หรือกด "ดูเฉลยวิธีคิด"');
+        const note = !ok && DS.wrongNote ? DS.wrongNote(p, given) : '';
+        const retry = p.hints ? '🤔 ยังไม่ใช่ ลองคิดอีกรอบ หรือกด "ขอคำใบ้"' : '🤔 ยังไม่ใช่ ลองทบทวนวิธีทำแล้วคิดอีกรอบ หรือกด "ดูเฉลยวิธีคิด"';
+        show(ok, ok ? '🎉 ถูกต้อง! เก่งมาก' : note ? '🔍 ' + esc(note) : retry);
         updScore();
       });
+      // คำใบ้ทีละระดับ: แนวคิด → วิธีดู → ขั้นตอน (ไม่บอกคำตอบ เฉลยเต็มอยู่ที่ "ดูเฉลยวิธีคิด")
+      const hb = box.querySelector('[data-act="hint"]');
+      if (hb) {
+        const list = box.querySelector('.hint-list'), names = ['แนวคิด', 'วิธีดู', 'ขั้นตอน'];
+        let shown = 0;
+        hb.addEventListener('click', () => {
+          if (shown >= p.hints.length) return;
+          list.hidden = false;
+          list.insertAdjacentHTML('beforeend', '<li><b>คำใบ้ ' + (shown + 1) + ' · ' + (names[shown] || '') + '</b> ' + esc(p.hints[shown]) + '</li>');
+          shown++;
+          if (shown < p.hints.length) hb.textContent = '💡 คำใบ้ถัดไป (' + shown + '/' + p.hints.length + ')';
+          else { hb.textContent = '💡 คำใบ้ครบแล้ว'; hb.disabled = true; }
+        });
+      }
       const sb = box.querySelector('[data-act="sol"]'), sv = box.querySelector('[data-sol]');
       sb.addEventListener('click', () => { sv.hidden = !sv.hidden; sb.setAttribute('aria-expanded', String(!sv.hidden)); sb.textContent = sv.hidden ? 'ดูเฉลยวิธีคิด' : 'ซ่อนเฉลย'; });
       box.querySelector('input[type=text]') && box.querySelector('input[type=text]').addEventListener('keydown', (e) => { if (e.key === 'Enter') box.querySelector('[data-act="check"]').click(); });
@@ -341,7 +360,8 @@
           if (k === pick) o.classList.add(ok ? 'right' : 'wrong');
         });
         fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
-        fb.innerHTML = ok ? '🎉 ถูกต้อง! ' + esc(q.explain) : '❌ ยังไม่ถูก ลองเลือกใหม่ได้ <br>' + esc(q.explain);
+        const note = !ok && DS.wrongNote ? DS.wrongNote(q, pick) : '';
+        fb.innerHTML = ok ? '🎉 ถูกต้อง! ' + esc(q.explain) : '❌ ยังไม่ถูก ลองเลือกใหม่ได้ <br>' + (note ? '🔍 ' + esc(note) : esc(q.explain));
         qScore();
       }));
     });
