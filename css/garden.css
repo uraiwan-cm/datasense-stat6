@@ -1,0 +1,97 @@
+/* ==========================================================
+   garden.css — สวนข้อมูล 14 แปลง + น้องจุด (หน้าแรก)
+   ========================================================== */
+.garden-section { padding: 36px 0 0; }
+.g-box { background: var(--card); border: 1px solid var(--border); border-radius: 28px; padding: clamp(14px, 3vw, 30px); box-shadow: var(--shadow); }
+.g-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.g-head h2 { font-size: 1.4rem; margin: 0; }
+.g-head p { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
+
+.g-scene { border-radius: 22px; overflow: hidden; border: 1px solid var(--border); }
+.g-sky { position: relative; height: 170px; background: linear-gradient(#bfdbfe, #eff6ff); overflow: hidden; }
+.g-sun { position: absolute; right: 5%; top: 16px; width: 42px; height: 42px; border-radius: 50%; background: #fde047; box-shadow: 0 0 0 10px rgba(253, 224, 71, .35); }
+.g-cloud { position: absolute; width: 74px; height: 22px; border-radius: 999px; background: #fff; opacity: .9; animation: g-cloud 18s ease-in-out infinite alternate; }
+.g-cloud::after { content: ""; position: absolute; left: 18px; top: -13px; width: 32px; height: 32px; border-radius: 50%; background: #fff; }
+.g-cloud.c1 { left: 8%; top: 28px; }
+.g-cloud.c2 { left: 58%; top: 52px; animation-delay: -9s; transform: scale(.75); }
+@keyframes g-cloud { from { translate: -14px 0; } to { translate: 40px 0; } }
+
+/* น้องจุด: บินอยู่เฉพาะบนท้องฟ้า ไม่บังแปลงหรือข้อความ */
+.g-dot { position: absolute; z-index: 2; top: 14px; left: 12%; width: 68px; padding: 0; border: 0; background: none; cursor: pointer; color: #831843; font: 600 .75rem var(--font-head); animation: g-fly 16s ease-in-out infinite; }
+.g-dot svg { display: block; width: 62px; height: 52px; margin: 0 auto; filter: drop-shadow(0 6px 4px rgba(30, 58, 138, .25)); }
+.g-dot span { display: inline-block; padding: 0 8px; border-radius: 999px; background: rgba(255, 255, 255, .85); }
+.g-dot:hover, .g-dot:focus-visible { animation-play-state: paused; }
+.g-dot:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 12px; }
+.g-wing { fill: #fff; stroke: #93c5fd; stroke-width: 1.5; transform-box: fill-box; animation: g-flap .22s ease-in-out infinite alternate; }
+.g-wing.w1 { transform-origin: right center; }
+.g-wing.w2 { transform-origin: left center; }
+@keyframes g-flap { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes g-fly {
+  0%, 100% { left: 12%; top: 14px; }
+  25% { left: 38%; top: 4px; }
+  50% { left: 76%; top: 20px; }
+  75% { left: 48%; top: 10px; }
+}
+.g-bubble { position: absolute; left: 50%; bottom: 10px; translate: -50% 0; width: min(620px, calc(100% - 20px)); margin: 0; padding: 8px 14px; border-radius: 16px; background: #fff; color: #0f1b3d; font-size: .9rem; line-height: 1.5; text-align: center; box-shadow: 0 6px 18px rgba(30, 58, 138, .18); }
+
+/* แปลงดอกไม้ */
+.g-beds { list-style: none; margin: 0; padding: 10px 8px 14px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; background: linear-gradient(#bbf7d0, #86efac); }
+.g-beds li { min-width: 0; }
+.g-bed { display: flex; flex-direction: column; align-items: center; padding: 4px 0 6px; border-radius: 14px; text-decoration: none; transition: background .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+a.g-bed:hover, a.g-bed:focus-visible { background: rgba(255, 255, 255, .6); transform: translateY(-4px); }
+.g-bed svg { width: 100%; max-width: 72px; height: auto; overflow: visible; }
+.g-bed b { min-width: 26px; padding: 0 6px; border-radius: 999px; background: #fff; color: #14532d; font: 700 .82rem/1.7 var(--font-head); text-align: center; }
+.g-bed.is-done b { background: #14532d; color: #fff; }
+.g-bed.is-soon { opacity: .5; }
+.g-soil { fill: #92603a; }
+.g-seed { fill: #fcd9a8; stroke: #7c4a21; stroke-width: 1.5; }
+.g-stem { fill: none; stroke: #15803d; stroke-width: 4; stroke-linecap: round; }
+.g-leaf { fill: #22c55e; stroke: #15803d; stroke-width: 1; }
+.g-sway { transform-origin: 32px 68px; animation: g-sway 4.5s ease-in-out infinite; animation-delay: calc(var(--d, 0) * -.6s); }
+@keyframes g-sway { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg); } }
+.g-bloom { transform-origin: 32px 23px; animation: g-bloom .9s cubic-bezier(.3, 1.7, .5, 1) backwards; animation-delay: calc(var(--d, 0) * 90ms + 200ms); }
+@keyframes g-bloom { from { transform: scale(0) rotate(-90deg); } to { transform: none; } }
+
+.g-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin-top: 10px; color: var(--muted); font-size: .85rem; }
+.g-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.g-legend svg { width: 30px; height: 37px; }
+
+/* โหมดมืด = สวนตอนกลางคืน */
+[data-theme="dark"] .g-sky { background: radial-gradient(circle at 20% 30%, #fff 1px, transparent 2px), radial-gradient(circle at 65% 18%, #fff 1px, transparent 2px), radial-gradient(circle at 42% 48%, #fff 1px, transparent 2px), linear-gradient(#0b1536, #1e2a5a); }
+[data-theme="dark"] .g-sun { background: #fef9c3; box-shadow: 0 0 0 8px rgba(254, 249, 195, .18); }
+[data-theme="dark"] .g-cloud { opacity: .18; }
+[data-theme="dark"] .g-beds { background: linear-gradient(#14532d, #0f3d22); }
+[data-theme="dark"] a.g-bed:hover, [data-theme="dark"] a.g-bed:focus-visible { background: rgba(255, 255, 255, .12); }
+
+@media (max-width: 640px) {
+  .g-sky { height: 200px; }
+  .g-beds { grid-template-columns: repeat(4, 1fr); }
+  .g-bubble { font-size: .84rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-cloud, .g-dot, .g-wing, .g-sway, .g-bloom { animation: none; }
+}
+@media print { .garden-section { display: none; } }
+
+/* ---------- แถบวันสำคัญ (js/days.js) ---------- */
+#days { margin-bottom: 20px; }
+.d-box { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: clamp(14px, 2.5vw, 22px); box-shadow: var(--shadow); }
+.d-box h2 { font-size: 1.25rem; margin: 0 0 10px; }
+.d-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.d-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border-radius: 14px; background: var(--bg); border-left: 5px solid #2563eb; }
+.d-item.is-world { border-left-color: #10b981; }
+.d-item.is-math { border-left-color: #ec4899; }
+.d-item.is-cls { border-left-color: #f59e0b; }
+.d-item.is-today { background: var(--tip-bg); }
+.d-item p { margin: 0; line-height: 1.55; }
+.d-item small { color: var(--muted); white-space: nowrap; }
+.d-ic { font-size: 1.6rem; line-height: 1.3; }
+.d-when { color: var(--pink-ink); }
+.d-note { margin: 2px 0 0; color: var(--muted); font-size: .88rem; }
+.d-link { font-weight: 700; font-size: .9rem; }
+.d-more { margin-top: 10px; }
+.d-more summary { cursor: pointer; font: 600 .92rem var(--font-head); min-height: 32px; }
+.d-more ul { margin-top: 8px; }
+.d-deco { position: absolute; font-size: 1.5rem; color: var(--pink-deep); font-weight: 700; pointer-events: none; animation: g-deco 3.5s ease-in-out infinite; }
+@keyframes g-deco { 50% { transform: translateY(-9px) rotate(10deg); } }
+@media (prefers-reduced-motion: reduce) { .d-deco { animation: none; } }

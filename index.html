@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/effects.css">
+  <link rel="stylesheet" href="css/garden.css">
   <script>
     /* ตั้งโหมดมืด/สว่างก่อนวาดหน้า ป้องกันจอกะพริบ */
     try { var t = JSON.parse(localStorage.getItem('ds6.theme')); if (!t && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; document.documentElement.setAttribute('data-theme', t || 'light'); } catch (e) {}
@@ -76,6 +77,9 @@
       <span>แผนภาพจุด</span><span>ต้น-ใบ</span><span>ฮิสโทแกรม</span><span>Box Plot</span><span>ค่าเฉลี่ย</span><span>มัธยฐาน</span><span>ฐานนิยม</span><span>IQR</span><span>ส่วนเบี่ยงเบนมาตรฐาน</span><span>C.V.</span>
       <span>แผนภาพจุด</span><span>ต้น-ใบ</span><span>ฮิสโทแกรม</span><span>Box Plot</span><span>ค่าเฉลี่ย</span><span>มัธยฐาน</span><span>ฐานนิยม</span><span>IQR</span><span>ส่วนเบี่ยงเบนมาตรฐาน</span><span>C.V.</span>
     </div></div>
+
+    <!-- สวนข้อมูล (js/garden.js) -->
+    <section class="garden-section" id="garden-wrap"><div class="container" id="days"></div><div class="container" id="garden"></div></section>
 
     <!-- ความก้าวหน้าของฉัน -->
     <section class="section me-section" id="me">
@@ -173,6 +177,8 @@
   <footer id="site-footer"></footer>
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/garden.js"></script>
+  <script src="js/days.js"></script>
   <script src="js/tracker.js"></script>
   <script src="js/rewards.js"></script>
 </body>
