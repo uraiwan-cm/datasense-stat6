@@ -2,6 +2,7 @@
    fall.js — ของตกลงมาตามฤดูกาล (หน้าแรก)
    - 25 พ.ย.–31 ม.ค. หิมะ · 7–15 ก.พ. หัวใจ · 7–14 มี.ค. เลขพาย · 6–17 เม.ย. หยดน้ำ
      ช่วงอื่นเป็นสัญลักษณ์ทางสถิติ
+   - 25 พ.ย.–5 ม.ค. มีไฟคริสต์มาสห้อยใต้เมนู (ปุ่มเดียวกันปิด/เปิดพร้อมของตกลงมา)
    - ไม่บังการกดปุ่ม · มีปุ่มปิด/เปิด จำค่าไว้ในเครื่อง
    - เครื่องที่ตั้ง "ลดการเคลื่อนไหว" จะไม่แสดง
    ========================================================== */
@@ -23,12 +24,19 @@
     return hit ? hit[2] : 'stats';
   }
 
-  if (typeof module !== 'undefined' && module.exports) { module.exports = { themeFor, THEMES }; return; }
+  // ไฟคริสต์มาส: 25 พ.ย. ถึง 5 ม.ค. (คลุมช่วงปีใหม่)
+  function lightsFor(date) {
+    const md = (date.getMonth() + 1) * 100 + date.getDate();
+    return md >= 1125 || md <= 105;
+  }
+
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { themeFor, lightsFor, THEMES }; return; }
 
   const DS = root.DS;
   if (!DS || !root.matchMedia || root.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const key = themeFor(new Date()), theme = THEMES[key];
-  let layer = null;
+  const festive = lightsFor(new Date()), label = theme.name + (festive ? 'และไฟคริสต์มาส' : 'ตกลงมา');
+  let layer = null, lights = null;
   const rand = (a, b) => a + Math.random() * (b - a);
 
   function start() {
@@ -46,8 +54,23 @@
       layer.appendChild(drop);
     }
     document.body.appendChild(layer);
+    hang();
   }
-  function stop() { if (layer) { layer.remove(); layer = null; } }
+  // แขวนไว้ในแถบเมนู จึงอยู่ใต้เมนูเสมอแม้เลื่อนหน้าจอ
+  function hang() {
+    const header = document.getElementById('site-header');
+    if (!festive || !header) return;
+    lights = document.createElement('div');
+    lights.className = 'xmas-lights';
+    lights.setAttribute('aria-hidden', 'true');
+    const count = Math.max(8, Math.min(48, Math.round(root.innerWidth / 44)));
+    for (let i = 0; i < count; i++) lights.appendChild(document.createElement('span')).appendChild(document.createElement('i'));
+    header.appendChild(lights);
+  }
+  function stop() {
+    if (layer) { layer.remove(); layer = null; }
+    if (lights) { lights.remove(); lights = null; }
+  }
 
   document.addEventListener('ds:ready', () => {
     const btn = document.createElement('button');
@@ -56,7 +79,7 @@
     const paint = () => {
       btn.textContent = theme.icon;
       btn.setAttribute('aria-pressed', String(!!layer));
-      btn.title = (layer ? 'ปิด' : 'เปิด') + theme.name + 'ตกลงมา';
+      btn.title = (layer ? 'ปิด' : 'เปิด') + label;
       btn.setAttribute('aria-label', btn.title);
     };
     if (DS.Store.get('fall', true)) start();
@@ -64,7 +87,7 @@
       if (layer) stop(); else start();
       DS.Store.set('fall', !!layer);
       paint();
-      DS.toast((layer ? 'เปิด' : 'ปิด') + theme.name + 'แล้ว');
+      DS.toast((layer ? 'เปิด' : 'ปิด') + theme.name + (festive ? 'และไฟคริสต์มาส' : '') + 'แล้ว');
     });
     paint();
     document.body.appendChild(btn);
