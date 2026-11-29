@@ -260,6 +260,8 @@ a.card, .card.hoverable { text-decoration: none; color: inherit; }
 .callout.warn { background: var(--warn-bg); border-left: 5px solid #f59e0b; color: var(--text); }
 .callout.think { background: var(--grad-soft); border: 1px dashed var(--pink); }
 .callout b.t { display: block; font-family: var(--font-head); }
+/* สิ่งที่ตั้ง hidden ต้องซ่อนจริง แม้คลาสอย่าง .callout หรือ .btn จะกำหนด display ไว้ (ไม่เช่นนั้นเฉลยจะแสดงเองก่อนกด) */
+[hidden] { display: none !important; }
 .formula-box { margin: 20px 0; border-radius: 18px; padding: 18px 22px; background: var(--card); border: 2px solid var(--blue); box-shadow: 0 0 0 6px var(--tip-bg); }
 .formula-box .ft { font-family: var(--font-head); font-weight: 700; color: var(--pink-ink); font-size: .9rem; margin-bottom: 4px; }
 .formula-box .tex { overflow-x: auto; padding: 6px 0; font-size: 1.15em; text-align: center; }
