@@ -2,6 +2,7 @@
    leaderboard.js — ตารางคะแนน XP ประจำสัปดาห์ (สมัครใจ ใช้ชื่อเล่น)
    - นักเรียนเลือกเข้าร่วมเอง ตั้งชื่อเล่น (ไม่ใช้ชื่อจริง) ระบบส่งเฉพาะ ชื่อเล่น ห้อง XP ขึ้น Google Sheets (type = 'xp')
    - ดึงกลับด้วย action=board (ไม่มี uid) ถ้ายังไม่ตั้ง endpoint ใช้ข้อมูลตัวอย่างจำลอง (ระบุชัดว่าไม่ใช่ข้อมูลจริง)
+   - แชมป์ประจำสัปดาห์ = XP สัปดาห์สูงสุดของสัปดาห์ล่าสุดที่จบแล้ว + ผู้นำสัปดาห์นี้ + ทำเนียบย้อนหลัง (เปลี่ยนตามห้องที่เลือก)
    - สัปดาห์เริ่มวันจันทร์ · อันดับเท่ากันได้ลำดับเดียวกัน · แสดง 10 อันดับแรก + อันดับของตัวเอง
    ========================================================== */
 (function () {
@@ -34,6 +35,11 @@
   const isMe = (x) => { const pf = R.boardPrefs(), st = DS.Store.get('student', null) || {}; return pf.on && x.nick === pf.nick && (x.room || '') === (st.room || ''); };
 
   /* ---------- จัดอันดับ ---------- */
+  function avatarMap() {                                       // avatar ล่าสุดของแต่ละคน
+    const ava = new Map();
+    rows.slice().sort((a, b) => String(a.week).localeCompare(String(b.week))).forEach((x) => { if (x.avatar) ava.set(x.nick + '|' + x.room, x.avatar); });
+    return ava;
+  }
   function ranked() {
     let list;
     if (week === TERM) {                                       // รวมทั้งเทอม: ใช้ XP รวมล่าสุดของแต่ละคน (ชื่อเล่น+ห้อง)
@@ -42,11 +48,39 @@
       list = Array.from(m.values());
     } else list = rows.filter((x) => x.week === week).map((x) => ({ nick: x.nick, room: x.room, score: Number(x.weekXp) || 0 }));
     list = list.filter((x) => (room === 'ทั้งหมด' || x.room === room) && x.score > 0).sort((a, b) => b.score - a.score || String(a.nick).localeCompare(String(b.nick), 'th'));
-    const ava = new Map();                                     // avatar ล่าสุดของแต่ละคน
-    rows.slice().sort((a, b) => String(a.week).localeCompare(String(b.week))).forEach((x) => { if (x.avatar) ava.set(x.nick + '|' + x.room, x.avatar); });
+    const ava = avatarMap();
     list.forEach((x) => { x.avatar = ava.get(x.nick + '|' + x.room) || ''; });
     let rk = 0; list.forEach((x, i) => { if (i === 0 || x.score !== list[i - 1].score) rk = i + 1; x.rank = rk; x.me = isMe(x); });
     return list;
+  }
+
+  /* ---------- แชมป์ประจำสัปดาห์ (ตามห้องที่เลือก) ---------- */
+  function leaders(k) {                                        // คนที่ XP สัปดาห์นั้นสูงสุด (คะแนนเท่ากันได้ร่วมกัน)
+    const best = new Map();                                    // คนเดียวกันที่มีหลายแถว (หลายเครื่อง) นับแถวที่มากที่สุด
+    rows.filter((x) => x.week === k && x.weekXp > 0 && (room === 'ทั้งหมด' || x.room === room)).forEach((x) => {
+      const id = x.nick + '|' + x.room, c = best.get(id);
+      if (!c || x.weekXp > c.weekXp) best.set(id, x);
+    });
+    const list = Array.from(best.values()), top = list.reduce((m, x) => Math.max(m, x.weekXp), 0), ava = avatarMap();
+    return list.filter((x) => x.weekXp === top).sort((a, b) => String(a.nick).localeCompare(String(b.nick), 'th'))
+      .map((x) => ({ nick: x.nick, room: x.room, score: x.weekXp, avatar: ava.get(x.nick + '|' + x.room) || '' }));
+  }
+  const names = (list) => list.slice(0, 3).map((x) => x.nick + (x.room ? ' (' + x.room + ')' : '')).join(', ') + (list.length > 3 ? ' และอีก ' + (list.length - 3) + ' คน' : '');
+  const winners = (list) => '<div class="champ-list">' + list.slice(0, 3).map((x) => '<div class="champ-who"><span class="champ-crown" aria-hidden="true">👑</span>' + AV.html(x.avatar, 'ava-xl') +
+    '<b>' + esc(x.nick) + '</b><small>' + (x.room ? 'ห้อง ' + esc(x.room) + ' · ' : '') + x.score + ' XP</small></div>').join('') + '</div>' +
+    (list.length > 3 ? '<p class="hint">มีคะแนนสูงสุดเท่ากันอีก ' + (list.length - 3) + ' คน</p>' : '');
+  function champion() {
+    const now = R.weekKey();
+    const past = Array.from(new Set(rows.map((x) => x.week))).filter((k) => k < now).sort().reverse()   // เฉพาะสัปดาห์ที่จบแล้ว
+      .map((k) => ({ week: k, list: leaders(k) })).filter((w) => w.list.length);
+    const last = past[0], older = past.slice(1, 9), leading = leaders(now);
+    return '<section class="form-card champ" aria-labelledby="champ-title"><h2 id="champ-title">👑 แชมป์ประจำสัปดาห์</h2>' +
+      '<p class="hint">' + (room === 'ทั้งหมด' ? 'ทุกห้อง' : 'ห้อง ' + esc(room)) + (source === 'demo' ? ' · <b>ข้อมูลตัวอย่างจำลอง</b>' : '') + '</p>' +
+      (last ? '<p class="champ-week">สัปดาห์ ' + esc(fmtWeek(last.week)) + '</p>' + winners(last.list)
+        : '<p class="champ-empty">ยังไม่มีแชมป์ จะประกาศเมื่อมีสัปดาห์ที่แข่งจบแล้ว</p>') +
+      '<p class="champ-now">🔥 ' + (leading.length ? 'ผู้นำสัปดาห์นี้: <b>' + esc(names(leading)) + '</b> · ' + leading[0].score + ' XP (ยังเปลี่ยนได้ สัปดาห์ใหม่เริ่มวันจันทร์)' : 'สัปดาห์นี้ยังไม่มีผู้นำ ฝึกเก็บ XP เพื่อชิงตำแหน่งได้เลย') + '</p>' +
+      (older.length ? '<details class="champ-hall"><summary>🏅 ทำเนียบแชมป์ย้อนหลัง</summary><ul>' + older.map((w) => '<li><small>สัปดาห์ ' + esc(fmtWeek(w.week)) + '</small><span class="lb-who">' + AV.html(w.list[0].avatar) + '<span>' + esc(names(w.list)) + ' · ' + w.list[0].score + ' XP</span></span></li>').join('') + '</ul></details>' : '') +
+      '</section>';
   }
 
   /* ---------- ส่วนของฉัน ---------- */
@@ -95,14 +129,15 @@
         : '<p class="hint">ยังไม่มีข้อมูลในช่วงนี้</p>') + '</div>';
   }
   function paint() {
-    root.innerHTML = mine() + '<div id="lb-view">' + board() + '</div>';
+    const view = board();                                      // สร้างตารางก่อน เพื่อให้ตัวเลือกห้องพร้อมใช้
+    root.innerHTML = '<div id="lb-champ">' + champion() + '</div>' + mine() + '<div id="lb-view">' + view + '</div>';
     wireMine(); wireBoard();
   }
   function wireBoard() {
     const w = $('lb-week'), r = $('lb-room');
     const redo = () => { $('lb-view').innerHTML = board(); wireBoard(); };
     if (w) w.addEventListener('change', () => { week = w.value; redo(); });
-    if (r) r.addEventListener('change', () => { room = r.value; redo(); });
+    if (r) r.addEventListener('change', () => { room = r.value; $('lb-champ').innerHTML = champion(); redo(); });
   }
 
   /* ---------- โหลดข้อมูล ---------- */

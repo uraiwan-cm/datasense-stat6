@@ -262,3 +262,19 @@ html.presenting .au-note { display: none !important; }
 .lb-who { display: flex; align-items: center; gap: 10px; }
 @media (max-width: 480px) { .lb-who { flex-direction: column; align-items: flex-start; gap: 4px; } }
 @media (min-width: 1161px) { #main-nav a { padding: 0 8px; font-size: .9rem; } #main-nav .header-cta { padding: 0 14px; } .nav-wrap { gap: 10px; } }
+/* แชมป์ประจำสัปดาห์ */
+.champ { text-align: center; border: 2px solid #f5b301; }
+.champ h2 { margin: 0; font-family: var(--font-head); }
+.champ-week { margin: 4px 0 0; font-weight: 600; }
+.champ-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; margin-top: 14px; }
+.champ-who { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 120px; overflow-wrap: anywhere; }
+.champ-who .ava-xl { margin: 4px 8px 8px; box-shadow: 0 0 0 4px var(--card), 0 0 0 8px #f5b301; }
+.champ-who b { font-family: var(--font-head); font-size: 1.25rem; }
+.champ-crown { font-size: 2.2rem; line-height: 1; margin-bottom: -8px; }
+.champ-empty { margin: 16px 0; }
+.champ-now { margin: 16px 0 0; padding-top: 12px; border-top: 1px dashed var(--border); }
+.champ-hall { text-align: left; margin-top: 8px; }
+.champ-hall summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.champ-hall ul { list-style: none; margin: 0; padding: 0; }
+.champ-hall li { padding: 10px 0; border-top: 1px solid var(--border); }
+.champ-hall li small { display: block; color: var(--muted); margin-bottom: 4px; }
