@@ -234,3 +234,30 @@ html.presenting .conf-btn, html.presenting .hl-hint { display: none !important; 
   .logo b { font-size: 1rem; }
 }
 @media (max-width: 340px) { .logo img { display: none; } }
+
+/* แถบแจ้งเตือนแทนหน้าสมัครที่เด้ง */
+.au-note { margin-top: 16px; }
+.au-note > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-radius: 18px; border: 2px dashed var(--pink); background: var(--card); }
+.au-note p { margin: 0; font-size: .92rem; flex: 1 1 260px; }
+.au-note span { display: flex; flex-wrap: wrap; gap: 8px; }
+html.presenting .au-note { display: none !important; }
+@media print { .au-note { display: none; } }
+/* avatar */
+.ava { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; font-size: 22px; line-height: 1; }
+.ava i { position: absolute; top: -7px; right: -6px; font-style: normal; font-size: .62em; }
+.ava-xl { width: 84px; height: 84px; font-size: 52px; box-shadow: 0 0 0 4px var(--card), 0 0 0 7px var(--pink); }
+.ava-center { display: flex; justify-content: center; margin-top: 12px; }
+.ava-preview { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 12px 0; }
+.ava-row { margin-top: 8px; }
+.ava-row small { display: block; font-weight: 600; margin-bottom: 4px; }
+.ava-row > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.ava-opt { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; }
+.ava-opt[aria-pressed="true"] { border-color: var(--pink); box-shadow: 0 0 0 3px var(--pink); }
+.au-board { margin: 4px 0 12px; padding: 12px; border: 2px dashed var(--border); border-radius: 18px; min-width: 0; }
+.au-board legend { font-family: var(--font-head); font-weight: 600; padding: 0 8px; }
+.modal .au-board .hint { text-align: left; font-size: .82rem; margin: -4px 0 4px; }
+.ava-me { display: flex; align-items: center; gap: 18px; margin: 6px 6px 16px; font-family: var(--font-head); font-size: 1.15rem; }
+.ava-details { margin-top: 12px; }
+.ava-details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.lb-who { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 480px) { .lb-who { flex-direction: column; align-items: flex-start; gap: 4px; } }

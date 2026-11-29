@@ -58,7 +58,7 @@
 
   /* ---------- ตารางคะแนนประจำสัปดาห์ (สมัครใจ) ----------
      XP รายสัปดาห์ = XP รวมตอนนี้ − XP ตอนเริ่มสัปดาห์ (เริ่มนับสัปดาห์แรกจากวันที่เปิดใช้ฟีเจอร์นี้)
-     ส่งขึ้น Sheets เฉพาะคนที่เลือกเข้าร่วม โดยส่งเพียงชื่อเล่น ห้อง และตัวเลข XP (ไม่ส่งชื่อจริง/เลขที่) */
+     ส่งขึ้น Sheets เฉพาะคนที่เลือกเข้าร่วม โดยส่งเพียง avatar ชื่อเล่น ห้อง ระดับ และตัวเลข XP (ไม่ส่งชื่อจริง/เลขที่) */
   function weekKey(d) {
     d = d ? new Date(d) : new Date();
     const day = (d.getDay() + 6) % 7;                          // จันทร์ = 0
@@ -75,10 +75,10 @@
   function syncBoard(x) {
     const pf = boardPrefs(), CFG = window.DS_CONFIG || {};
     if (!pf.on || !pf.nick || !CFG.endpoint || !window.Tracker) return;
-    const st = S.get('student', null) || {}, wx = weekXp(x), sig = [weekKey(), pf.nick, st.room || '', wx, x].join('|');
+    const st = S.get('student', null) || {}, wx = weekXp(x), sig = [weekKey(), pf.nick, st.room || '', wx, x, pf.avatar || ''].join('|');
     if (S.get('boardSent', '') === sig) return;
     S.set('boardSent', sig);
-    window.Tracker.post('xp', { week: weekKey(), nick: pf.nick, room: st.room || '', weekXp: wx, totalXp: x, level: level(x).name }, true);
+    window.Tracker.post('xp', { week: weekKey(), nick: pf.nick, room: st.room || '', weekXp: wx, totalXp: x, level: level(x).name, avatar: pf.avatar || '' }, true);
   }
 
   /* ---------- ตรวจเหรียญใหม่ ---------- */

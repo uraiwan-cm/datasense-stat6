@@ -46,6 +46,13 @@ const f = post({ type: 'login', credential: 'formula' });
 ok(f.ok && S.sheets.Students.rows[2][2].charAt(0) !== "'" , 'ชื่อแบบสูตรถูกเก็บเป็นข้อความ');
 ok(S.ctx.clean_('=1+1', 50) === "'=1+1" && S.ctx.clean_('+66', 50) === "'+66" && S.ctx.clean_('สมชาย', 50) === 'สมชาย', 'clean_');
 
+const xp = (extra) => post(Object.assign({ type: 'xp', uid: 'a1', week: '2026-11-23', nick: 'กล้วยหอม', room: '6/9', weekXp: 10, totalXp: 20, level: 'มือใหม่', avatar: 'a3-2-1' }, extra));
+ok(xp({}).ok && S.sheets.Weekly.rows[1][8] === 'a3-2-1' && S.sheets.Weekly.rows[0][8] === 'อวตาร', 'บันทึก avatar');
+ok(S.get({ action: 'board' }).rows[0].avatar === 'a3-2-1', 'ตารางคะแนนคืน avatar');
+xp({ avatar: '<img src=x>' });
+ok(S.sheets.Weekly.rows.length === 2 && S.sheets.Weekly.rows[1][8] === '', 'avatar รูปแบบผิดไม่ถูกเก็บ');
+S.sheets.Weekly.rows[0].length = 8; xp({});
+ok(S.sheets.Weekly.rows[0][8] === 'อวตาร', 'เติมหัวคอลัมน์ให้แผ่นเก่า');
 const rd = S.get({ action: 'read', tk: 'tk' });
 ok(rd.ok && rd.students.length === 2 && rd.students[0].email === 'a@example.com', 'หน้าครูอ่านรายชื่อผู้เข้าเรียน');
 ok(S.get({ action: 'read', tk: 'x' }).ok === false, 'รหัสครูผิดอ่านไม่ได้');

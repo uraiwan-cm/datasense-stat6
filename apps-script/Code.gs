@@ -22,7 +22,7 @@ var SHEETS = {
     'จำนวนครั้งที่เข้า', 'ลองทำเองถูก', 'ลองทำเองทั้งหมด', 'คะแนนเช็กความเข้าใจ', 'เต็มเช็กความเข้าใจ', 'เรียนจบ (1=จบ)', 'บันทึกล่าสุด', 'ฝึกเพิ่มถูก', 'ฝึกเพิ่มทั้งหมด'],
   Tests: ['id', 'เวลาส่ง', 'uid', 'ชื่อ', 'เลขที่', 'ห้อง', 'ชนิด (pre/post)', 'คะแนน', 'เต็ม', 'คำตอบ (A-D)', 'เวลาที่ใช้ (วินาที)', 'รายหัวข้อ (JSON)'],
   ClassData: ['uid', 'เวลา', 'ห้อง', 'ส่วนสูง (ซม.)', 'เวลานอน (ชม.)', 'เวลาหน้าจอ (ชม.)', 'เวลาเดินทาง (นาที)', 'ค่าใช้จ่ายต่อวัน (บาท)'],
-  Weekly: ['uid', 'สัปดาห์ (วันจันทร์)', 'ชื่อเล่น', 'ห้อง', 'XP สัปดาห์นี้', 'XP รวม', 'ระดับ', 'อัปเดตล่าสุด'],
+  Weekly: ['uid', 'สัปดาห์ (วันจันทร์)', 'ชื่อเล่น', 'ห้อง', 'XP สัปดาห์นี้', 'XP รวม', 'ระดับ', 'อัปเดตล่าสุด', 'อวตาร'],
   Confused: ['uid', 'คาบ', 'ตัวอย่าง (id)', 'ขั้นที่', 'ชื่อขั้น', 'ติดอยู่ (1/0)', 'อัปเดตล่าสุด'],
   Survey: ['id', 'เวลาส่ง', 'uid', 'ชื่อ', 'เลขที่', 'ห้อง', 'ค่าเฉลี่ย', 'คะแนนรายข้อ (JSON)', 'สิ่งที่ชอบ', 'สิ่งที่ควรปรับปรุง']
 };
@@ -150,10 +150,13 @@ function saveXp_(d) {
     for (var i = keys.length - 1; i >= 0; i--) if (String(keys[i][0]) === String(d.uid)) sh.deleteRow(i + 2);
     return;
   }
-  var nick = String(d.nick || '').replace(/[\r\n]/g, ' ').slice(0, 20);
+  var nick = clean_(d.nick, 20);
+  var avatar = /^a\d{1,2}-\d{1,2}-\d{1,2}$/.test(String(d.avatar)) ? String(d.avatar) : '';
+  var head = SHEETS.Weekly.length;                          // แผ่นที่สร้างไว้ก่อนยังไม่มีหัวคอลัมน์อวตาร
+  if (sh.getRange(1, head).getValues()[0][0] !== 'อวตาร') sh.getRange(1, head).setValue('อวตาร');
   var wx = Math.max(0, Number(d.weekXp) || 0), tx = Math.max(0, Number(d.totalXp) || 0);
   if (!nick || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.week))) return;
-  var row = [d.uid, String(d.week), nick, t_(String(d.room || '').slice(0, 10)), wx, tx, String(d.level || ''), new Date()], target = 0;
+  var row = [d.uid, String(d.week), nick, t_(String(d.room || '').slice(0, 10)), wx, tx, clean_(d.level, 30), new Date(), avatar], target = 0;
   for (var j = 0; j < keys.length; j++) {
     if (String(keys[j][0]) === String(d.uid) && wk_(keys[j][1]) === String(d.week)) { target = j + 2; break; }
   }
@@ -263,7 +266,7 @@ function doGet(e) {
   }
   if (p.action === 'board') {                                  // อันดับ XP รายสัปดาห์ (ไม่มี uid)
     if (!BOARD_PUBLIC) return out_({ ok: false, error: 'disabled' });
-    return out_({ ok: true, rows: rows_('Weekly').map(function (r) { return { week: wk_(r[1]), nick: r[2], room: r[3], weekXp: r[4], totalXp: r[5], level: r[6] }; }) });
+    return out_({ ok: true, rows: rows_('Weekly').map(function (r) { return { week: wk_(r[1]), nick: r[2], room: r[3], weekXp: r[4], totalXp: r[5], level: r[6], avatar: r[8] }; }) });
   }
   if (p.action !== 'read') return out_({ ok: true, message: 'DataSense endpoint is running' });
   if (!TEACHER_KEY || p.tk !== TEACHER_KEY) return out_({ ok: false, error: 'unauthorized' });
