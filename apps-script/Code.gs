@@ -12,8 +12,12 @@ var SECRET_KEY = '';      // ใส่รหัสเดียวกับ key �
 var CLASS_PUBLIC = true;  // true = หน้า "ข้อมูลของห้องเรา" ดึงข้อมูลห้องแบบไม่ระบุชื่อได้ (ไม่มี uid/ชื่อ) · false = ปิด
 var BOARD_PUBLIC = true;  // true = หน้า "ตารางคะแนนประจำสัปดาห์" ดึงอันดับได้ (เฉพาะชื่อเล่น ห้อง XP ของคนที่สมัครใจ) · false = ปิด
 var TEACHER_KEY = '';     // รหัสสำหรับให้หน้าครูดึงข้อมูล (ว่างไว้ = ปิดการดึงข้อมูล ปลอดภัยที่สุด)
+var GOOGLE_CLIENT_ID = ''; // เข้าสู่ระบบด้วย Google: ใส่ค่าเดียวกับ googleClientId ใน js/config.js (ว่างไว้ = ไม่บังคับ login)
+var ALLOWED_DOMAINS = [];  // จำกัดโดเมนอีเมล เช่น ['school.ac.th'] · ว่าง [] = บัญชี Google ใดก็ได้
+var SESSION_HOURS = 12;    // หลัง login ใช้งานได้กี่ชั่วโมง
 
 var SHEETS = {
+  Students: ['uid', 'อีเมล', 'ชื่อ', 'เลขที่', 'ห้อง', 'เข้าครั้งแรก', 'เข้าล่าสุด'],
   Progress: ['uid', 'ชื่อ', 'เลขที่', 'ห้อง', 'คาบ (0=หน้าแรก)', 'เวลาเรียน (วินาที)', 'เวลาเรียน (นาที)',
     'จำนวนครั้งที่เข้า', 'ลองทำเองถูก', 'ลองทำเองทั้งหมด', 'คะแนนเช็กความเข้าใจ', 'เต็มเช็กความเข้าใจ', 'เรียนจบ (1=จบ)', 'บันทึกล่าสุด', 'ฝึกเพิ่มถูก', 'ฝึกเพิ่มทั้งหมด'],
   Tests: ['id', 'เวลาส่ง', 'uid', 'ชื่อ', 'เลขที่', 'ห้อง', 'ชนิด (pre/post)', 'คะแนน', 'เต็ม', 'คำตอบ (A-D)', 'เวลาที่ใช้ (วินาที)', 'รายหัวข้อ (JSON)'],
@@ -37,11 +41,15 @@ function getSheet_(name) {
 }
 
 // Google Sheets แปลงข้อความอย่าง "6/9" เป็นวันที่ให้เอง (ห้อง 6/9 → 5 ก.ย.) จึงตั้งคอลัมน์ที่เป็นข้อความให้เป็น "ข้อความธรรมดา" (ทำครั้งเดียวต่อแผ่น)
-var TEXT_COLS = ['uid', 'id', 'ชื่อ', 'ห้อง', 'ชื่อเล่น', 'ตัวอย่าง (id)', 'ชื่อขั้น'];
+var TEXT_COLS = ['uid', 'อีเมล', 'เลขที่', 'id', 'ชื่อ', 'ห้อง', 'ชื่อเล่น', 'ตัวอย่าง (id)', 'ชื่อขั้น'];
 // ค่าที่หน้าตาเหมือนวันที่/ตัวเลข (เช่น ห้อง 6/9) ใส่เครื่องหมาย ' นำหน้า เพื่อบังคับให้ Sheets เก็บเป็นข้อความ
 function t_(v) {
   v = String(v === undefined || v === null ? '' : v);
   return /^[0-9/.:-]+$/.test(v) ? "'" + v : v;
+}
+function clean_(v, max) {
+  v = String(v === undefined || v === null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
+  return /^[=+\-@]/.test(v) ? "'" + v : v;
 }
 function textFormat_(sh, name) {
   var props = PropertiesService.getScriptProperties(), k = 'fmt1_' + name;
@@ -59,6 +67,14 @@ function doPost(e) {
     var d = JSON.parse(e.postData.contents);
     if (SECRET_KEY && d.key !== SECRET_KEY) return out_({ ok: false, error: 'bad key' });
     var type = d.type || 'progress';
+    if (type === 'login') return out_(login_(d));
+    if (type === 'profile') return out_(profile_(d));
+    // เมื่อเปิดระบบ login: ข้อมูลที่ระบุตัวนักเรียนต้องมี session และใช้ชื่อ/ห้องจากแผ่น Students (ไม่เชื่อค่าที่เครื่องส่งมา)
+    if (GOOGLE_CLIENT_ID && (type === 'progress' || type === 'test' || type === 'survey')) {
+      var me = who_(d.session);
+      if (!me) return out_({ ok: false, error: 'login required' });
+      d.uid = me.uid; d.name = me.name; d.number = me.number; d.room = me.room;
+    }
     if (type === 'test') saveTest_(d);
     else if (type === 'survey') saveSurvey_(d);
     else if (type === 'classdata') saveClass_(d);
@@ -75,7 +91,7 @@ function doPost(e) {
 
 function saveProgress_(d) {
   var sh = getSheet_('Progress');
-  var row = [d.uid, d.name, d.number, t_(d.room), d.lesson, d.seconds, Math.round(d.seconds / 6) / 10,
+  var row = [d.uid, clean_(d.name, 80), t_(d.number), t_(d.room), d.lesson, d.seconds, Math.round(d.seconds / 6) / 10,
     d.visits, d.practiceCorrect, d.practiceTotal, d.quizScore, d.quizTotal, d.done, new Date(), d.drillCorrect || 0, d.drillTotal || 0];
   var last = sh.getLastRow(), target = 0;
   if (last > 1) {
@@ -84,8 +100,18 @@ function saveProgress_(d) {
       if (String(keys[i][0]) === String(d.uid) && Number(keys[i][4]) === Number(d.lesson)) { target = i + 2; break; }
     }
   }
+  if (target && GOOGLE_CLIENT_ID) keepMax_(row, sh.getRange(target, 1, 1, row.length).getValues()[0]);
   if (target) sh.getRange(target, 1, 1, row.length).setValues([row]);
   else sh.appendRow(row);
+}
+
+// คอลัมน์สะสม (นับจาก 0): เวลาเรียน ครั้งที่เข้า ทำถูก ทั้งหมด คะแนน เรียนจบ ฝึกเพิ่ม
+function keepMax_(row, old) {
+  [5, 7, 8, 9, 10, 11, 12, 14, 15].forEach(function (i) {
+    if (old[i] === '' || old[i] === undefined) return;
+    if (row[i] === '' || row[i] === undefined || Number(old[i]) > Number(row[i])) row[i] = old[i];
+  });
+  row[6] = Math.round(Number(row[5]) / 6) / 10;
 }
 
 function hasId_(sh, id) {
@@ -99,7 +125,7 @@ function hasId_(sh, id) {
 function saveTest_(d) {
   var sh = getSheet_('Tests');
   if (hasId_(sh, d.id)) return;                                // ส่งซ้ำ (เช่น retry) ไม่เพิ่มแถว
-  sh.appendRow([d.id, new Date(), d.uid, d.name, d.number, t_(d.room), d.mode, d.score, d.total, d.answers, d.seconds, JSON.stringify(d.topics || {})]);
+  sh.appendRow([d.id, new Date(), d.uid, clean_(d.name, 80), t_(d.number), t_(d.room), d.mode, d.score, d.total, d.answers, d.seconds, JSON.stringify(d.topics || {})]);
 }
 
 // ข้อมูลของห้อง: ไม่เก็บชื่อ/เลขที่ มี uid สุ่มไว้เพื่ออัปเดตแถวเดิมเมื่อนักเรียนแก้ไข (1 คน = 1 แถว)
@@ -151,7 +177,77 @@ function saveConfused_(d) {
 function saveSurvey_(d) {
   var sh = getSheet_('Survey');
   if (hasId_(sh, d.id)) return;
-  sh.appendRow([d.id, new Date(), d.uid, d.name, d.number, t_(d.room), d.mean, JSON.stringify(d.scores || []), d.liked, d.improve]);
+  sh.appendRow([d.id, new Date(), d.uid, clean_(d.name, 80), t_(d.number), t_(d.room), d.mean, JSON.stringify(d.scores || []), clean_(d.liked, 1000), clean_(d.improve, 1000)]);
+}
+
+/* ---------- เข้าสู่ระบบด้วย Google ---------- */
+// ให้ Google ตรวจ ID token แล้วเช็กว่าออกให้เว็บของเรา ยังไม่หมดอายุ และอีเมลยืนยันแล้ว
+function verifyGoogle_(credential) {
+  var res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(String(credential || '')), { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return null;
+  var j = JSON.parse(res.getContentText());
+  if (j.aud !== GOOGLE_CLIENT_ID) return null;
+  if (j.iss !== 'accounts.google.com' && j.iss !== 'https://accounts.google.com') return null;
+  if (!(Number(j.exp) * 1000 > Date.now())) return null;
+  if (String(j.email_verified) !== 'true' || !j.sub || !j.email) return null;
+  return j;
+}
+function hex_(bytes) { return bytes.map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }
+function secret_() {
+  var props = PropertiesService.getScriptProperties(), s = props.getProperty('SESSION_SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('SESSION_SECRET', s); }
+  return s;
+}
+function sign_(text) { return hex_(Utilities.computeHmacSha256Signature(text, secret_())); }
+function makeSession_(uid) {
+  var exp = Date.now() + SESSION_HOURS * 3600000, body = uid + '.' + exp;
+  return { token: body + '.' + sign_(body), exp: exp };
+}
+function sessionUid_(token) {
+  var p = String(token || '').split('.');
+  if (p.length !== 3 || !(Number(p[1]) > Date.now())) return null;
+  return sign_(p[0] + '.' + p[1]) === p[2] ? p[0] : null;
+}
+function findStudent_(uid) {
+  var sh = getSheet_('Students'), last = sh.getLastRow();
+  if (last < 2) return null;
+  var v = sh.getRange(2, 1, last - 1, SHEETS.Students.length).getValues();
+  for (var i = 0; i < v.length; i++) {
+    if (String(v[i][0]) === uid) return { row: i + 2, uid: uid, email: String(v[i][1]), name: String(v[i][2]), number: String(v[i][3]), room: String(v[i][4]) };
+  }
+  return null;
+}
+function who_(token) {
+  var uid = sessionUid_(token);
+  return uid ? findStudent_(uid) : null;
+}
+function reply_(st, session) {
+  return { ok: true, uid: st.uid, email: st.email, name: st.name, number: st.number, room: st.room, session: session.token, exp: session.exp };
+}
+function login_(d) {
+  if (!GOOGLE_CLIENT_ID) return { ok: false, error: 'login disabled' };
+  var g = verifyGoogle_(d.credential);
+  if (!g) return { ok: false, error: 'invalid google token' };
+  var email = String(g.email).toLowerCase();
+  if (ALLOWED_DOMAINS.length && ALLOWED_DOMAINS.indexOf(email.split('@')[1]) < 0) return { ok: false, error: 'domain not allowed' };
+  var uid = 'g' + hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'ds6:' + g.sub)).slice(0, 16);
+  var st = findStudent_(uid);
+  if (st) getSheet_('Students').getRange(st.row, 7).setValue(new Date());
+  else {
+    st = { uid: uid, email: email, name: clean_(g.name || email, 80), number: '', room: '' };
+    getSheet_('Students').appendRow([uid, email, st.name, '', '', new Date(), new Date()]);
+  }
+  return reply_(st, makeSession_(uid));
+}
+// นักเรียนยืนยันชื่อ เลขที่ ห้อง (อีเมลแก้ไม่ได้)
+function profile_(d) {
+  var st = who_(d.session);
+  if (!st) return { ok: false, error: 'login required' };
+  var name = clean_(d.name, 80), number = clean_(d.number, 5), room = clean_(d.room, 10);
+  if (!name || !number || !room) return { ok: false, error: 'incomplete' };
+  getSheet_('Students').getRange(st.row, 3, 1, 3).setValues([[name, t_(number), t_(room)]]);
+  st.name = name; st.number = number; st.room = room;
+  return reply_(st, { token: d.session, exp: Number(String(d.session).split('.')[1]) });
 }
 
 /**
@@ -183,7 +279,8 @@ function doGet(e) {
     return o;
   });
   var confused = rows_('Confused').map(function (r) { return { uid: r[0], lesson: r[1], ex: r[2], step: r[3], title: r[4], flag: r[5] }; });
-  return out_({ ok: true, tests: tests, surveys: surveys, progress: progress, confused: confused });
+  var students = rows_('Students').map(function (r) { return { uid: r[0], email: r[1], name: r[2], number: r[3], room: r[4], first: toIso_(r[5]), last: toIso_(r[6]) }; });
+  return out_({ ok: true, tests: tests, surveys: surveys, progress: progress, confused: confused, students: students });
 }
 
 // Google Sheets แปลงข้อความรูปแบบ yyyy-mm-dd เป็นวันที่ให้เอง จึงแปลงกลับเป็นข้อความก่อนเทียบ/ส่งออก
@@ -200,4 +297,9 @@ function toIso_(v) { return v instanceof Date ? v.toISOString() : String(v); }
 
 function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ครูกด "เรียกใช้" ฟังก์ชันนี้ 1 ครั้งในหน้า Apps Script เพื่ออนุญาตสิทธิ์ติดต่อบริการภายนอก (ใช้ตรวจบัญชี Google)
+function allowExternal() {
+  UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=test', { muteHttpExceptions: true });
 }

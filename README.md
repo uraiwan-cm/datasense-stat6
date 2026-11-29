@@ -7,3 +7,4 @@
 - ตรวจเฉลยทุกข้อ: `node tools/verify-answers.js`
 - ติดตั้งระบบเก็บข้อมูล: `docs/คู่มือติดตั้ง-GoogleSheets.md`
 - ขึ้นเว็บ: `docs/คู่มือขึ้น-GitHubPages.md`
+- เปิดให้นักเรียนเข้าสู่ระบบด้วย Google: `docs/คู่มือ-Login-Google.md`

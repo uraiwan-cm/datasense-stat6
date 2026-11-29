@@ -216,3 +216,21 @@ li.step.hl-link:hover, li.step.hl-link:focus-visible, li.step.hl-link.pinned, [d
 .conf-btn:hover { color: var(--text, inherit); border-style: solid; }
 .conf-btn.on { color: #fff; background: #f59e0b; border: 1px solid #f59e0b; }
 html.presenting .conf-btn, html.presenting .hl-hint { display: none !important; }
+
+/* ---------- เข้าสู่ระบบด้วย Google (js/auth.js) ---------- */
+.au-google { display: flex; justify-content: center; min-height: 44px; margin: 6px 0 14px; color-scheme: light; }
+.auth-back { z-index: 450; backdrop-filter: blur(10px); }
+@media print { .auth-back { display: none; } }
+.au-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 0 4px; padding: 5px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
+.au-tab { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font: 600 .95rem var(--font-head); cursor: pointer; }
+.au-tab[aria-pressed="true"] { background: var(--grad); color: #fff; }
+.au-hero { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; padding: 14px; border-radius: 22px; border: 2px dashed var(--pink); }
+.who-chip.is-login { flex: 0 0 auto; background: var(--grad); color: #fff; border: 0; }
+@media (max-width: 420px) {
+  .who-chip.is-login { max-width: none; padding: 0 9px; font-size: .78rem; }
+  .nav-wrap { gap: 8px; }            /* จอมือถือ: ลดช่องไฟและโลโก้ ไม่ให้ปุ่มทับชื่อเว็บ */
+  .logo { gap: 6px; }
+  .logo img { width: 36px; height: 36px; }
+  .logo b { font-size: 1rem; }
+}
+@media (max-width: 340px) { .logo img { display: none; } }

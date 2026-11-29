@@ -18,6 +18,15 @@
     return u;
   }
   const student = () => S.get('student', null);
+  // ระบบ login (js/auth.js) เมื่อเปิดใช้: ส่งข้อมูลที่ระบุตัวตนได้เฉพาะตอนมี session
+  const A = window.DSAuth || { enabled: false };
+  // ข้อมูลแบบไม่ระบุชื่อใช้รหัสสุ่มคนละตัวกับบัญชีที่ login จึงโยงกลับถึงอีเมลไม่ได้จากค่านี้
+  function anonUid() {
+    if (!A.enabled) return uid();
+    let u = S.get('anonUid', null);
+    if (!u) { u = 'a' + Math.random().toString(36).slice(2, 12); S.set('anonUid', u); }
+    return u;
+  }
 
   /* ---------- สรุปรายคาบ (ใช้ทั้งส่ง Sheets และ CSV) ---------- */
   function snapshot(no, data) {
@@ -38,7 +47,9 @@
   const dirty = new Set();
   function send(no) {
     if (!CFG.endpoint) return;
-    const body = JSON.stringify(snapshot(no, DS.data));
+    const snap = snapshot(no, DS.data);
+    if (A.enabled) { const a = A.session(); if (!a) return; snap.session = a.session; }
+    const body = JSON.stringify(snap);
     try {
       // text/plain ทำให้เป็น "simple request" ไม่ติด CORS preflight ของ Apps Script
       if (!(navigator.sendBeacon && navigator.sendBeacon(CFG.endpoint, new Blob([body], { type: 'text/plain;charset=UTF-8' })))) {
@@ -69,14 +80,16 @@
   /* ---------- API ให้ lesson.js เรียกเมื่อมีเหตุการณ์ ---------- */
   window.Tracker = {
     event(no) { markDirty(no); if (CFG.endpoint) setTimeout(flush, 800); renderMe(); },
-    snapshot, uid, student,
+    snapshot, uid, student, flush,
     /** ส่งข้อมูลชนิดอื่น (type = 'test' | 'survey') ไป Google Sheets; คืน true ถ้าตั้ง endpoint แล้วและส่งออกไปแล้ว
         (ส่งแบบ no-cors จึงยืนยันผลจากฝั่งเว็บไม่ได้ — สำรองไว้ใน localStorage เสมอ) */
     post(type, payload, anon) {
       if (!CFG.endpoint) return false;
+      const a = A.enabled ? A.session() : null;
+      if (A.enabled && (A.muted() || (!anon && !a))) return false;
       const st = student() || {};
-      const base = anon ? { type, key: CFG.key || '', uid: uid() } : { type, key: CFG.key || '', uid: uid(), name: st.name || '', number: st.number || '', room: st.room || '' };   // anon = ไม่ส่งชื่อ/เลขที่
-      const body = JSON.stringify(Object.assign(base, payload));
+      const base = anon ? { type, key: CFG.key || '', uid: anonUid() } : { type, key: CFG.key || '', uid: uid(), name: st.name || '', number: st.number || '', room: st.room || '' };   // anon = ไม่ส่งชื่อ/เลขที่
+      const body = JSON.stringify(Object.assign(base, payload, !anon && a ? { session: a.session } : {}));
       try {
         if (!(navigator.sendBeacon && navigator.sendBeacon(CFG.endpoint, new Blob([body], { type: 'text/plain;charset=UTF-8' })))) {
           fetch(CFG.endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body, keepalive: true });
@@ -88,6 +101,7 @@
 
   /* ---------- กล่องกรอกชื่อ ---------- */
   function askStudent(force) {
+    if (A.enabled) { if (force) A.open(); return; }   // เปิดระบบ login แล้ว ไม่ใช้กล่องกรอกชื่อ
     if (!force && (student() || sessionStorage.getItem('ds6.skip'))) return;
     const old = student() || {};
     const wrap = document.createElement('div');
@@ -127,8 +141,9 @@
       document.querySelector('.nav-wrap').insertBefore(chip, document.getElementById('theme-btn'));
     }
     const s = student();
-    chip.textContent = s ? '👤 ' + s.name.split(/\s+/)[0] : '👤 ใส่ชื่อ';
-    chip.setAttribute('aria-label', s ? 'บัญชีของ ' + s.name + ' (กดเพื่อแก้ไข)' : 'ใส่ชื่อนักเรียน');
+    chip.textContent = A.enabled ? A.label() : s ? '👤 ' + s.name.split(/\s+/)[0] : '👤 ใส่ชื่อ';
+    chip.classList.toggle('is-login', A.enabled && !A.session() && !A.isGuest());
+    chip.setAttribute('aria-label', A.enabled ? chip.textContent : s ? 'บัญชีของ ' + s.name + ' (กดเพื่อแก้ไข)' : 'ใส่ชื่อนักเรียน');
   }
 
   /* ---------- แผงสถิติของฉัน (หน้าแรก) + ดาวน์โหลด CSV ---------- */
@@ -152,7 +167,7 @@
       '<div class="me-card"><span class="me-ic">🎯</span><b>' + t.qs + ' / ' + (t.qt || 0) + '</b><small>คะแนนเช็กความเข้าใจ</small></div>' +
       '<div class="me-card"><span class="me-ic">🏅</span><b>' + t.done + ' / ' + DS.data.lessons.length + '</b><small>คาบที่เรียนจบ</small></div>';
     const who = document.getElementById('me-who');
-    if (who) who.textContent = s ? s.name + ' · เลขที่ ' + s.number + ' · ห้อง ' + s.room : 'ยังไม่ได้ใส่ชื่อ — กดปุ่ม "ใส่ชื่อ" ด้านบนเพื่อให้ครูเห็นความก้าวหน้า';
+    if (who) who.textContent = s ? s.name + ' · เลขที่ ' + s.number + ' · ห้อง ' + s.room : A.enabled ? (A.muted() ? 'โหมดผู้เยี่ยมชม ไม่ส่งผลให้ครู' : 'ยังไม่ได้เข้าสู่ระบบ — กดปุ่ม "เข้าสู่ระบบ" ด้านบนเพื่อให้ครูเห็นความก้าวหน้า') : 'ยังไม่ได้ใส่ชื่อ — กดปุ่ม "ใส่ชื่อ" ด้านบนเพื่อให้ครูเห็นความก้าวหน้า';
   }
   function downloadCsv() {
     const head = ['uid', 'ชื่อ', 'เลขที่', 'ห้อง', 'คาบ', 'เวลาเรียน(วินาที)', 'เวลาเรียน(นาที)', 'จำนวนครั้งที่เข้า', 'ลองทำเองถูก', 'ลองทำเองทั้งหมด', 'คะแนนเช็กความเข้าใจ', 'เต็มเช็กความเข้าใจ', 'ฝึกเพิ่มถูก', 'ฝึกเพิ่มทั้งหมด', 'เรียนจบ', 'เวลาบันทึก'];

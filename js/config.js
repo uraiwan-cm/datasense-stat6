@@ -10,5 +10,6 @@ window.DS_CONFIG = {
   endpoint: "https://script.google.com/macros/s/AKfycbzVeeUokRpFy5H0gW2ogeFcLq0A_C0-NB34BnOl6gboacbLJpak-v6mXXg3pi6DzBS2uQ/exec",
   key: "cbfc1deac753",
   sheetUrl: "https://docs.google.com/spreadsheets/d/1NZlioL5EDwS-CduDjfP6BusnomS8PBlVg6QVSYnUC5w/edit",
+  googleClientId: "",   // Client ID ของ Google สำหรับให้นักเรียน login (ว่างไว้ = ไม่บังคับ login) ดู docs/คู่มือ-Login-Google.md
   teacherHash: 1807321673911594
 };

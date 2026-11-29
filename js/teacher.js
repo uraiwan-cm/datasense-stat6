@@ -8,7 +8,7 @@
   const $ = (id) => document.getElementById(id);
   const root = $('teacher-root');
   const MODE_TH = { pre: 'ก่อนเรียน', post: 'หลังเรียน' };
-  let T = null, src = 'local', tests = [], surveys = [], progress = [], confused = [], tab = 'tests';
+  let T = null, src = 'local', tests = [], surveys = [], progress = [], confused = [], students = [], tab = 'tests';
 
   function cyrb53(str, seed) {
     seed = seed || 0;
@@ -37,7 +37,7 @@
 
   /* ---------- ข้อมูล ---------- */
   function loadLocal() {
-    src = 'local';
+    src = 'local'; students = [];
     tests = DS.Store.get('tests', []); surveys = DS.Store.get('surveys', []); progress = [];
     confused = Object.values(DS.Store.get('confused', {})).map((c) => Object.assign({ flag: 1, uid: 'local' }, c));
   }
@@ -118,6 +118,31 @@
       list.slice(0, 30).map((o) => '<tr><td><a href="' + DS.BASE + 'lessons/lesson-' + DS.pad(o.lesson) + '.html#sec-ex">คาบ ' + o.lesson + '</a></td><td>' + esc(o.ex) + '</td><td>' + o.step + '</td><td>' + esc(o.title || '') + '</td><td><b>' + o.who.size + '</b> ' + '▮'.repeat(Math.max(1, Math.round(o.who.size * 10 / top))) + '</td></tr>').join('') + '</tbody></table></div></div>';
   }
 
+  /* ---------- แท็บ: ผู้เข้าเรียน (บัญชีที่เข้าสู่ระบบด้วย Google) ---------- */
+  // 1 แถวต่อ 1 บัญชี พร้อมสรุปจากแผ่น Progress (คาบ 0 = หน้าแรก นับเฉพาะเวลา)
+  function studentRows() {
+    return students.map((s) => {
+      const mine = progress.filter((p) => String(p.uid) === String(s.uid));
+      const lessons = mine.filter((p) => Number(p['คาบ (0=หน้าแรก)']) > 0);
+      return { name: s.name, number: s.number, room: s.room, email: s.email, last: String(s.last).slice(0, 16).replace('T', ' '),
+        opened: lessons.length, done: lessons.filter((p) => Number(p['เรียนจบ (1=จบ)']) === 1).length,
+        minutes: Math.round(mine.reduce((a, p) => a + (Number(p['เวลาเรียน (วินาที)']) || 0), 0) / 60) };
+    }).sort((a, b) => String(a.room).localeCompare(String(b.room), 'th', { numeric: true }) || Number(a.number) - Number(b.number));
+  }
+  function tabStudents() {
+    if (src !== 'sheet') return '<div class="panel"><h2>ผู้เข้าเรียน</h2><p class="hint">ไปที่แท็บ "ข้อมูล / Google Sheets" ใส่รหัสครู แล้วกดดึงข้อมูลล่าสุด</p></div>';
+    const rows = studentRows();
+    return '<div class="panel"><h2>ผู้เข้าเรียน (' + rows.length + ' บัญชี)</h2><p class="hint">แสดงเฉพาะคนที่เคยเข้าสู่ระบบด้วย Google · เวลาเข้าล่าสุดเป็นเวลาสากล (UTC) · ใครยังไม่อยู่ในตาราง = ยังไม่เคยเข้า ให้เทียบกับรายชื่อห้อง</p>' +
+      '<div class="row"><button class="btn btn-ghost btn-sm" id="c-students" type="button">⬇️ ดาวน์โหลด CSV</button></div>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ</th><th>อีเมล</th><th>คาบที่เปิด</th><th>คาบที่จบ</th><th>เวลารวม (นาที)</th><th>เข้าสู่ระบบล่าสุด</th></tr></thead><tbody>' +
+      (rows.map((r) => '<tr><td>' + esc(r.room) + '</td><td>' + esc(r.number) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.email) + '</td><td>' + r.opened + '</td><td><b>' + r.done + '</b></td><td>' + r.minutes + '</td><td>' + esc(r.last) + '</td></tr>').join('') || '<tr><td colspan="8">ยังไม่มีใครเข้าสู่ระบบ</td></tr>') +
+      '</tbody></table></div></div>';
+  }
+  function wireStudents() {
+    const b = $('c-students');
+    if (b) b.addEventListener('click', () => csv('students.csv', [['ห้อง', 'เลขที่', 'ชื่อ', 'อีเมล', 'คาบที่เปิด', 'คาบที่จบ', 'เวลารวม(นาที)', 'เข้าล่าสุด(UTC)']].concat(studentRows().map((r) => [r.room, r.number, r.name, r.email, r.opened, r.done, r.minutes, r.last]))));
+  }
+
   /* ---------- แท็บ 4: ข้อมูล / Google Sheets ---------- */
   function tabData() {
     return '<div class="panel"><h2>แหล่งข้อมูลที่กำลังแสดง: ' + (src === 'sheet' ? '☁️ Google Sheets' : '💻 เครื่องนี้') + '</h2>' +
@@ -146,7 +171,7 @@
           if (!j.ok) throw new Error(j.error || 'ดึงข้อมูลไม่สำเร็จ');
           const parse = (r) => Object.assign({}, r, { topics: typeof r.topics === 'string' ? safeJson(r.topics, {}) : r.topics || {} });
           tests = (j.tests || []).map(parse); surveys = (j.surveys || []).map((s) => Object.assign({}, s, { scores: typeof s.scores === 'string' ? safeJson(s.scores, []) : s.scores || [] }));
-          progress = j.progress || []; confused = j.confused || []; src = 'sheet'; render(); DS.toast('ดึงข้อมูลแล้ว: ' + tests.length + ' ผลทดสอบ');
+          progress = j.progress || []; confused = j.confused || []; students = j.students || []; src = 'sheet'; render(); DS.toast('ดึงข้อมูลแล้ว: ' + tests.length + ' ผลทดสอบ');
         }).catch((e) => { msg.textContent = 'ผิดพลาด: ' + e.message + ' (ตรวจ URL, การ deploy ว่าให้ "ทุกคน" เข้าถึงได้ และรหัสครู)'; });
     });
   }
@@ -154,13 +179,14 @@
 
   /* ---------- กรอบหน้า ---------- */
   function render() {
-    const tabs = [['tests', 'ผลแบบทดสอบ'], ['items', 'เฉลย/วิเคราะห์ข้อสอบ'], ['survey', 'ความพึงพอใจ'], ['conf', 'ขั้นที่นักเรียนติด'], ['data', 'ข้อมูล / Google Sheets']];
+    const tabs = [['students', 'ผู้เข้าเรียน'], ['tests', 'ผลแบบทดสอบ'], ['items', 'เฉลย/วิเคราะห์ข้อสอบ'], ['survey', 'ความพึงพอใจ'], ['conf', 'ขั้นที่นักเรียนติด'], ['data', 'ข้อมูล / Google Sheets']];
     root.innerHTML = '<div class="tabs no-print" role="tablist">' + tabs.map((t) => '<button type="button" class="chip-btn" role="tab" data-tab="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>').join('') +
       '<button type="button" class="chip-btn" id="logout" style="margin-left:auto">ออกจากระบบ</button></div>' +
-      '<div class="tool-wrap">' + (tab === 'tests' ? tabTests() : tab === 'items' ? tabItems() : tab === 'survey' ? tabSurvey() : tab === 'conf' ? tabConf() : tabData()) + '</div>';
+      '<div class="tool-wrap">' + (tab === 'students' ? tabStudents() : tab === 'tests' ? tabTests() : tab === 'items' ? tabItems() : tab === 'survey' ? tabSurvey() : tab === 'conf' ? tabConf() : tabData()) + '</div>';
     root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
     $('logout').addEventListener('click', () => { try { sessionStorage.removeItem('ds6.tauth'); } catch (e) { /* ไม่เป็นไร */ } login(); });
     if (tab === 'data') wireData();
+    if (tab === 'students') wireStudents();
   }
   function dash() { loadLocal(); render(); }
 
