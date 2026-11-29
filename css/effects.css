@@ -263,7 +263,7 @@ html.presenting .au-note { display: none !important; }
 @media (max-width: 480px) { .lb-who { flex-direction: column; align-items: flex-start; gap: 4px; } }
 @media (min-width: 1161px) { #main-nav a { padding: 0 8px; font-size: .9rem; } #main-nav .header-cta { padding: 0 14px; } .nav-wrap { gap: 10px; } }
 /* แชมป์ประจำสัปดาห์ */
-.champ { text-align: center; border: 2px solid #f5b301; }
+.form-card.champ { text-align: center; border: 2px solid #f5b301; }
 .champ h2 { margin: 0; font-family: var(--font-head); }
 .champ-week { margin: 4px 0 0; font-weight: 600; }
 .champ-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; margin-top: 14px; }
