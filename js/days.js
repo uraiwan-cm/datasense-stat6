@@ -121,11 +121,16 @@
       (e.link ? '<a class="d-link" href="' + DS.BASE + esc(e.link) + '">ไปกันเลย →</a>' : '') + '</div></li>';
   }
 
+  const queryDate = () => /[?&]today=(\d{4})-(\d{2})-(\d{2})/.exec(location.search);
+  function todayUTC() {
+    const q = queryDate(), now = new Date();
+    return q ? day(+q[1], +q[2], +q[3]) : day(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  }
+
   function render() {
     const host = document.getElementById('days');
     if (!host) return;
-    const q = /[?&]today=(\d{4})-(\d{2})-(\d{2})/.exec(location.search), now = new Date();
-    const today = q ? day(+q[1], +q[2], +q[3]) : day(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const q = queryDate(), today = todayUTC();
     const all = upcoming(today);
     let show = all.filter((e) => e.inDays <= AHEAD);
     if (!show.length) show = all.slice(0, 1);
@@ -150,5 +155,7 @@
     }
   }
 
+  // ให้ js/music.js ใช้วันเดียวกัน (รวมโหมดดูตัวอย่าง ?today=)
+  root.DSDays = { upcoming, today: todayUTC, AHEAD };
   document.addEventListener('ds:ready', render);
 })(typeof window !== 'undefined' ? window : this);
