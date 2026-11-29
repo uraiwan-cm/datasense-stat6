@@ -84,23 +84,31 @@
   }
 
   /* ---------- ส่วนของฉัน ---------- */
+  // เมื่อเปิดระบบ login ชื่อที่แสดงตั้งที่หน้าสมัคร/หน้าบัญชีเท่านั้น · ช่องพิมพ์ชื่อมีเฉพาะตอนปิดระบบ login
+  const loginOn = () => !!(window.DSAuth && window.DSAuth.enabled);
   function mine() {
     const pf = R.boardPrefs(), x = R.xp(), lv = R.level(x);
+    const needName = loginOn() && !pf.nick, signed = loginOn() && !!window.DSAuth.session();
+    const join = '<label class="chip-btn"><input type="checkbox" id="lb-on" style="width:auto;min-height:0"' + (pf.on ? ' checked' : '') + '> ฉันต้องการแสดงอันดับของฉันบนตารางคะแนน</label>';
     return '<div class="form-card"><h2 style="font-family:var(--font-head);margin-top:0">🏆 ของฉัน</h2>' +
       '<div class="ava-me">' + AV.html(pf.avatar, 'ava-xl') + '<b>' + esc(pf.nick || 'ยังไม่ได้ตั้งชื่อ') + '</b></div>' +
       '<div class="result-grid"><div class="stat-tile"><small>XP สัปดาห์นี้</small><b>' + R.weekXp(x) + '</b></div><div class="stat-tile"><small>XP รวม</small><b>' + x + '</b></div><div class="stat-tile"><small>ระดับ</small><b>' + lv.emoji + ' ' + esc(lv.name) + '</b></div></div>' +
       '<p class="hint">XP สัปดาห์นี้ = XP ที่ได้เพิ่มตั้งแต่วันจันทร์ (นับจากวันที่ครูเปิดตารางนี้) ได้จากการลองทำเองถูก ฝึกเพิ่ม เช็กความเข้าใจ และจบคาบ</p>' +
-      '<form id="lb-form" novalidate><label class="chip-btn"><input type="checkbox" id="lb-on" style="width:auto;min-height:0"' + (pf.on ? ' checked' : '') + '> ฉันต้องการแสดงอันดับของฉันบนตารางคะแนน</label>' +
-      '<label for="lb-nick">ชื่อเล่นที่จะแสดง (ไม่เกิน 20 ตัวอักษร · อย่าใช้ชื่อจริงหรือข้อมูลส่วนตัว)</label><input id="lb-nick" maxlength="20" autocomplete="off" value="' + esc(pf.nick) + '" placeholder="เช่น กล้วยหอม">' +
+      '<form id="lb-form" novalidate>' +
+      (needName ? '<div class="drill-note">' + (signed ? 'ยังไม่ได้ใส่ชื่อที่จะแสดง จึงยังไม่ขึ้นตารางคะแนน' : 'สมัครหรือเข้าสู่ระบบ แล้วใส่ชื่อที่จะแสดง จึงจะขึ้นตารางคะแนน') +
+        '<div class="row" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" id="lb-setname">' + (signed ? '✏️ ใส่ชื่อในข้อมูลของฉัน' : '📝 สมัคร / เข้าสู่ระบบ') + '</button></div></div>' : join) +
+      (loginOn() ? '' : '<label for="lb-nick">ชื่อเล่นที่จะแสดง (ไม่เกิน 20 ตัวอักษร · อย่าใช้ชื่อจริงหรือข้อมูลส่วนตัว)</label><input id="lb-nick" maxlength="20" autocomplete="off" value="' + esc(pf.nick) + '" placeholder="เช่น กล้วยหอม">') +
       '<details class="ava-details"' + (pf.avatar ? '' : ' open') + '><summary>🎨 สร้าง avatar ของฉัน</summary>' + AV.picker(pf.avatar || AV.random()) + '</details>' +
       '<div id="lb-err" class="err" role="alert"></div><div class="row" style="margin-top:10px"><button class="btn btn-primary btn-sm" type="submit">บันทึก</button></div>' +
       '<p class="hint">ถ้าไม่เข้าร่วม จะไม่มีข้อมูลของคุณถูกส่งไปที่ตารางนี้ · เลิกเข้าร่วมเมื่อไรก็ได้ ระบบจะขอลบข้อมูลของคุณออกจากตาราง</p></form></div>';
   }
   function wireMine() {
     AV.wire($('lb-form'));
+    if ($('lb-setname')) $('lb-setname').addEventListener('click', () => window.DSAuth.setName());
     $('lb-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const on = $('lb-on').checked, nick = $('lb-nick').value.trim().replace(/\s+/g, ' ').slice(0, 20), was = R.boardPrefs();
+      const was = R.boardPrefs(), field = $('lb-nick'), box = $('lb-on');
+      const on = !!(box && box.checked), nick = field ? field.value.trim().replace(/\s+/g, ' ').slice(0, 20) : was.nick || '';
       if (on && !nick) { $('lb-err').textContent = 'ตั้งชื่อเล่นก่อนเข้าร่วม'; return; }
       $('lb-err').textContent = '';
       DS.Store.set('board', { on, nick, avatar: AV.picked($('lb-form')) });

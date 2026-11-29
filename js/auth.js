@@ -190,7 +190,8 @@
       '<p class="hint">ถ้าใส่ชื่อ ชื่อนี้ avatar ห้อง และ XP จะแสดงบนตารางคะแนนที่<b>ผู้ใช้เว็บเปิดดูได้โดยไม่ต้องเข้าสู่ระบบ</b> อย่าใช้ชื่อจริง · เว้นว่าง = ไม่แสดง</p>' +
       pickerHtml(board.avatar || randomAvatar()) + '</fieldset>' +
       '<div id="au-msg" class="err" role="alert"></div><div class="btn-row"><button class="btn btn-primary" type="submit">' + (signing ? 'สมัครแล้วเริ่มเรียน 🚀' : 'บันทึก') + '</button>' +
-      '<button class="btn btn-ghost btn-sm" type="button" id="au-out">ออกจากระบบ</button></div></form>');
+      '<button class="btn btn-ghost btn-sm" type="button" id="au-out">ออกจากระบบ</button>' + footer() + '</div></form>');
+    wireClose();
     wirePicker(box);
     $('au-out').addEventListener('click', logout);
     $('au-form').addEventListener('submit', (e) => {
@@ -227,6 +228,8 @@
     /** true = ห้ามส่งข้อมูลใด ๆ (โหมดผู้เยี่ยมชม) */
     muted: () => enabled && isGuest(),
     open: (mode) => (session() ? showAccount() : showLogin(mode)),
+    /** เปิดแบบฟอร์มข้อมูลนักเรียน (มีช่องชื่อบนตารางคะแนน) ถ้ายังไม่ได้เข้าสู่ระบบจะพาไปสมัคร */
+    setName: () => (session() ? showProfile(false) : showLogin('register')),
     label: () => { const a = session(); return a ? '👤 ' + String(a.name).split(/\s+/)[0] : isGuest() ? '👀 ผู้เยี่ยมชม' : '🔐 Login'; }
   };
 
