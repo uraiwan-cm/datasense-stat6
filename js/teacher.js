@@ -38,7 +38,7 @@
   /* ---------- ข้อมูล ---------- */
   function loadLocal() {
     src = 'local'; students = [];
-    tests = DS.Store.get('tests', []); surveys = DS.Store.get('surveys', []); progress = [];
+    tests = DS.Store.get('tests', []); surveys = DS.Store.get('surveys', []).filter((r) => r.scores); progress = [];   // รายการที่ซิงก์จากเครื่องอื่นมีแค่ว่าตอบแล้ว
     confused = Object.values(DS.Store.get('confused', {})).map((c) => Object.assign({ flag: 1, uid: 'local' }, c));
   }
   // ใช้ครั้งล่าสุดของแต่ละคนในแต่ละชนิด

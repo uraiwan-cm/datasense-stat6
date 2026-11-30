@@ -15,9 +15,12 @@ var TEACHER_KEY = '';     // รหัสสำหรับให้หน้า
 var GOOGLE_CLIENT_ID = ''; // เข้าสู่ระบบด้วย Google: ใส่ค่าเดียวกับ googleClientId ใน js/config.js (ว่างไว้ = ไม่บังคับ login)
 var ALLOWED_DOMAINS = [];  // จำกัดโดเมนอีเมล เช่น ['school.ac.th'] · ว่าง [] = บัญชี Google ใดก็ได้
 var SESSION_HOURS = 12;    // หลัง login ใช้งานได้กี่ชั่วโมง
+var STATE_CHUNK = 45000;   // ความก้าวหน้าข้ามเครื่อง: ช่องหนึ่งของ Sheets เก็บได้ไม่เกิน 50,000 ตัวอักษร
+var STATE_DEVICES = 8;     // เก็บสำเนาได้กี่เครื่องต่อ 1 บัญชี (เกินแล้วลบเครื่องที่ไม่ได้ใช้นานสุด)
 
 var SHEETS = {
   Students: ['uid', 'อีเมล', 'ชื่อ', 'เลขที่', 'ห้อง', 'เข้าครั้งแรก', 'เข้าล่าสุด'],
+  State: ['uid', 'เครื่อง', 'บันทึกล่าสุด', 'ข้อมูล 1', 'ข้อมูล 2', 'ข้อมูล 3', 'ข้อมูล 4'],
   Progress: ['uid', 'ชื่อ', 'เลขที่', 'ห้อง', 'คาบ (0=หน้าแรก)', 'เวลาเรียน (วินาที)', 'เวลาเรียน (นาที)',
     'จำนวนครั้งที่เข้า', 'ลองทำเองถูก', 'ลองทำเองทั้งหมด', 'คะแนนเช็กความเข้าใจ', 'เต็มเช็กความเข้าใจ', 'เรียนจบ (1=จบ)', 'บันทึกล่าสุด', 'ฝึกเพิ่มถูก', 'ฝึกเพิ่มทั้งหมด'],
   Tests: ['id', 'เวลาส่ง', 'uid', 'ชื่อ', 'เลขที่', 'ห้อง', 'ชนิด (pre/post)', 'คะแนน', 'เต็ม', 'คำตอบ (A-D)', 'เวลาที่ใช้ (วินาที)', 'รายหัวข้อ (JSON)'],
@@ -41,7 +44,7 @@ function getSheet_(name) {
 }
 
 // Google Sheets แปลงข้อความอย่าง "6/9" เป็นวันที่ให้เอง (ห้อง 6/9 → 5 ก.ย.) จึงตั้งคอลัมน์ที่เป็นข้อความให้เป็น "ข้อความธรรมดา" (ทำครั้งเดียวต่อแผ่น)
-var TEXT_COLS = ['uid', 'อีเมล', 'เลขที่', 'id', 'ชื่อ', 'ห้อง', 'ชื่อเล่น', 'ตัวอย่าง (id)', 'ชื่อขั้น'];
+var TEXT_COLS = ['uid', 'อีเมล', 'เลขที่', 'id', 'ชื่อ', 'ห้อง', 'ชื่อเล่น', 'ตัวอย่าง (id)', 'ชื่อขั้น', 'เครื่อง', 'ข้อมูล 1', 'ข้อมูล 2', 'ข้อมูล 3', 'ข้อมูล 4'];
 // ค่าที่หน้าตาเหมือนวันที่/ตัวเลข (เช่น ห้อง 6/9) ใส่เครื่องหมาย ' นำหน้า เพื่อบังคับให้ Sheets เก็บเป็นข้อความ
 function t_(v) {
   v = String(v === undefined || v === null ? '' : v);
@@ -61,6 +64,13 @@ function textFormat_(sh, name) {
 }
 
 function doPost(e) {
+  // อ่านความก้าวหน้า (ไม่เขียนชีต) ไม่ต้องรอคิว
+  try {
+    var q = JSON.parse(e.postData.contents);
+    if (q.type === 'stateGet') return out_(SECRET_KEY && q.key !== SECRET_KEY ? { ok: false, error: 'bad key' } : stateGet_(q));
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  }
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);                       // กันหลายคนเขียนพร้อมกันแล้วแถวซ้อน
   try {
@@ -69,6 +79,7 @@ function doPost(e) {
     var type = d.type || 'progress';
     if (type === 'login') return out_(login_(d));
     if (type === 'profile') return out_(profile_(d));
+    if (type === 'stateSave') return out_(stateSave_(d));
     // เมื่อเปิดระบบ login: ข้อมูลที่ระบุตัวนักเรียนต้องมี session และใช้ชื่อ/ห้องจากแผ่น Students (ไม่เชื่อค่าที่เครื่องส่งมา)
     if (GOOGLE_CLIENT_ID && (type === 'progress' || type === 'test' || type === 'survey')) {
       var me = who_(d.session);
@@ -225,7 +236,7 @@ function who_(token) {
   return uid ? findStudent_(uid) : null;
 }
 function reply_(st, session) {
-  return { ok: true, uid: st.uid, email: st.email, name: st.name, number: st.number, room: st.room, session: session.token, exp: session.exp };
+  return { ok: true, sync: 1, uid: st.uid, email: st.email, name: st.name, number: st.number, room: st.room, session: session.token, exp: session.exp };
 }
 function login_(d) {
   if (!GOOGLE_CLIENT_ID) return { ok: false, error: 'login disabled' };
@@ -251,6 +262,42 @@ function profile_(d) {
   getSheet_('Students').getRange(st.row, 3, 1, 3).setValues([[name, t_(number), t_(room)]]);
   st.name = name; st.number = number; st.room = room;
   return reply_(st, { token: d.session, exp: Number(String(d.session).split('.')[1]) });
+}
+
+/* ---------- ความก้าวหน้าข้ามเครื่อง ---------- */
+// ทุกคำขอต้องมี session: uid มาจาก session เท่านั้น จึงอ่าน/เขียนได้เฉพาะของบัญชีตัวเอง
+function stateSave_(d) {
+  var me = who_(d.session);
+  if (!me) return { ok: false, error: 'login required' };
+  var device = String(d.device || ''), data = String(d.data || '');
+  if (!/^d[a-z0-9]{6,20}$/.test(device)) return { ok: false, error: 'bad device' };
+  if (data.length > STATE_CHUNK * 4) return { ok: false, error: 'too large' };
+  if (data.charAt(0) !== '{') return { ok: false, error: 'bad data' };
+  JSON.parse(data);                                            // ข้อมูลเสียจะ error ตรงนี้ ไม่ถูกบันทึก
+  var row = [me.uid, device, new Date()];
+  // ขึ้นต้นทุกช่องด้วย ~ กัน Sheets ตีความเป็นสูตร ตัวเลข หรือวันที่
+  for (var c = 0; c < 4; c++) { var part = data.slice(c * STATE_CHUNK, (c + 1) * STATE_CHUNK); row.push(part ? '~' + part : ''); }
+  var sh = getSheet_('State'), last = sh.getLastRow(), keys = last > 1 ? sh.getRange(2, 1, last - 1, 3).getValues() : [], mine = [];
+  for (var i = 0; i < keys.length; i++) {
+    if (String(keys[i][0]) !== me.uid) continue;
+    if (String(keys[i][1]) === device) { sh.getRange(i + 2, 1, 1, row.length).setValues([row]); return { ok: true }; }
+    mine.push({ row: i + 2, at: new Date(keys[i][2]).getTime() });
+  }
+  if (mine.length >= STATE_DEVICES) {
+    mine.sort(function (a, b) { return a.at - b.at; });
+    sh.deleteRow(mine[0].row);
+  }
+  sh.appendRow(row);
+  return { ok: true };
+}
+function stateGet_(d) {
+  if (!GOOGLE_CLIENT_ID) return { ok: false, error: 'login disabled' };
+  var me = who_(d.session);
+  if (!me) return { ok: false, error: 'login required' };
+  var states = rows_('State').filter(function (r) { return String(r[0]) === me.uid; }).map(function (r) {
+    return r.slice(3, 7).map(function (x) { return String(x).slice(1); }).join('');
+  });
+  return { ok: true, states: states };
 }
 
 /**

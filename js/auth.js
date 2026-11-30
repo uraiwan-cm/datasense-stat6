@@ -60,7 +60,7 @@
   window.DSAvatar = { html: avatarHtml, picker: pickerHtml, wire: wirePicker, picked: pickedAvatar, random: randomAvatar, valid: (c) => !!parseAvatar(c) };
   // ข้อมูลของ "คน" (สลับตามผู้ใช้) — ค่าของเครื่อง เช่น โหมดมืด ไม่อยู่ในนี้
   const USER_KEYS = ['progress', 'drills', 'misses', 'confused', 'badges', 'goalDone', 'lastLevel', 'weekBase', 'board', 'boardSent',
-    'classdata', 'detective', 'surveys', 'tests', 'tools', 'student', 'uid', 'anonUid'];
+    'classdata', 'clsDone', 'detective', 'surveys', 'tests', 'tools', 'student', 'uid', 'anonUid'];
   const GATED = !!document.body.dataset.lesson || /\/(test|survey)\.html$/.test(location.pathname);
 
   const session = () => { const a = S.get('auth', null); return a && a.exp > Date.now() && S.get('owner', null) === a.uid ? a : null; };
@@ -87,12 +87,13 @@
   function apply(r) {
     setGuest(false);
     switchOwner(r.uid);
-    S.set('auth', { uid: r.uid, email: r.email, name: r.name, number: r.number, room: r.room, session: r.session, exp: r.exp });
+    S.set('auth', { uid: r.uid, email: r.email, name: r.name, number: r.number, room: r.room, session: r.session, exp: r.exp, sync: r.sync || 0 });
     S.set('uid', r.uid);
     if (r.number && r.room) S.set('student', { name: r.name, number: r.number, room: r.room });
   }
   function logout() {
     if (window.Tracker && window.Tracker.flush) window.Tracker.flush();
+    if (window.DSSync) window.DSSync.push(true);
     switchOwner(null);
     try { localStorage.removeItem('ds6.auth'); } catch (e) { /* ไม่เป็นไร */ }
     setGuest(false);
@@ -164,10 +165,15 @@
           call({ type: 'login', credential: res.credential }).then((r) => {
             if (!r.ok) throw new Error(ERR[r.error] || 'เข้าสู่ระบบไม่สำเร็จ');
             apply(r);
-            if (r.number && r.room) {
-              if (mode === 'register') flash('บัญชีนี้สมัครไว้แล้ว เข้าสู่ระบบให้เรียบร้อย');
-              location.reload();
-            } else showProfile(true);
+            // ดึงความก้าวหน้าจากเครื่องอื่นให้เสร็จก่อนโหลดหน้าใหม่ (ดึงไม่ได้ก็เข้าเรียนต่อได้ แล้วลองใหม่ภายหลัง)
+            const S2 = window.DSSync;
+            if (S2) say('กำลังดึงความก้าวหน้าของคุณ…');
+            return (S2 ? S2.pull().then(() => S2.push()).catch(() => false) : Promise.resolve()).then(() => {
+              if (r.number && r.room) {
+                if (mode === 'register') flash('บัญชีนี้สมัครไว้แล้ว เข้าสู่ระบบให้เรียบร้อย');
+                location.reload();
+              } else showProfile(true);
+            });
           }).catch((e) => say(e instanceof TypeError || e instanceof SyntaxError ? 'ติดต่อระบบของครูไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่' : e.message));
         }
       });
@@ -204,7 +210,9 @@
         apply(r);
         // เลิกใส่ชื่อ = ออกจากตารางคะแนน จึงส่งคำขอลบแถวเดิม
         if (!nick && S.get('board', {}).on && window.Tracker) window.Tracker.post('xp', { hide: 1 }, true);
-        S.set('board', { on: !!nick, nick, avatar });
+        const was = S.get('board', {});
+        if (!nick && was.on && was.uid && window.Tracker) window.Tracker.post('xp', { hide: 1, uid: was.uid }, true);
+        S.set('board', Object.assign({}, was, { on: !!nick, nick, avatar, t: Date.now() }));
         S.set('boardSent', '');
         flash(signing ? '🎉 สมัครสำเร็จ ยินดีต้อนรับ' : 'บันทึกข้อมูลแล้ว'); location.reload();
       }).catch((err) => { btn.disabled = false; msg.style.display = 'block'; msg.textContent = err instanceof TypeError || err instanceof SyntaxError ? 'ติดต่อระบบของครูไม่ได้ ลองใหม่อีกครั้ง' : err.message; });

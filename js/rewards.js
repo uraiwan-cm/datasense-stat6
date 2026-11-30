@@ -12,7 +12,7 @@
   function facts() {
     const prog = DS.Progress.all(), dr = S.get('drills', { stats: {}, lessons: {} }), tests = S.get('tests', []), tools = S.get('tools', {});
     const nos = Object.keys(prog).filter((k) => Number(k) > 0);
-    const f = { done: 0, practice: 0, quizPts: 0, perfect: false, seconds: 0, drillOk: (dr.stats && dr.stats.correct) || 0, bestStreak: (dr.stats && dr.stats.best) || 0, maxLevel: 1, tools: Object.keys(tools).length, pre: false, post: false, gain: null, cls: !!S.get('classdata', null), detective: 0, eagle: false };
+    const f = { done: 0, practice: 0, quizPts: 0, perfect: false, seconds: 0, drillOk: (dr.stats && dr.stats.correct) || 0, bestStreak: (dr.stats && dr.stats.best) || 0, maxLevel: 1, tools: Object.keys(tools).length, pre: false, post: false, gain: null, cls: !!(S.get('classdata', null) || S.get('clsDone', false)), detective: 0, eagle: false };
     nos.forEach((k) => {
       const p = prog[k];
       if (p.done) f.done++;
@@ -65,20 +65,27 @@
     const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day);
     return m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0') + '-' + String(m.getDate()).padStart(2, '0');
   }
+  const syncPending = () => !!(window.DSSync && window.DSSync.pending());
   function weekXp(x) {
     x = x == null ? xp() : x;
     const wk = weekKey(); let b = S.get('weekBase', null);
-    if (!b || b.week !== wk) { b = { week: wk, xp: x }; S.set('weekBase', b); }
+    if (!b || b.week !== wk) {
+      if (syncPending()) return 0;                            // รอดึงข้อมูลจากเครื่องอื่นก่อนจึงตั้งค่าต้นสัปดาห์
+      b = { week: wk, xp: x }; S.set('weekBase', b);
+    }
     return Math.max(0, x - b.xp);
   }
   const boardPrefs = () => S.get('board', { on: false, nick: '' });
   function syncBoard(x) {
     const pf = boardPrefs(), CFG = window.DS_CONFIG || {};
-    if (!pf.on || !pf.nick || !CFG.endpoint || !window.Tracker) return;
+    if (!pf.on || !pf.nick || !CFG.endpoint || !window.Tracker || syncPending()) return;
+    // รหัสของแถวบนตารางคะแนนใช้ร่วมกันทุกเครื่องของบัญชีเดียวกัน (คนละตัวกับรหัสข้อมูลไม่ระบุชื่ออื่น)
+    const shared = window.DSSync && window.DSAuth && window.DSAuth.session() && window.DSAuth.session().sync === 1;
+    if (shared && !pf.uid) { pf.uid = 'b' + Math.random().toString(36).slice(2, 12); S.set('board', pf); }
     const st = S.get('student', null) || {}, wx = weekXp(x), sig = [weekKey(), pf.nick, st.room || '', wx, x, pf.avatar || ''].join('|');
     if (S.get('boardSent', '') === sig) return;
     S.set('boardSent', sig);
-    window.Tracker.post('xp', { week: weekKey(), nick: pf.nick, room: st.room || '', weekXp: wx, totalXp: x, level: level(x).name, avatar: pf.avatar || '' }, true);
+    window.Tracker.post('xp', Object.assign(pf.uid ? { uid: pf.uid } : {}, { week: weekKey(), nick: pf.nick, room: st.room || '', weekXp: wx, totalXp: x, level: level(x).name, avatar: pf.avatar || '' }), true);
   }
 
   /* ---------- ตรวจเหรียญใหม่ ---------- */
@@ -113,7 +120,7 @@
         const got = !!have[b[0]];
         return '<div class="badge' + (got ? ' got' : '') + '" title="' + esc(b[3]) + '"><span class="b-ic" aria-hidden="true">' + (got ? b[1] : '🔒') + '</span><b>' + esc(b[2]) + '</b><small>' + esc(b[3]) + '</small></div>';
       }).join('') + '</div>' +
-      '<p class="hint" style="margin:10px 0 0">XP มาจาก: ลองทำเองถูก (10), ฝึกเพิ่มถูก (5), เช็กความเข้าใจ (3/ข้อ), จบคาบ (30), ทำแบบทดสอบและแบบประเมิน, ลองเครื่องมือ, ไขคดีนักสืบข้อมูล (10/คดี) — เก็บไว้ในเครื่องนี้ ไม่ต้องแข่งกับใคร</p>' +
+      '<p class="hint" style="margin:10px 0 0">XP มาจาก: ลองทำเองถูก (10), ฝึกเพิ่มถูก (5), เช็กความเข้าใจ (3/ข้อ), จบคาบ (30), ทำแบบทดสอบและแบบประเมิน, ลองเครื่องมือ, ไขคดีนักสืบข้อมูล (10/คดี) — ' + (window.DSAuth && window.DSAuth.enabled && window.DSAuth.session() && window.DSAuth.session().sync === 1 ? 'บันทึกกับบัญชีของคุณ เปิดเครื่องอื่นก็เห็น' : 'เก็บไว้ในเครื่องนี้') + ' ไม่ต้องแข่งกับใคร</p>' +
       '<p class="hint" style="margin:6px 0 0">XP สัปดาห์นี้ <b>' + weekXp(x) + '</b> · <a href="leaderboard.html">🏆 ตารางคะแนนประจำสัปดาห์</a> (เข้าร่วมหรือไม่ก็ได้)</p>';
   }
 

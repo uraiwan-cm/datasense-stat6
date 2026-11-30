@@ -46,7 +46,11 @@
       const m = new Map();
       rows.forEach((x) => { const k = x.nick + '|' + x.room, c = m.get(k); if (!c || x.totalXp > c.score) m.set(k, { nick: x.nick, room: x.room, score: Number(x.totalXp) || 0 }); });
       list = Array.from(m.values());
-    } else list = rows.filter((x) => x.week === week).map((x) => ({ nick: x.nick, room: x.room, score: Number(x.weekXp) || 0 }));
+    } else {
+      const m = new Map();                                     // คนเดียวกันอาจมีหลายแถว (หลายเครื่อง) นับแถวที่มากที่สุด
+      rows.filter((x) => x.week === week).forEach((x) => { const k = x.nick + '|' + x.room, c = m.get(k); if (!c || Number(x.weekXp) > c.score) m.set(k, { nick: x.nick, room: x.room, score: Number(x.weekXp) || 0 }); });
+      list = Array.from(m.values());
+    }
     list = list.filter((x) => (room === 'ทั้งหมด' || x.room === room) && x.score > 0).sort((a, b) => b.score - a.score || String(a.nick).localeCompare(String(b.nick), 'th'));
     const ava = avatarMap();
     list.forEach((x) => { x.avatar = ava.get(x.nick + '|' + x.room) || ''; });
@@ -111,10 +115,13 @@
       const on = !!(box && box.checked), nick = field ? field.value.trim().replace(/\s+/g, ' ').slice(0, 20) : was.nick || '';
       if (on && !nick) { $('lb-err').textContent = 'ตั้งชื่อเล่นก่อนเข้าร่วม'; return; }
       $('lb-err').textContent = '';
-      DS.Store.set('board', { on, nick, avatar: AV.picked($('lb-form')) });
+      DS.Store.set('board', Object.assign({}, was, { on, nick, avatar: AV.picked($('lb-form')), t: Date.now() }));
       DS.Store.set('boardSent', '');
       if (on) R.syncBoard(R.xp());
-      else if (was.on && window.Tracker) window.Tracker.post('xp', { hide: 1 }, true);
+      else if (was.on && window.Tracker) {
+        window.Tracker.post('xp', { hide: 1 }, true);
+        if (was.uid) window.Tracker.post('xp', { hide: 1, uid: was.uid }, true);
+      }
       DS.toast(on ? '✅ เข้าร่วมแล้ว ในชื่อ "' + nick + '"' : was.on ? 'ออกจากตารางคะแนนแล้ว' : '✅ บันทึก avatar แล้ว');
       setTimeout(load, on ? 1500 : 800);
     });
