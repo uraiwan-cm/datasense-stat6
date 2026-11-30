@@ -434,6 +434,53 @@ data.lessons.forEach((L) => {
   console.log('  ตรวจคำใบ้/จุดผิด ' + n + ' ข้อ');
 }
 
+/* ---- ที่มาของตัวเลขที่ไฮไลต์: ข้อความต้องมีจริง และเลขที่ครอบต้องตรงกับค่าในช่องที่ชี้ ---- */
+{
+  let n = 0;
+  const nums = (t) => (String(t).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(\.\d+)?/g) || []).map(Number);
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  const cellValues = (table, r, col) => {
+    const h = table.half == null ? 0.5 : table.half;
+    let cum = 0;
+    const rows = table.classes.map((c) => { cum += c[2]; const x = (c[0] + c[1]) / 2; return { limit: [c[0], c[1]], boundary: [c[0] - h, c[1] + h, c[1] - c[0] + 2 * h], mid: [x], f: [c[2]], cum: [cum], fx: [c[2] * x], fx2: [c[2] * x * x] }; });
+    if (r === 'tot') return ['f', 'fx', 'fx2'].includes(col) ? [rows.reduce((a, o) => a + o[col][0], 0)] : null;
+    return rows[r] && rows[r][col] ? rows[r][col] : null;
+  };
+  const check = (lab, it, text, refs) => {
+    const used = [];
+    refs.forEach((ref) => {
+      n++;
+      const [rows, col, tag, ...finds] = ref;
+      let allowed = [];
+      if (rows === 'd') {
+        if (!Array.isArray(it.data) || !col.every((v) => it.data.includes(v))) fail(lab + ': ค่าข้อมูลดิบที่อ้างไม่มีในข้อมูล');
+        allowed = col;
+      } else {
+        const list = rows === '*' ? it.table.classes.map((c, i) => i) : [].concat(rows);
+        list.forEach((r) => { const v = it.table && cellValues(it.table, r, col); if (!v) fail(lab + ': ไม่มีช่อง แถว ' + r + ' คอลัมน์ ' + col); else allowed = allowed.concat(v); });
+      }
+      finds.forEach((f) => {
+        const plain = f.replace(/[⟦⟧]/g, ''), at = text.indexOf(plain);
+        if (at < 0) { fail(lab + ': ไม่พบข้อความ "' + plain + '"'); return; }
+        let off = 0, m; const re = /⟦([^⟦⟧]+)⟧/g; let found = 0;
+        while ((m = re.exec(f))) {
+          const s = at + m.index - off, e = s + m[1].length; off += 2; found++;
+          if (used.some((u) => s < u[1] && e > u[0])) fail(lab + ': ครอบเลขซ้อนกันที่ "' + f + '"');
+          used.push([s, e]);
+          if (/\d/.test(text[s - 1] || '') && /^\d/.test(m[1]) || /\d$/.test(m[1]) && /\d/.test(text[e] || '')) fail(lab + ': ครอบเลขไม่ครบทั้งจำนวนที่ "' + f + '"');
+          nums(m[1]).forEach((v) => { if (!allowed.some((a) => near(a, v))) fail(lab + ': เลข ' + v + ' ใน "' + f + '" ไม่ตรงกับช่องที่ชี้ (' + col + ' แถว ' + JSON.stringify(rows) + ')'); });
+        }
+        if (!found) fail(lab + ': ไม่มี ⟦ ⟧ ใน "' + f + '"'); else ok();
+      });
+    });
+  };
+  data.lessons.forEach((L) => {
+    (L.examples || []).forEach((e) => (e.steps || []).forEach((s, k) => { if (s.hl) check(e.id + ' ขั้น ' + (k + 1), e, s.body, s.hl); }));
+    (L.practice || []).forEach((p) => { if (p.solHl) check(p.id + ' เฉลย', p, p.solution, p.solHl); });
+  });
+  console.log('  ตรวจที่มาของตัวเลขในตาราง ' + n + ' จุด');
+}
+
 console.log('\nตรวจแล้ว ' + checks + ' รายการ, ผิดพลาด ' + errors + ' รายการ');
 if (errors) { console.log('❌ มีข้อผิดพลาด ต้องแก้ก่อนส่งงาน'); process.exit(1); }
 console.log('✅ คำตอบทุกข้อผ่านการตรวจ');

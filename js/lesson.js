@@ -19,68 +19,117 @@
   }
 
   /* ---------- ไฮไลต์ "เลขในขั้นตอนนี้มาจากไหน" ----------
-     ชี้/โฟกัส/แตะขั้นตอนเฉลย → ค่าในข้อมูลหรือตารางของโจทย์ที่ตรงกับตัวเลขในขั้นตอนนั้นจะถูกไฮไลต์ (สีต่อค่า)
-     ตัวเลขในข้อความ (นอกสูตร) จะมีสีเดียวกัน · แตะซ้ำเพื่อปักหมุด · ถ้าโจทย์อยู่นอกจอจะมีสำเนาลอยด้านบน */
+     ไม่จับคู่จาก "เลขที่เหมือนกัน" (เช่น ÷ 4 ต้องไม่ไฮไลต์เลข 4 ทุกตัว) แต่ระบุที่มาเป็นรายช่อง:
+     step.hl / practice.solHl = [[แถว | [แถว..] | '*' | 'tot', คอลัมน์, ป้ายกำกับ ('' = ไฮไลต์อ่อน), 'ข้อความที่ครอบเลขด้วย ⟦ ⟧', …]]
+     (ข้อมูลดิบ: ['d', [ค่า..], ป้าย, …]) · ขั้นที่ไม่ได้ระบุ จะไฮไลต์เฉพาะเมื่อข้อความเรียงค่าจากข้อมูลดิบต่อกันตั้งแต่ 3 ค่า
+     ชี้/โฟกัส/แตะขั้นตอน → ไฮไลต์ · แตะซ้ำเพื่อปักหมุด · ถ้าตารางอยู่นอกจอจะมีสำเนาลอยด้านบน */
   const PAL = ['#3b82f6', '#f59e0b', '#22c55e', '#a855f7', '#ec4899', '#14b8a6', '#ef4444'];
-  const NUMRE = /-?\d+(?:\.\d+)?/g;
-  function srcCells(root) {
-    const o = [];
-    root.querySelectorAll('.dv, table.data-table td').forEach((el) => {
-      const t = el.textContent.replace(/,/g, '').trim();
-      if (/^-?\d+(\.\d+)?$/.test(t)) o.push({ el, v: parseFloat(t) });
+  const COL_ORDER = ['limit', 'boundary', 'mid', 'f', 'cum', 'fx', 'fx2'];
+  const TAG_COLOR = { L: '#3b82f6', I: '#14b8a6', F: '#f59e0b', f: '#22c55e', N: '#a855f7', n: '#a855f7', x: '#ec4899', 'Σ': '#ef4444' };
+  const tagColor = (tag) => (!tag ? '#0ea5e9' : tag === 'fx' ? '#ef4444' : TAG_COLOR[tag[0]] || '#ec4899');
+  // ระบายสีเลขในข้อความเฉลยตรงตำแหน่งที่ระบุ (ในสูตรใช้ \textcolor) ต้องเรียกก่อนเรนเดอร์สูตร
+  function markText(text, refs) {
+    const marks = [];
+    (refs || []).forEach((ref) => {
+      ref.slice(3).forEach((find) => {
+        const at = text.indexOf(find.replace(/[⟦⟧]/g, ''));
+        if (at < 0) return;
+        const re = /⟦([^⟦⟧]+)⟧/g;
+        let m, off = 0;
+        while ((m = re.exec(find))) { const s = at + m.index - off; off += 2; marks.push({ s: s, e: s + m[1].length, c: tagColor(ref[2]) }); }
+      });
     });
-    return o;
+    marks.sort((a, b) => b.s - a.s).forEach((k) => {
+      const seg = text.slice(k.s, k.e), inMath = (text.slice(0, k.s).split('$').length - 1) % 2 === 1;
+      text = text.slice(0, k.s) + (inMath ? '\\textcolor{' + k.c + '}{' + seg + '}' : '<span class="hlt hl-src" style="--c:' + k.c + '">' + seg + '</span>') + text.slice(k.e);
+    });
+    return text;
   }
-  // รวบรวมตัวเลขที่ตรงกับข้อมูลต้นทาง + ห่อเลขในข้อความธรรมดาด้วย span.hlt (ต้องเรียกก่อนเรนเดอร์สูตร)
-  function tagNumbers(block, known) {
-    const map = new Map(), order = [];
-    const take = (v) => { if (!known.has(v)) return false; if (!map.has(v)) { map.set(v, PAL[order.length % PAL.length]); order.push(v); } return true; };
+  // ตารางที่ใช้คำนวณ: แสดงเมื่อไม่มีตารางใดบนหน้าที่มีคอลัมน์ครบ (เช่น ความถี่สะสม ขอบชั้น)
+  function workTable(item, refs, shown) {
+    if (!item.table) return '';
+    const need = COL_ORDER.filter((c) => refs.some((r) => r[0] !== 'd' && r[1] === c));
+    if (!need.length || shown.some((cols) => need.every((c) => cols.includes(c)))) return '';
+    const base = item.tableCols || ['limit', 'f'];
+    return '<div class="hl-work"><p class="hl-work-t">📋 ตารางที่ใช้คำนวณ</p>' + C.freqTable(item.table, COL_ORDER.filter((c) => need.includes(c) || base.includes(c))) + '</div>';
+  }
+  const dataCells = (root) => Array.from(root.querySelectorAll('.dv'));
+  const valueOf = (el) => parseFloat(el.textContent.replace(/,/g, ''));
+  // ขั้นที่ไม่ได้ระบุที่มา: หาเฉพาะ "ชุดค่าจากข้อมูลที่เขียนเรียงกัน" เช่น 2 + 4 + 4 + 5 หรือ 6, 8, 9, 7
+  const RUNRE = /\d+(?:\.\d+)?(?:(?:\s*\+\s*|,\s+)\d+(?:\.\d+)?){2,}/g;
+  function tagRuns(block, values) {
+    const groups = [];
     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT), nodes = [];
-    while (walker.nextNode()) { const n = walker.currentNode; if (!n.parentElement.closest('.sn, svg, figure, table, .databox, .answer-box')) nodes.push(n); }
+    while (walker.nextNode()) { const n = walker.currentNode; if (!n.parentElement.closest('.sn, svg, figure, table, .databox, .answer-box, .hl-work')) nodes.push(n); }
     nodes.forEach((tn) => {
-      if (!NUMRE.test(tn.nodeValue)) { NUMRE.lastIndex = 0; return; }
-      NUMRE.lastIndex = 0;
       const frag = document.createDocumentFragment();
       let changed = false;
       tn.nodeValue.split(/(\$\$?[^$]+\$\$?)/).forEach((seg) => {
-        if (/^\$/.test(seg)) { (seg.match(NUMRE) || []).forEach((m) => take(parseFloat(m))); frag.appendChild(document.createTextNode(seg)); return; }
         let last = 0, m;
-        NUMRE.lastIndex = 0;
-        while ((m = NUMRE.exec(seg))) {
-          if (!take(parseFloat(m[0]))) continue;
+        RUNRE.lastIndex = 0;
+        while (!/^\$/.test(seg) && (m = RUNRE.exec(seg))) {
+          const left = values.slice(), picks = [];
+          const all = m[0].split(/[+,\s]+/).every((x) => { const k = left.indexOf(parseFloat(x)); if (k < 0) return false; left[k] = null; picks.push(k); return true; });
+          if (!all) continue;
+          const color = PAL[groups.length % PAL.length];
+          groups.push({ picks: picks, color: color });
           frag.appendChild(document.createTextNode(seg.slice(last, m.index)));
-          const sp = document.createElement('span'); sp.className = 'hlt'; sp.dataset.v = String(parseFloat(m[0])); sp.textContent = m[0];
+          const sp = document.createElement('span'); sp.className = 'hlt'; sp.style.setProperty('--c', color); sp.textContent = m[0];
           frag.appendChild(sp); last = m.index + m[0].length; changed = true;
         }
         frag.appendChild(document.createTextNode(seg.slice(last)));
       });
       if (changed) tn.parentNode.replaceChild(frag, tn);
     });
-    block.querySelectorAll('.hlt').forEach((s) => s.style.setProperty('--c', map.get(parseFloat(s.dataset.v))));
-    return map;
+    return groups;
   }
-  function linkSource(blocks, srcEls) {
-    if (!srcEls.length) return;
-    const known = new Set(srcEls.flatMap((e) => srcCells(e).map((c) => c.v)));
-    if (!known.size) return;
+  const clearMarks = (root) => root.querySelectorAll('.hl-cell').forEach((e) => { e.classList.remove('hl-cell', 'hl-soft'); e.removeAttribute('data-tag'); e.style.removeProperty('--c'); e.style.removeProperty('--c2'); });
+  function setCell(el, color, tag) {
+    const on = el.classList.contains('hl-cell'), soft = el.classList.contains('hl-soft');
+    if (!tag) { if (!on) { el.classList.add('hl-cell', 'hl-soft'); el.style.setProperty('--c', color); } return; }
+    if (on && !soft) {                                   // ช่องเดียวใช้สองบทบาท (เช่น L และ I) → เส้นประสีที่สอง + ป้ายต่อกัน
+      const old = el.getAttribute('data-tag') || '';
+      if (old !== tag && !old.split(' + ').includes(tag)) { el.style.setProperty('--c2', color); el.setAttribute('data-tag', old + ' + ' + tag); }
+      return;
+    }
+    el.classList.remove('hl-soft'); el.classList.add('hl-cell'); el.style.setProperty('--c', color); el.setAttribute('data-tag', tag);
+  }
+  // spec = { refs: [...] } (ระบุที่มาเอง) หรือ { runs: [...] }
+  function markSources(root, spec) {
+    if (spec.runs) {
+      const cells = dataCells(root);
+      spec.runs.forEach((g) => g.picks.forEach((k) => { if (cells[k]) setCell(cells[k], g.color, ''); }));
+      return;
+    }
+    spec.refs.forEach((ref) => {
+      const rows = ref[0], col = ref[1], tag = ref[2], color = tagColor(tag);
+      if (rows === 'd') {
+        col.forEach((v) => { const el = dataCells(root).find((c) => valueOf(c) === v); if (el) setCell(el, color, ''); });
+        return;
+      }
+      const sel = rows === '*' ? ['td[data-c="' + col + '"]:not([data-r="tot"])'] : [].concat(rows).map((r) => 'td[data-r="' + r + '"][data-c="' + col + '"]');
+      sel.forEach((q) => root.querySelectorAll(q).forEach((el) => setCell(el, color, tag)));
+    });
+  }
+  // sources() = กล่องที่มีตัวเลขต้นทาง (ตารางหรือชุดข้อมูล) ของโจทย์ข้อนั้น
+  function linkBlocks(scope, blocks, specs, sources) {
     let pinned = -1, float = null;
-    const maps = blocks.map((b) => tagNumbers(b, known));
-    const clear = (root) => root.querySelectorAll('.hl-cell').forEach((e) => { e.classList.remove('hl-cell'); e.style.removeProperty('--c'); });
-    const mark = (root, map) => srcCells(root).forEach((c) => { if (map.has(c.v)) { c.el.classList.add('hl-cell'); c.el.style.setProperty('--c', map.get(c.v)); } });
     function paint(i) {
-      srcEls.forEach(clear); if (float) { float.remove(); float = null; }
+      clearMarks(scope); if (float) { float.remove(); float = null; }
       blocks.forEach((b, k) => b.classList.toggle('hl-on', k === i));
-      if (i < 0 || !maps[i].size) return;
-      srcEls.forEach((e) => mark(e, maps[i]));
-      const rs = srcEls.map((e) => e.getBoundingClientRect());
-      if (rs.every((r) => r.bottom < 90 || r.top > innerHeight - 90)) {
+      if (i < 0 || !specs[i]) return;
+      markSources(scope, specs[i]);
+      const boxes = sources().filter((e) => e.querySelector('.hl-cell') && e.offsetParent);
+      const seen = boxes.some((e) => { const r = e.getBoundingClientRect(); return r.bottom > 90 && r.top < innerHeight - 90; });
+      if (boxes.length && !seen) {
+        const best = boxes.reduce((a, b) => (b.querySelectorAll('.hl-cell').length > a.querySelectorAll('.hl-cell').length ? b : a));
         float = document.createElement('div'); float.className = 'hl-float no-print'; float.setAttribute('aria-hidden', 'true');
-        srcEls.forEach((e) => { const c = e.cloneNode(true); clear(c); float.appendChild(c); mark(c, maps[i]); });
+        float.appendChild(best.cloneNode(true));          // สำเนาติดไฮไลต์มาด้วยแล้ว
         document.body.appendChild(float);
       }
     }
     blocks.forEach((b, i) => {
-      if (!maps[i].size) return;
+      if (!specs[i]) return;
       b.classList.add('hl-link'); if (!b.hasAttribute('tabindex')) b.setAttribute('tabindex', '0');
       b.addEventListener('mouseenter', () => paint(i)); b.addEventListener('focus', () => paint(i));
       b.addEventListener('mouseleave', () => paint(pinned)); b.addEventListener('blur', () => paint(pinned));
@@ -88,17 +137,25 @@
       b.addEventListener('keydown', (e) => { if (e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } });
     });
   }
-  function wireSources() {
-    document.querySelectorAll('article.ex').forEach((ex) => {
-      const src = Array.from(ex.querySelectorAll(':scope > .ex-body > :not(button):not(.solution):not(p:not(.problem))'));
-      linkSource(Array.from(ex.querySelectorAll('li.step')), src);
+  function specFor(block, refs, scope) {
+    if (refs) return refs.length ? { refs: refs } : null;
+    const values = dataCells(scope).filter((c) => !c.closest('li.step, [data-sol]')).map(valueOf);
+    if (values.length < 3) return null;
+    const runs = tagRuns(block, values);
+    return runs.length ? { runs: runs } : null;
+  }
+  // กล่องต้นทาง: ทุกตาราง และย่อหน้า/หัวคำถามที่มีชุดข้อมูล
+  const sourceBoxes = (scope) => () => Array.from(scope.querySelectorAll('table.data-table, .problem, .q')).filter((e) => e.matches('table') || e.querySelector('.databox'));
+  function wireSources(L) {
+    document.querySelectorAll('article.ex').forEach((ex, n) => {
+      const item = L.examples[n], steps = Array.from(ex.querySelectorAll('li.step'));
+      linkBlocks(ex, steps, steps.map((s, k) => specFor(s, item.steps[k].hl, ex)), sourceBoxes(ex));
       const sol = ex.querySelector('.solution');
-      if (sol && ex.querySelector('li.step.hl-link') && !sol.querySelector('.hl-hint')) sol.insertAdjacentHTML('afterbegin', '<p class="hl-hint no-print">👆 ชี้ (หรือแตะ) ที่ขั้นตอน เพื่อดูว่าตัวเลขในขั้นตอนนั้นมาจากข้อมูลตรงไหนของโจทย์</p>');
+      if (sol && ex.querySelector('li.step.hl-link') && !sol.querySelector('.hl-hint')) sol.insertAdjacentHTML('afterbegin', '<p class="hl-hint no-print">👆 ชี้ (หรือแตะ) ที่ขั้นตอน เพื่อดูว่าตัวเลขในขั้นตอนนั้นมาจากช่องไหนของตารางหรือข้อมูล</p>');
     });
     document.querySelectorAll('[data-practice]').forEach((box) => {
-      const src = Array.from(box.querySelectorAll(':scope > :not(.answer-row):not(.btn-row):not(.feedback):not([data-sol]):not(.opts)'));
-      const sol = box.querySelector('[data-sol]');
-      if (sol) linkSource([sol], src);
+      const item = L.practice.find((x) => x.id === box.dataset.practice), sol = box.querySelector('[data-sol]');
+      if (sol) linkBlocks(box, [sol], [specFor(sol, item.solHl, box)], sourceBoxes(box));
     });
   }
   function dataOf(spec, item, key) {
@@ -166,15 +223,22 @@
   }
 
   /* ---------- ตัวอย่างโจทย์ ---------- */
+  // ชุดคอลัมน์ของตารางที่มีแสดงอยู่แล้วในตัวอย่างข้อนั้น (ตารางของโจทย์ + ตารางประกอบขั้นตอน)
+  function shownCols(ex) {
+    const list = [];
+    if (ex.problem.includes('{{table}}')) list.push(ex.tableCols || ['limit', 'f']);
+    [ex.problemVisual].concat(ex.steps.map((s) => s.visual)).forEach((v) => { if (v && v.type === 'freqtable') list.push(v.cols || ['limit', 'f']); });
+    return list;
+  }
   function example(ex, i) {
     const steps = ex.steps.map((s, k) =>
-      '<li class="step"><span class="sn">ขั้นที่ ' + (k + 1) + '</span><div><p><b>' + esc(s.t) + '</b></p><p>' + fill(s.body, ex) + '</p>' +
+      '<li class="step"><span class="sn">ขั้นที่ ' + (k + 1) + '</span><div><p><b>' + esc(s.t) + '</b></p><p>' + fill(markText(s.body, s.hl), ex) + '</p>' +
       (s.visual ? visual(s.visual, ex) : '') + '<p class="why">💭 ทำไมต้องทำขั้นนี้: ' + s.why + '</p><button class="conf-btn no-print" type="button" aria-pressed="false" data-conf="' + ex.id + '|' + (k + 1) + '" data-title="' + esc(s.t) + '">🙋 ไม่เข้าใจขั้นนี้</button></div></li>').join('');
     return '<article class="ex"><div class="ex-head"><span class="lvl ' + ex.levelClass + '">' + esc(ex.level) + '</span><h3>ตัวอย่างที่ ' + (i + 1) + ' · ' + esc(ex.title) + '</h3></div>' +
       '<div class="ex-body"><p class="problem">' + fill(ex.problem, ex) + '</p>' +
       (ex.problemVisual ? visual(ex.problemVisual, ex) : '') + '<p style="color:var(--muted);font-size:.93rem;margin:6px 0">ลองคิดเองบนกระดาษก่อน แล้วค่อยกดดูวิธีทำ 😉</p>' +
       '<button class="btn btn-ghost btn-sm reveal-btn" type="button" aria-expanded="false" aria-controls="sol-' + ex.id + '">👀 ดูวิธีทำและเฉลย</button>' +
-      '<div class="solution" id="sol-' + ex.id + '" hidden><ol class="steps">' + steps + '</ol>' +
+      '<div class="solution" id="sol-' + ex.id + '" hidden>' + workTable(ex, [].concat(...ex.steps.map((s) => s.hl || [])), shownCols(ex)) + '<ol class="steps">' + steps + '</ol>' +
       '<div class="answer-box">✅ ตอบ: ' + esc(ex.answer) + '</div>' +
       '<div class="check-box">🔎 ตรวจสอบความสมเหตุสมผล: ' + ex.check + '</div>' +
       '<div class="callout warn"><span class="ic" aria-hidden="true">⚠️</span><div><b class="t">ข้อควรระวัง / ความเข้าใจคลาดเคลื่อนที่พบบ่อย</b>' + ex.pitfall + '</div></div></div></div></article>';
@@ -196,7 +260,8 @@
       (p.hints ? '<button class="btn btn-ghost btn-sm" type="button" data-act="hint">💡 ขอคำใบ้</button>' : '') +
       '<button class="sol-link" type="button" data-act="sol" aria-expanded="false">ดูเฉลยวิธีคิด</button></div>' +
       (p.hints ? '<ol class="hint-list" aria-live="polite" hidden></ol>' : '') +
-      '<div class="feedback" hidden role="status"></div><div class="callout tip" data-sol hidden><span class="ic" aria-hidden="true">📝</span><div><b class="t">เฉลย</b>' + p.solution + '</div></div></div>';
+      '<div class="feedback" hidden role="status"></div><div class="callout tip" data-sol hidden><span class="ic" aria-hidden="true">📝</span><div><b class="t">เฉลย</b>' +
+      (p.solHl ? workTable(p, p.solHl, p.q.includes('{{table}}') ? [p.tableCols || ['limit', 'f']] : []) : '') + markText(p.solution, p.solHl) + '</div></div></div>';
   }
   // จดข้อที่ทำผิดไว้ให้หน้า "ทบทวน" (review.html): ผิด → ค้างทบทวน, ตอบถูกภายหลัง → เคลียร์
   function logMiss(id, kind, no, ok) {
@@ -444,7 +509,7 @@
       return;
     }
     build(data, L);
-    wireSources();
+    wireSources(L);
     wire(data, L);
     wireBox();
     DS.renderMath(document.getElementById('lesson-root'));

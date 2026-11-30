@@ -23,7 +23,7 @@
     if (node.matches(SKIP_SEL) && !node.classList.contains('katex')) return '';
     if (node.classList.contains('katex')) {
       const a = node.querySelector('annotation[encoding="application/x-tex"]');
-      return a ? ' ' + TM.tex(a.textContent) + ' ' : '';
+      return a ? ' ' + TM.tex(a.textContent.replace(/\\textcolor\{#\w+\}\{([^{}]*)\}/g, '$1')) + ' ' : '';
     }
     if (node.classList.contains('katex-display')) return ' ' + Array.from(node.childNodes).map(say).join('') + ' ';
     if (node.tagName === 'TABLE') {
