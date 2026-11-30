@@ -27,7 +27,7 @@
   const HINT = ['คำถามชัด บอกแหล่งข้อมูลและ N', 'ชนิดกราฟเหมาะสม ชื่อ แกน หน่วย อ่านง่าย', 'เลือกค่ากลางและการกระจายถูกคู่ พร้อมเหตุผล', 'ตอบคำถามด้วยตัวเลข บอกข้อจำกัด ไม่สรุปเกินข้อมูล', 'พูดชัด ตรงเวลา 3 นาที ตอบคำถามอ้างข้อมูล'];
 
   function head(t) {
-    return '<header class="ws-head"><div class="ws-brand"><img src="assets/school-logo.png" alt="" width="40" height="40"><div><b>DataSense สถิติ ม.6</b><br><small>โรงเรียนบุรีรัมย์พิทยาคม · บทที่ 3 การนำเสนอและการวิเคราะห์ข้อมูลเชิงปริมาณ</small></div></div><div class="ws-title">คาบที่ 14 · ' + t + '</div></header>';
+    return '<header class="ws-head"><div class="ws-brand"><img src="assets/school-logo.png" alt="" width="40" height="40"><div><b>DataSense คณิตศาสตร์พื้นฐาน ม.6</b><br><small>โรงเรียนบุรีรัมย์พิทยาคม · บทที่ 3 การวิเคราะห์และนำเสนอข้อมูลเชิงปริมาณ</small></div></div><div class="ws-title">คาบที่ 14 · ' + t + '</div></header>';
   }
 
   function peerForm(cr, i) {

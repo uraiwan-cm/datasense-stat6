@@ -317,7 +317,7 @@
     document.title = 'คาบที่ ' + no + ' ' + DS.plainTitle(L.title) + ' | ' + data.meta.siteName;
     root.innerHTML =
       '<div class="lesson-hero" data-emoji="' + L.emoji + '"><div class="container">' +
-      '<div class="crumbs"><a href="../index.html">หน้าแรก</a> › <a href="../index.html#path">บทเรียน</a> › คาบที่ ' + no + '</div>' +
+      '<div class="crumbs"><a href="../index.html">หน้าแรก</a> › <a href="../index.html#path">บทที่ ' + data.meta.chapter + ' ' + DS.esc(data.meta.course) + '</a> › คาบที่ ' + no + '</div>' +
       '<span class="chip-no">คาบที่ ' + no + ' จาก ' + data.lessons.length + '</span><h1>' + DS.fmtTitle(L.title) + '</h1><p>' + esc(L.intro || L.goal) + '</p></div></div>' +
       '<div class="container"><nav class="toc" aria-label="สารบัญบทเรียน">' + toc.map((t) => '<a href="#' + t[0] + '">' + t[1] + '</a>').join('') + '</nav>' +
       '<div class="lesson-body">' + parts.join('') + '</div></div>';
