@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DataSense | คณิตศาสตร์พื้นฐาน ม.6 บทที่ 3 การวิเคราะห์และนำเสนอข้อมูลเชิงปริมาณ</title>
-  <meta name="description" content="เว็บไซต์การเรียนรู้ออนไลน์ คณิตศาสตร์พื้นฐาน ม.6 บทที่ 3 การวิเคราะห์และนำเสนอข้อมูลเชิงปริมาณ สำหรับนักเรียน ม.6 ภาคเรียนที่ 2 ครบ 14 คาบ">
+  <title>DataSense | คณิตศาสตร์พื้นฐาน ม.6 สถิติ</title>
+  <meta name="description" content="เว็บไซต์การเรียนรู้ออนไลน์ คณิตศาสตร์พื้นฐาน ม.6 เรื่องสถิติ 3 บท สำหรับนักเรียน ม.6 ภาคเรียนที่ 2">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,17 +28,17 @@
       <div class="container hero-grid">
         <div class="hero-text">
           <span class="school-pill rise" style="--d:0"><img src="assets/school-logo.png" alt="" width="28" height="28"> โรงเรียนบุรีรัมย์พิทยาคม</span><br>
-          <span class="eyebrow rise" style="--d:1">คณิตศาสตร์พื้นฐาน ม.6 ภาคเรียนที่ 2 · 14 คาบ</span>
+          <span class="eyebrow rise" style="--d:1">คณิตศาสตร์พื้นฐาน ม.6 ภาคเรียนที่ 2 · สถิติ 3 บท</span>
           <h1 class="rise" style="--d:2">เข้าใจข้อมูล <em>อ่านให้ออก วิเคราะห์ให้เป็น</em></h1>
-          <p class="lead rise" style="--d:3">เรียนบทที่ 3 การวิเคราะห์และนำเสนอข้อมูลเชิงปริมาณ ด้วยตัวเองได้ทีละคาบ อ่านแล้วเหมือนมีครูนั่งสอนอยู่ข้าง ๆ มีตัวอย่างละเอียดทุกขั้นตอน แบบฝึกหัดตรวจให้ทันที และเครื่องมือช่วยคิด</p>
+          <p class="lead rise" style="--d:3">เรียนสถิติด้วยตัวเองได้ทีละบท ทีละคาบ อ่านแล้วเหมือนมีครูนั่งสอนอยู่ข้าง ๆ มีตัวอย่างละเอียดทุกขั้นตอน แบบฝึกหัดตรวจให้ทันที และเครื่องมือช่วยคิด</p>
           <div class="hero-cta rise" style="--d:4">
-            <a class="btn btn-primary" href="lessons/lesson-01.html">🚀 เริ่มเรียนคาบที่ 1</a>
+            <a class="btn btn-primary" href="#learn">🚀 เลือกบทเรียน</a>
             <a class="btn btn-ghost" href="#path">🗺️ ดูแผนการเรียนรู้</a>
           </div>
           <div class="hero-stats rise" style="--d:5">
-            <div><b data-count="14">0</b><span>คาบเรียน</span></div>
+            <div><b id="stat-all" data-count="24">0</b><span>คาบเรียน</span></div>
             <div><b id="stat-ready" data-count="1">0</b><span>คาบที่เปิดแล้ว</span></div>
-            <div><b data-count="20">0</b><span>ข้อสอบก่อน/หลังเรียน</span></div>
+            <div><b data-count="20">0</b><span>ข้อสอบก่อน/หลังเรียน บทที่ 3</span></div>
           </div>
         </div>
         <figure class="mock" aria-label="ตัวอย่างแผนภาพกล่องและฮิสโทแกรม">
@@ -100,9 +100,9 @@
         <div class="section-head reveal">
           <span class="eyebrow">เนื้อหา</span>
           <h2>คุณจะได้เรียน<em>อะไรบ้าง</em></h2>
-          <p>แบ่งเป็น 4 กลุ่ม เรียงจากการเห็นภาพของข้อมูล ไปจนถึงการวิเคราะห์ข้อมูลจริง</p>
+          <p>สถิติ 3 บท กดเลือกบทเพื่อดูแผนที่การเรียนรู้ ความก้าวหน้านับแยกกันแต่ละบท</p>
         </div>
-        <div class="cards" id="groups"></div>
+        <div class="cards" id="chapters"></div>
       </div>
     </section>
 
@@ -110,12 +110,13 @@
     <section class="section alt" id="path">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">คณิตศาสตร์พื้นฐาน ม.6 · บทที่ 3</span>
-          <h2><em>การวิเคราะห์และนำเสนอข้อมูลเชิงปริมาณ</em></h2>
-          <p>แผนที่การเรียนรู้ 14 คาบ เรียนตามลำดับจะเข้าใจง่ายที่สุด ระบบจำความคืบหน้าของคุณไว้ในเครื่องนี้ ถ้าเข้าสู่ระบบ จะเปิดเรียนต่อจากเครื่องอื่นได้</p>
+          <span class="eyebrow" id="path-eyebrow">คณิตศาสตร์พื้นฐาน ม.6 · บทที่ 3</span>
+          <h2><em id="path-title">การวิเคราะห์และนำเสนอข้อมูลเชิงปริมาณ</em></h2>
+          <p>แผนที่การเรียนรู้ <span id="path-count">14</span> คาบ เรียนตามลำดับจะเข้าใจง่ายที่สุด ระบบจำความคืบหน้าของคุณไว้ในเครื่องนี้ ถ้าเข้าสู่ระบบ จะเปิดเรียนต่อจากเครื่องอื่นได้</p>
         </div>
+        <div class="chapter-tabs" id="chapter-tabs" role="group" aria-label="เลือกบทเรียน"></div>
         <div class="overall reveal" id="overall-wrap" role="progressbar" aria-label="ความคืบหน้ารวม" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div class="overall-top"><span>ความคืบหน้ารวม</span><span id="overall-text">เรียนจบแล้ว 0 จาก 14 คาบ</span></div>
+          <div class="overall-top"><span id="overall-label">ความคืบหน้าบทที่ 3</span><span id="overall-text">เรียนจบแล้ว 0 จาก 14 คาบ</span></div>
           <div class="bar"><i id="overall-bar"></i></div>
         </div>
         <div id="path-list"></div>
@@ -138,8 +139,8 @@
           <a class="card tool-card hoverable reveal" href="tools/outlier.html"><span class="emoji" aria-hidden="true">🎚️</span><h3>ตัวเลื่อนค่าผิดปกติ</h3><p>ลากค่าผิดปกติ 1 ค่า แล้วดูว่าค่าเฉลี่ย มัธยฐาน และ s เปลี่ยนอย่างไร</p></a>
           <a class="card tool-card hoverable reveal" href="classdata.html"><span class="emoji" aria-hidden="true">🏫</span><h3>ข้อมูลของห้องเรา</h3><p>กรอกส่วนสูง เวลานอน ฯลฯ แบบไม่ระบุชื่อ แล้ววิเคราะห์ข้อมูลจริงของทั้งห้อง</p></a>
           <a class="card tool-card hoverable reveal" href="review.html"><span class="emoji" aria-hidden="true">🔁</span><h3>ทบทวนข้อที่ผิดบ่อย</h3><p>ข้อที่เคยตอบผิดมารวมให้ลองใหม่ + การ์ดสรุปทุกคาบ</p></a>
-          <a class="card tool-card hoverable reveal" href="formula.html"><span class="emoji" aria-hidden="true">📐</span><h3>สรุปสูตรทุกคาบ</h3><p>รวมสูตรทั้งหมดไว้หน้าเดียว พิมพ์เป็นใบสรุปได้</p></a>
-          <a class="card tool-card hoverable reveal" href="assessment.html"><span class="emoji" aria-hidden="true">📝</span><h3>ทดสอบและประเมิน</h3><p>แบบทดสอบก่อน–หลังเรียน 20 ข้อ และแบบประเมินความพึงพอใจ</p></a>
+          <a class="card tool-card hoverable reveal" href="formula.html"><span class="emoji" aria-hidden="true">📐</span><h3>สรุปสูตรบทที่ 3</h3><p>รวมสูตรทั้งหมดของบทไว้หน้าเดียว พิมพ์เป็นใบสรุปได้</p></a>
+          <a class="card tool-card hoverable reveal" href="assessment.html"><span class="emoji" aria-hidden="true">📝</span><h3>ทดสอบและประเมิน</h3><p>แบบทดสอบก่อน–หลังเรียนบทที่ 3 จำนวน 20 ข้อ และแบบประเมินความพึงพอใจ</p></a>
         </div>
       </div>
     </section>
@@ -151,7 +152,7 @@
         <div class="faq reveal">
           <details><summary>ต้องสมัครสมาชิกหรือติดตั้งโปรแกรมไหม</summary><p>ไม่ต้องติดตั้งโปรแกรม ใช้ได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์ เปิดอ่านบทเรียนได้เลย ถ้าต้องการให้ครูเห็นความก้าวหน้าและคะแนน ให้สมัครหรือเข้าสู่ระบบด้วยบัญชี Google ก่อนเรียน (ครั้งแรกกรอกชื่อ เลขที่ และห้อง ไม่ต้องตั้งรหัสผ่านใหม่) อ่าน<a href="privacy.html">นโยบายความเป็นส่วนตัว</a></p></details>
           <details><summary>ความคืบหน้าของฉันถูกเก็บไว้ที่ไหน</summary><p>เก็บไว้ในเบราว์เซอร์ของเครื่องที่ใช้เรียน ถ้าเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์ ความคืบหน้าจะหายไป</p></details>
-          <details><summary>ควรเรียนคาบไหนก่อน</summary><p>เรียงตามลำดับคาบที่ 1 ถึง 14 จะเข้าใจง่ายที่สุด เพราะแต่ละคาบต่อยอดจากคาบก่อนหน้า</p></details>
+          <details><summary>ควรเรียนคาบไหนก่อน</summary><p>แนะนำให้เรียนตามลำดับบทที่ 1 ถึง 3 และเรียงคาบในแต่ละบท เพราะเนื้อหาต่อยอดจากกัน</p></details>
           <details><summary>ทำแบบฝึกหัดผิดแล้วเกิดอะไรขึ้น</summary><p>ไม่มีผลเสียใด ๆ ลองคิดใหม่ได้ไม่จำกัดครั้ง และกดดูเฉลยวิธีคิดได้ทุกข้อ</p></details>
           <details><summary>ใช้โหมดมืดได้ไหม</summary><p>ได้ กดปุ่ม 🌙 มุมขวาบนของหน้าเว็บ</p></details>
         </div>
@@ -164,7 +165,7 @@
           <span class="eyebrow">ผู้จัดทำ</span>
           <h2>ครูอุไรวรรณ <em>คำเมือง</em></h2>
           <p>กลุ่มสาระการเรียนรู้คณิตศาสตร์ โรงเรียนบุรีรัมย์พิทยาคม</p>
-          <p class="muted">จัดทำเว็บไซต์นี้เพื่อให้นักเรียน ม.6 เรียนคณิตศาสตร์พื้นฐาน บทที่ 3 ได้ทีละขั้น ลองทำเอง และตรวจคำตอบได้ทันที ขอให้สนุกกับการวิเคราะห์ข้อมูลนะคะ 😊</p>
+          <p class="muted">จัดทำเว็บไซต์นี้เพื่อให้นักเรียน ม.6 เรียนสถิติในวิชาคณิตศาสตร์พื้นฐานได้ทีละขั้น ลองทำเอง และตรวจคำตอบได้ทันที ขอให้สนุกกับการวิเคราะห์ข้อมูลนะคะ 😊</p>
         </div>
         <div class="author-photos">
           <figure><img src="assets/teacher-1.webp" alt="ครูอุไรวรรณ คำเมือง ยิ้มในชุดข้าราชการครู ภาพถ่ายหน้าตรง" loading="lazy" width="1065" height="1476"></figure>

@@ -37,6 +37,9 @@
 /* แปลงดอกไม้ */
 .g-beds { list-style: none; margin: 0; padding: 10px 8px 14px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; background: linear-gradient(#bbf7d0, #86efac); }
 .g-beds li { min-width: 0; }
+.g-beds[data-n="6"] { grid-template-columns: repeat(6, 1fr); }
+.g-beds[data-n="4"] { grid-template-columns: repeat(4, 1fr); }
+.g-head h2 small { font-size: .62em; color: var(--muted); font-weight: 600; white-space: nowrap; }
 .g-bed { display: flex; flex-direction: column; align-items: center; padding: 4px 0 6px; border-radius: 14px; text-decoration: none; transition: background .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
 a.g-bed:hover, a.g-bed:focus-visible { background: rgba(255, 255, 255, .6); transform: translateY(-4px); }
 .g-bed svg { width: 100%; max-width: 72px; height: auto; overflow: visible; }
@@ -66,6 +69,7 @@ a.g-bed:hover, a.g-bed:focus-visible { background: rgba(255, 255, 255, .6); tran
 @media (max-width: 640px) {
   .g-sky { height: 200px; }
   .g-beds { grid-template-columns: repeat(4, 1fr); }
+  .g-beds[data-n="6"] { grid-template-columns: repeat(3, 1fr); }
   .g-bubble { font-size: .84rem; }
 }
 @media (prefers-reduced-motion: reduce) {

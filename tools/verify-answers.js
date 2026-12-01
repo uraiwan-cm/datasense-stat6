@@ -94,7 +94,22 @@ const ITEM_OPS = {
   gCv: (it) => ITEM_OPS.gSd(it) / ITEM_OPS.gMean(it) * 100,
   sub: (it, a) => a[0] - a[1],
   ratio: (it, a) => a[0] / a[1],
+  pctOf: (it, a) => a[0] / a[1] * 100,
+  scaleUp: (it, a) => a[0] * a[2] / a[1],
+  countIn: (it, a) => it.data.filter((x) => a.includes(x)).length,
+  minus: (it, a) => a[0] - a[1],
+  fromPct: (it, a) => a[0] * a[1] / 100,
+  chartItem: (it, a) => it.problemVisual.items.find((x) => x[0] === a)[1],
+  iconTotal: (it) => it.problemVisual.items.reduce((s, x) => s + x[1], 0) / it.problemVisual.per,
+  angleOf: (it, a) => a[0] / a[1] * 360,
+  chartTotal: (it, a) => a.reduce((s, x) => s + x[1], 0),
+  chartDiff: (it, a) => ITEM_OPS.chartItem(it, a[0]) - ITEM_OPS.chartItem(it, a[1]),
+  chartPct: (it, a) => ITEM_OPS.chartItem(it, a) / it.problemVisual.items.reduce((s, x) => s + x[1], 0) * 100,
+  ratio: (it, a) => a[0] / a[1],
+  remain: (it, a) => a.slice(1).reduce((r, x) => r - x, a[0]),
+  pctWhere: (it, a) => it.data.filter((x) => x === a).length / it.data.length * 100,
   pctChange: (it, a) => (a[1] - a[0]) / a[0] * 100,
+  pctDrop: (it, a) => (a[0] - a[1]) / a[0] * 100,
   visualRatio: (it, a) => (a[1] - a[2]) / (a[0] - a[2]),
   chainPct: (it, a) => (a.reduce((p, x) => p * (1 + x / 100), 1) - 1) * 100,
   chainPrice: (it, a) => a.slice(1).reduce((p, x) => p * (1 + x / 100), a[0]),
@@ -240,6 +255,53 @@ data.lessons.forEach((L) => {
     if (JSON.stringify(sorted(L.warmup.data)) === JSON.stringify(sorted(e1.data))) ok(); else fail('ข้อมูลชวนคิดไม่ตรงตัวอย่างที่ 1');
   }
 });
+
+/* ---------- โครงสร้างหลายบท: เลขคาบ กลุ่ม และไฟล์หน้าบทเรียน ---------- */
+{
+  console.log('โครงสร้างหลายบท');
+  const nos = new Set(), ids = new Set();
+  data.lessons.forEach((L) => {
+    const lab = 'คาบรหัส ' + L.no;
+    if (nos.has(L.no)) fail(lab + ': รหัสคาบซ้ำ'); else { nos.add(L.no); ok(); }
+    const want = L.chapter === 3 ? L.period : L.chapter * 100 + L.period;   // บทที่ 3 คงรหัสเดิม 1–14 เพื่อไม่ให้ความก้าวหน้าเดิมหาย
+    if (L.no === want) ok(); else fail(lab + ': รหัสไม่ตรงกับบท ' + L.chapter + ' คาบ ' + L.period);
+    const g = data.groups.find((x) => x.id === L.group);
+    if (g && g.chapter === L.chapter && L.period >= g.from && L.period <= g.to) ok(); else fail(lab + ': กลุ่ม ' + L.group + ' ไม่ตรงกับบทหรือช่วงคาบ');
+    (L.examples || []).concat(L.practice || [], L.quiz || []).forEach((it) => { if (ids.has(it.id)) fail('id ซ้ำ: ' + it.id); else { ids.add(it.id); ok(); } });
+    // ตัวแทนข้อมูลต้องเป็นรูปแบบที่หน้าเว็บแทนค่าได้ (ชื่อชุดเป็นอักษรอังกฤษหรือตัวเลข)
+    const odd = (JSON.stringify(L).match(/\{\{[^}]*\}\}/g) || []).filter((m) => !/^\{\{(table|data(:\w+)?)\}\}$/.test(m));
+    if (odd.length) fail(lab + ': ตัวแทนข้อมูลผิดรูป ' + odd.join(' ')); else ok();
+    // สูตรที่เครื่องหมาย \ หายจะกลายเป็นอักขระควบคุม (เช่น \b \t \f) ทำให้หน้าเว็บแสดงสูตรผิด
+    let ctrl = 0;
+    const scan = (o) => { if (typeof o === 'string') { if (/[\u0000-\u0009\u000b-\u001f]/.test(o)) ctrl++; } else if (o && typeof o === 'object') Object.values(o).forEach(scan); };
+    scan(L);
+    if (ctrl) fail(lab + ': พบอักขระควบคุมในข้อความ ' + ctrl + ' แห่ง'); else ok();
+    // แผนภูมิรูปภาพต้องแสดงได้ด้วยรูปเต็มหรือครึ่งรูป ส่วนวงกลมมีได้ไม่เกิน 5 หมวด (ชุดสีที่ตรวจแล้ว)
+    const charts = (o) => {
+      if (!o || typeof o !== 'object') return;
+      if (o.type === 'pictograph') { if (o.per > 0 && o.items.every(([, n]) => n >= 0 && Number.isInteger(n * 2 / o.per))) ok(); else fail(lab + ': แผนภูมิรูปภาพมีจำนวนที่ใช้รูปเต็มหรือครึ่งรูปไม่ได้'); }
+      if (o.type === 'pie') { if (o.items.length >= 1 && o.items.length <= 5 && o.items.every(([, n]) => n > 0) && ['pct', 'angle', 'count', 'none'].includes(o.show)) ok(); else fail(lab + ': ข้อกำหนดแผนภูมิวงกลมไม่ถูกต้อง'); }
+      if (o.type === 'bar') {
+        const lo = o.start || 0, step = o.step, hasStep = step > 0;
+        // ถ้าไม่แสดงตัวเลขปลายแท่ง ค่าทุกค่าต้องตรงขีดบนแกน นักเรียนจึงอ่านได้แน่นอน
+        const readable = o.values || (hasStep && o.items.every(([, n]) => Number.isInteger((n - lo) / step)));
+        if (['v', 'h'].includes(o.dir) && o.items.length >= 1 && o.items.every(([, n]) => n >= lo) && readable) ok(); else fail(lab + ': ข้อกำหนดแผนภูมิแท่งไม่ถูกต้อง หรืออ่านค่าจากแกนไม่ได้');
+      }
+      Object.values(o).forEach(charts);
+    };
+    charts(L);
+    if (L.status === 'ready') {
+      const file = path.join(__dirname, '..', 'lessons', 'lesson-' + String(L.no).padStart(2, '0') + '.html');
+      if (fs.existsSync(file) && fs.readFileSync(file, 'utf8').includes('data-lesson="' + L.no + '"')) ok(); else fail(lab + ': ไม่พบไฟล์หน้าบทเรียน หรือ data-lesson ไม่ตรง');
+    }
+  });
+  data.chapters.forEach((c) => {
+    const ps = data.lessons.filter((l) => l.chapter === c.no).map((l) => l.period);
+    if (ps.length && ps.every((p, i) => p === i + 1)) ok(); else fail('บทที่ ' + c.no + ': เลขคาบต้องเรียง 1, 2, 3, … (' + ps.join(',') + ')');
+  });
+  const three = data.lessons.filter((l) => l.chapter === 3);
+  if (three.length === 14 && three.every((l, i) => l.no === i + 1 && l.status === 'ready')) ok(); else fail('บทที่ 3 ต้องมีคาบรหัส 1–14 เปิดครบ');
+}
 
 /* ---------- แบบทดสอบก่อน/หลังเรียน (data/pretest.json) ---------- */
 {

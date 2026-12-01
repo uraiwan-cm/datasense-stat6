@@ -12,10 +12,10 @@
   function facts() {
     const prog = DS.Progress.all(), dr = S.get('drills', { stats: {}, lessons: {} }), tests = S.get('tests', []), tools = S.get('tools', {});
     const nos = Object.keys(prog).filter((k) => Number(k) > 0);
-    const f = { done: 0, practice: 0, quizPts: 0, perfect: false, seconds: 0, drillOk: (dr.stats && dr.stats.correct) || 0, bestStreak: (dr.stats && dr.stats.best) || 0, maxLevel: 1, tools: Object.keys(tools).length, pre: false, post: false, gain: null, cls: !!(S.get('classdata', null) || S.get('clsDone', false)), detective: 0, eagle: false };
+    const f = { done: 0, done3: 0, practice: 0, quizPts: 0, perfect: false, seconds: 0, drillOk: (dr.stats && dr.stats.correct) || 0, bestStreak: (dr.stats && dr.stats.best) || 0, maxLevel: 1, tools: Object.keys(tools).length, pre: false, post: false, gain: null, cls: !!(S.get('classdata', null) || S.get('clsDone', false)), detective: 0, eagle: false };
     nos.forEach((k) => {
       const p = prog[k];
-      if (p.done) f.done++;
+      if (p.done) { f.done++; if (Number(k) <= 14) f.done3++; }          // บทที่ 3 ใช้รหัสคาบ 1–14
       f.practice += Object.keys(p.practice || {}).filter((x) => p.practice[x]).length;
       if (p.quiz) { f.quizPts += p.quiz.score; if (p.quiz.score === p.quiz.total) f.perfect = true; }
       f.seconds += p.seconds || 0;
@@ -39,8 +39,8 @@
 
   const BADGES = [
     ['first', '👣', 'ก้าวแรก', 'เรียนจบ 1 คาบ', (f) => f.done >= 1],
-    ['half', '⛰️', 'ครึ่งทาง', 'เรียนจบ 7 คาบ', (f) => f.done >= 7],
-    ['all', '🎓', 'จบครบ 14 คาบ', 'เรียนจบทุกคาบ', (f) => f.done >= 14],
+    ['half', '⛰️', 'ครึ่งทางบทที่ 3', 'เรียนจบบทที่ 3 แล้ว 7 คาบ', (f) => f.done3 >= 7],
+    ['all', '🎓', 'จบบทที่ 3', 'เรียนจบบทที่ 3 ครบ 14 คาบ', (f) => f.done3 >= 14],
     ['perfect', '💯', 'เต็มสิบ', 'เช็กความเข้าใจได้เต็มในคาบใดคาบหนึ่ง', (f) => f.perfect],
     ['drill10', '💪', 'นักฝึก', 'ตอบฝึกเพิ่มถูก 10 ข้อ', (f) => f.drillOk >= 10],
     ['drill50', '🔥', 'ฝึกหนัก', 'ตอบฝึกเพิ่มถูก 50 ข้อ', (f) => f.drillOk >= 50],
@@ -130,12 +130,13 @@
     const dr = S.get('drills', { lessons: {} }).lessons[no] || {};
     const pr = Object.keys(p.practice || {}).filter((k) => p.practice[k]).length, pt = L ? L.practice.length : 0;
     const q = p.quiz;
+    const hasDrill = !!(window.Drills && window.Drills.BY_LESSON[no]);   // คาบที่ไม่มีโจทย์ฝึกสุ่ม ไม่ตั้งเป้าข้อนี้
     return [
       ['✏️', 'ลองทำเองถูกอย่างน้อยครึ่งหนึ่ง (' + pr + '/' + pt + ')', pt > 0 && pr >= Math.ceil(pt / 2)],
       ['🎯', 'เช็กความเข้าใจให้ครบ (' + (q ? q.score + '/' + q.total : 'ยังไม่ทำ') + ')', !!q],
-      ['⚡', 'ฝึกเพิ่มถูก 3 ข้อ (' + Math.min(dr.correct || 0, 3) + '/3)', (dr.correct || 0) >= 3],
+      hasDrill && ['⚡', 'ฝึกเพิ่มถูก 3 ข้อ (' + Math.min(dr.correct || 0, 3) + '/3)', (dr.correct || 0) >= 3],
       ['🏁', 'ทำเครื่องหมายเรียนจบคาบ', !!p.done]
-    ];
+    ].filter(Boolean);
   }
   function paintGoals() {
     const root = document.getElementById('lesson-root');

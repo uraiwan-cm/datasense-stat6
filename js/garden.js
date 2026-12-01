@@ -1,5 +1,5 @@
 /* ==========================================================
-   garden.js — "สวนข้อมูล" 14 แปลง (หน้าแรก) + มาสคอต "น้องจุด"
+   garden.js — "สวนข้อมูล" ของบทที่เลือก (หน้าแรก) แปลงละ 1 คาบ + มาสคอต "น้องจุด"
    - แปลงของแต่ละคาบ: ยังไม่เริ่ม = เมล็ด · กำลังเรียน = ต้นอ่อน · เรียนจบ = ดอกบาน
    - ใช้ความคืบหน้าที่เก็บในเครื่อง (DS.Progress) ไม่ส่งข้อมูลใด ๆ เพิ่ม
    - น้องจุด = ค่าผิดปกติที่ชอบบินออกนอกกรอบ กดแล้วให้เกร็ดสถิติ
@@ -41,13 +41,15 @@
     const host = document.getElementById('garden');
     if (!host) return;
     let preview = false, tip = -1;
+    // สวนแสดงทีละบท ตามบทที่เลือกบนหน้าแรก
+    const mine = () => DS.lessonsOf(data, DS.currentChapter(data));
     const groupIndex = {};
-    data.groups.forEach((g, i) => { groupIndex[g.id] = i; });
+    data.chapters.forEach((c) => data.groups.filter((g) => g.chapter === c.no).forEach((g, i) => { groupIndex[g.id] = i; }));
     const statusOf = (l) => l.status !== 'ready' ? 'soon' : DS.Progress.status(l.no);
 
     host.innerHTML =
       '<div class="g-box reveal">' +
-        '<div class="g-head"><div><h2>สวน<em>ข้อมูล</em>ของฉัน</h2><p id="g-summary" aria-live="polite"></p></div>' +
+        '<div class="g-head"><div><h2>สวน<em>ข้อมูล</em>ของฉัน <small id="g-chapter"></small></h2><p id="g-summary" aria-live="polite"></p></div>' +
           '<button class="btn btn-ghost btn-sm" type="button" id="g-preview" aria-pressed="false"></button></div>' +
         '<div class="g-scene">' +
           '<div class="g-sky">' +
@@ -69,20 +71,26 @@
     const beds = host.querySelector('#g-beds'), summary = host.querySelector('#g-summary'),
       btn = host.querySelector('#g-preview'), bubble = host.querySelector('#g-bubble');
 
-    function nextLesson() { return data.lessons.find((l) => statusOf(l) === 'doing') || data.lessons.find((l) => statusOf(l) === 'todo'); }
+    function nextLesson() { return mine().find((l) => statusOf(l) === 'doing') || mine().find((l) => statusOf(l) === 'todo'); }
 
     function paint() {
       let bloom = 0, sprout = 0;
-      beds.innerHTML = data.lessons.map((l, i) => {
+      const list = mine();
+      host.querySelector('#g-chapter').textContent = 'บทที่ ' + DS.currentChapter(data);
+      beds.dataset.n = list.length;
+      beds.innerHTML = list.map((l, i) => {
         const real = statusOf(l), st = preview ? 'done' : real;
         if (real === 'done') bloom++; else if (real === 'doing') sprout++;
-        const title = 'คาบที่ ' + l.no + ' · ' + DS.plainTitle(l.title);
-        const inner = plant(st, COLORS[(groupIndex[l.group] || 0) % COLORS.length]) + '<b>' + l.no + '</b>';
+        const title = 'คาบที่ ' + l.period + ' · ' + DS.plainTitle(l.title);
+        const inner = plant(st, COLORS[(groupIndex[l.group] || 0) % COLORS.length]) + '<b>' + l.period + '</b>';
         const attr = ' class="g-bed is-' + st + '" style="--d:' + (i % 7) + '" title="' + esc(title + ' — ' + LABEL[st]) + '" aria-label="' + esc(title + ' — ' + LABEL[st]) + '"';
         return '<li>' + (st === 'soon' ? '<span role="img"' + attr + '>' + inner + '</span>' : '<a href="' + DS.lessonUrl(l.no) + '"' + attr + '>' + inner + '</a>') + '</li>';
       }).join('');
-      const total = data.lessons.length;
-      summary.textContent = preview
+      const total = list.length, open = list.some((l) => l.status === 'ready');
+      btn.hidden = !open;
+      summary.textContent = !open
+        ? 'บทนี้ยังไม่เปิดให้เรียน (มี ' + total + ' แปลงรออยู่)'
+        : preview
         ? 'นี่คือตัวอย่างตอนบานครบ ' + total + ' ดอก (ไม่ใช่ความก้าวหน้าจริง)'
         : bloom === total ? '🎉 สุดยอด! ดอกไม้บานครบทั้ง ' + total + ' คาบแล้ว'
           : 'บานแล้ว ' + bloom + ' ดอก · ต้นอ่อน ' + sprout + ' ต้น · จากทั้งหมด ' + total + ' แปลง (เรียนจบ 1 คาบ ดอกบาน 1 ดอก)';
@@ -92,7 +100,9 @@
 
     function hello() {
       const n = nextLesson();
-      bubble.textContent = n ? 'สวัสดี! ฉันน้องจุด กดตัวฉันเพื่อฟังเกร็ดสถิติ · แปลงต่อไปที่รอรดน้ำคือคาบที่ ' + n.no
+      bubble.textContent = n ? 'สวัสดี! ฉันน้องจุด กดตัวฉันเพื่อฟังเกร็ดสถิติ · แปลงต่อไปที่รอรดน้ำคือคาบที่ ' + n.period
+        : !mine().some((l) => l.status === 'ready') ? 'บทนี้กำลังเตรียมแปลงอยู่ กดตัวฉันเพื่อฟังเกร็ดสถิติระหว่างรอได้นะ'
+        : mine().some((l) => l.status !== 'ready') ? 'เก่งมาก! เรียนครบคาบที่เปิดแล้ว แปลงที่เหลือกำลังเตรียมอยู่นะ'
         : 'เก่งมาก! สวนบานครบแล้ว กดตัวฉันเพื่อทบทวนเกร็ดสถิติได้นะ';
     }
 
@@ -101,6 +111,7 @@
     // กลับมาจากหน้าบทเรียนด้วยปุ่มย้อนกลับ ให้สวนอัปเดตทันที
     window.addEventListener('pageshow', (e) => { if (e.persisted) { paint(); hello(); } });
 
+    document.addEventListener('ds:chapter', () => { preview = false; paint(); hello(); });
     paint(); hello();
   }
 

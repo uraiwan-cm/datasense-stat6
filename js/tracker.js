@@ -161,23 +161,26 @@
     const el = document.getElementById('me-stats');
     if (!el || !DS.data) return;
     const t = totals(), s = student();
+    const ch = DS.currentChapter(DS.data), mine = DS.lessonsOf(DS.data, ch), chDone = mine.filter((l) => DS.Progress.get(l.no).done).length;
     el.innerHTML =
       '<div class="me-card"><span class="me-ic">⏱️</span><b>' + fmtMin(t.seconds) + '</b><small>เวลาที่เรียนแล้ว</small></div>' +
       '<div class="me-card"><span class="me-ic">✏️</span><b>' + t.pc + ' / ' + (t.pt || 0) + '</b><small>ข้อลองทำเองที่ถูก</small></div>' +
       '<div class="me-card"><span class="me-ic">🎯</span><b>' + t.qs + ' / ' + (t.qt || 0) + '</b><small>คะแนนเช็กความเข้าใจ</small></div>' +
-      '<div class="me-card"><span class="me-ic">🏅</span><b>' + t.done + ' / ' + DS.data.lessons.length + '</b><small>คาบที่เรียนจบ</small></div>';
+      '<div class="me-card"><span class="me-ic">🏅</span><b>' + chDone + ' / ' + mine.length + '</b><small>คาบที่เรียนจบ (บทที่ ' + ch + ')</small></div>';
     const who = document.getElementById('me-who');
     if (who) who.textContent = s ? s.name + ' · เลขที่ ' + s.number + ' · ห้อง ' + s.room : A.enabled ? (A.muted() ? 'โหมดผู้เยี่ยมชม ไม่ส่งผลให้ครู' : 'ยังไม่ได้เข้าสู่ระบบ — กดปุ่ม "เข้าสู่ระบบ" ด้านบนเพื่อให้ครูเห็นความก้าวหน้า') : 'ยังไม่ได้ใส่ชื่อ — กดปุ่ม "ใส่ชื่อ" ด้านบนเพื่อให้ครูเห็นความก้าวหน้า';
   }
   function downloadCsv() {
-    const head = ['uid', 'ชื่อ', 'เลขที่', 'ห้อง', 'คาบ', 'เวลาเรียน(วินาที)', 'เวลาเรียน(นาที)', 'จำนวนครั้งที่เข้า', 'ลองทำเองถูก', 'ลองทำเองทั้งหมด', 'คะแนนเช็กความเข้าใจ', 'เต็มเช็กความเข้าใจ', 'ฝึกเพิ่มถูก', 'ฝึกเพิ่มทั้งหมด', 'เรียนจบ', 'เวลาบันทึก'];
-    const lines = [head].concat(rows().map((r) => [r.uid, r.name, r.number, r.room, r.lesson, r.seconds, (r.seconds / 60).toFixed(1), r.visits, r.practiceCorrect, r.practiceTotal, r.quizScore, r.quizTotal, r.drillCorrect, r.drillTotal, r.done, r.lastSeen]));
+    const head = ['uid', 'ชื่อ', 'เลขที่', 'ห้อง', 'บทที่', 'คาบ', 'เวลาเรียน(วินาที)', 'เวลาเรียน(นาที)', 'จำนวนครั้งที่เข้า', 'ลองทำเองถูก', 'ลองทำเองทั้งหมด', 'คะแนนเช็กความเข้าใจ', 'เต็มเช็กความเข้าใจ', 'ฝึกเพิ่มถูก', 'ฝึกเพิ่มทั้งหมด', 'เรียนจบ', 'เวลาบันทึก'];
+    const at = (no) => DS.data.lessons.find((l) => l.no === no);
+    const lines = [head].concat(rows().map((r) => [r.uid, r.name, r.number, r.room, at(r.lesson).chapter, at(r.lesson).period, r.seconds, (r.seconds / 60).toFixed(1), r.visits, r.practiceCorrect, r.practiceTotal, r.quizScore, r.quizTotal, r.drillCorrect, r.drillTotal, r.done, r.lastSeen]));
     const csv = '﻿' + lines.map((l) => l.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = 'my-progress.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
 
+  document.addEventListener('ds:chapter', renderMe);
   document.addEventListener('ds:ready', () => {
     paintChip();
     const p = DS.Progress.get(PAGE);

@@ -162,9 +162,15 @@
     const k = spec[key];
     return k === 'data' ? item.data : item.data[k];
   }
+  // แผนภูมิข้อมูลเชิงคุณภาพ: ข้อมูลอยู่ในตัวข้อกำหนดเอง {type, items:[[ชื่อ, จำนวน]], ...}
+  function categoryChart(b) {
+    const body = b.type === 'pie' ? C.pieChart(b.items, { show: b.show, unit: b.unit }) : b.type === 'bar' ? C.barChart(b.items, b) : C.pictograph(b.items, { per: b.per, unit: b.unit, icon: b.icon, counts: b.counts });
+    return '<figure class="chart-fig">' + (b.title ? '<div class="chart-title">' + esc(b.title) + '</div>' : '') + body + (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure>';
+  }
   // วาดแผนภาพตามข้อกำหนดใน JSON  {type, use, use2, unit, leafUnit, labels}
   function visual(spec, item) {
     if (!spec) return '';
+    if (Array.isArray(spec)) return spec.map((x) => visual(x, item)).join('');
     let body = '', cap = '';
     if (spec.type === 'dotplot') {
       body = C.dotPlot(dataOf(spec, item, 'use'), { unit: spec.unit, marks: spec.marks });
@@ -177,6 +183,8 @@
     } else if (spec.type === 'boxplot') {
       const sets = spec.sets ? spec.sets.map((k, i) => ({ label: spec.labels && spec.labels[i], data: item.data[k] })) : [{ label: spec.label, data: item.data }];
       body = C.boxPlot(sets, { unit: spec.unit, values: spec.values });
+    } else if (spec.type === 'pictograph' || spec.type === 'pie' || spec.type === 'bar') {
+      return categoryChart(spec);
     } else if (spec.type === 'stemleaf2') {
       body = C.stemLeaf(dataOf(spec, item, 'use'), { data2: dataOf(spec, item, 'use2'), labels: spec.labels, leafUnit: spec.leafUnit });
     }
@@ -199,6 +207,10 @@
           (b.legend ? '<dl>' + b.legend.map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' : '') + '</div>';
       case 'tip': return '<div class="callout tip"><span class="ic" aria-hidden="true">💡</span><div><b class="t">' + esc(b.title) + '</b>' + b.text + '</div></div>';
       case 'warn': return '<div class="callout warn"><span class="ic" aria-hidden="true">⚠️</span><div><b class="t">' + esc(b.title) + '</b>' + b.text + '</div></div>';
+      case 'pictograph':
+      case 'pie':
+      case 'bar':
+        return categoryChart(b);
       case 'dotplot':
         return '<figure class="chart-fig">' + C.dotPlot(b.data, { unit: b.unit, marks: b.marks }) + (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure>';
       case 'stemleaf':
@@ -287,8 +299,9 @@
 
   /* ---------- สร้างหน้า ---------- */
   function build(data, L) {
-    const no = L.no, idx = data.lessons.findIndex((x) => x.no === no);
-    const prev = data.lessons[idx - 1], next = data.lessons[idx + 1];
+    const no = L.no, siblings = DS.lessonsOf(data, L.chapter), idx = siblings.findIndex((x) => x.no === no);
+    const prev = siblings[idx - 1], next = siblings[idx + 1];
+    const chapter = DS.chapterInfo(data, L.chapter);
     const parts = [];
     parts.push(sec('sec-obj', 1, 'จุดประสงค์การเรียนรู้', '<ul class="objectives">' + L.objectives.map((o) => '<li>' + esc(o) + '</li>').join('') + '</ul>'));
     parts.push(sec('sec-warm', 2, 'ชวนคิดก่อนเรียน',
@@ -296,7 +309,7 @@
       (L.warmup.data ? '<p><span class="databox">' + L.warmup.data.join(', ') + '</span></p>' : '') + '<ol>' + L.warmup.questions.map((q) => '<li>' + esc(q) + '</li>').join('') + '</ol></div></div>' +
       '<button class="btn btn-ghost btn-sm" type="button" id="warm-btn" aria-expanded="false" aria-controls="warm-hint">💬 ดูแนวคิดจากครู</button>' +
       '<div class="callout tip" id="warm-hint" hidden><span class="ic" aria-hidden="true">💡</span><div>' + esc(L.warmup.hint) + '</div></div>'));
-    parts.push(sec('sec-concept', 3, 'เนื้อหาและสูตร', L.concept.map(block).join('')));
+    parts.push(sec('sec-concept', 3, L.concept.some((b) => b.type === 'formula') ? 'เนื้อหาและสูตร' : 'เนื้อหา', L.concept.map(block).join('')));
     parts.push(sec('sec-ex', 4, 'ตัวอย่างโจทย์ ' + L.examples.length + ' ข้อ (ง่าย → ท้าทาย → สถานการณ์จริง)', L.examples.map(example).join('')));
     parts.push(sec('sec-prac', 5, 'ลองทำเอง', '<p>พิมพ์คำตอบเป็นตัวเลขหรือเลือกตัวเลือก แล้วกด "ตรวจคำตอบ" ระบบตรวจให้ทันที ถ้ายังไม่แน่ใจ กด "ดูเฉลยวิธีคิด" ได้เลย</p>' +
       L.practice.map(practice).join('') + '<p id="prac-score" aria-live="polite"></p>'));
@@ -306,19 +319,19 @@
       '<p id="quiz-score" aria-live="polite"></p><button class="btn btn-ghost btn-sm" type="button" id="quiz-reset" hidden>🔄 ทำใหม่</button>'));
 
     const navBtn = (l, dir) => !l ? '<span></span>' : l.status === 'ready'
-      ? '<a class="btn btn-ghost" href="' + DS.pad(l.no).replace(/^/, 'lesson-') + '.html">' + (dir < 0 ? '← คาบที่ ' + l.no + ' ก่อนหน้า' : 'คาบที่ ' + l.no + ' ถัดไป →') + '</a>'
-      : '<span class="btn btn-ghost" aria-disabled="true">' + (dir < 0 ? '← คาบก่อนหน้า' : 'คาบที่ ' + l.no + ' (เร็ว ๆ นี้) →') + '</span>';
+      ? '<a class="btn btn-ghost" href="' + DS.pad(l.no).replace(/^/, 'lesson-') + '.html">' + (dir < 0 ? '← คาบที่ ' + l.period + ' ก่อนหน้า' : 'คาบที่ ' + l.period + ' ถัดไป →') + '</a>'
+      : '<span class="btn btn-ghost" aria-disabled="true">' + (dir < 0 ? '← คาบก่อนหน้า' : 'คาบที่ ' + l.period + ' (เร็ว ๆ นี้) →') + '</span>';
     parts.push('<div class="lesson-nav reveal">' + navBtn(prev, -1) +
       '<button class="btn btn-primary done-btn" type="button" id="done-btn"></button>' + navBtn(next, 1) + '</div>');
 
     const toc0 = [['sec-obj', 'จุดประสงค์'], ['sec-warm', 'ชวนคิด'], ['sec-concept', 'เนื้อหา'], ['sec-ex', 'ตัวอย่าง'], ['sec-prac', 'ลองทำเอง'], ['sec-drill', 'ฝึกเพิ่ม'], ['sec-sum', 'สรุป'], ['sec-quiz', 'เช็กความเข้าใจ']];
     const toc = toc0.filter((t) => t[0] !== 'sec-drill' || (window.Drills && window.Drills.BY_LESSON[no]));
     const root = document.getElementById('lesson-root');
-    document.title = 'คาบที่ ' + no + ' ' + DS.plainTitle(L.title) + ' | ' + data.meta.siteName;
+    document.title = 'คาบที่ ' + L.period + ' ' + DS.plainTitle(L.title) + ' | ' + data.meta.siteName;
     root.innerHTML =
       '<div class="lesson-hero" data-emoji="' + L.emoji + '"><div class="container">' +
-      '<div class="crumbs"><a href="../index.html">หน้าแรก</a> › <a href="../index.html#path">บทที่ ' + data.meta.chapter + ' ' + DS.esc(data.meta.course) + '</a> › คาบที่ ' + no + '</div>' +
-      '<span class="chip-no">คาบที่ ' + no + ' จาก ' + data.lessons.length + '</span><h1>' + DS.fmtTitle(L.title) + '</h1><p>' + esc(L.intro || L.goal) + '</p></div></div>' +
+      '<div class="crumbs"><a href="../index.html">หน้าแรก</a> › <a href="../index.html?ch=' + L.chapter + '#path">บทที่ ' + L.chapter + ' ' + esc(chapter.title) + '</a> › คาบที่ ' + L.period + '</div>' +
+      '<span class="chip-no">บทที่ ' + L.chapter + ' · คาบที่ ' + L.period + ' จาก ' + siblings.length + '</span><h1>' + DS.fmtTitle(L.title) + '</h1><p>' + esc(L.intro || L.goal) + '</p></div></div>' +
       '<div class="container"><nav class="toc" aria-label="สารบัญบทเรียน">' + toc.map((t) => '<a href="#' + t[0] + '">' + t[1] + '</a>').join('') + '</nav>' +
       '<div class="lesson-body">' + parts.join('') + '</div></div>';
   }
@@ -456,7 +469,7 @@
       paint();
       if (d) DS.confetti(db);
       if (window.Tracker) window.Tracker.event(no);
-      DS.toast(d ? '🎉 บันทึกแล้ว เก่งมาก! คาบที่ ' + no + ' เสร็จสมบูรณ์' : 'ยกเลิกการทำเครื่องหมายแล้ว');
+      DS.toast(d ? '🎉 บันทึกแล้ว เก่งมาก! คาบที่ ' + L.period + ' เสร็จสมบูรณ์' : 'ยกเลิกการทำเครื่องหมายแล้ว');
     });
 
     // ลองพิมพ์ข้อมูลเอง

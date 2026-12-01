@@ -182,6 +182,13 @@ a.card, .card.hoverable { text-decoration: none; color: inherit; }
 .group-card .range { display: inline-block; font-family: var(--font-head); font-weight: 600; font-size: .85rem; color: var(--pink-ink); }
 .group-card h3 { margin: 4px 0 6px; }
 .group-card p { color: var(--muted); font-size: .95rem; margin: 0; }
+/* การ์ดเลือกบท + ปุ่มสลับบทเหนือแผนที่การเรียนรู้ */
+.chapter-card[aria-current="true"] { border: 2px solid var(--pink-ink); }
+.chapter-card h3 { font-size: 1.12rem; }
+.chapter-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 auto 20px; }
+.ch-tab { font: 600 .95rem/1 var(--font-head); color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 11px 20px; cursor: pointer; }
+.ch-tab[aria-pressed="true"] { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
+.group-desc { color: var(--muted); font-size: .93rem; margin: -6px 0 14px; }
 
 /* ---------- Learning Path ---------- */
 .overall { max-width: 640px; margin: 0 auto 40px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 26px; box-shadow: var(--shadow); }
@@ -196,7 +203,7 @@ a.card, .card.hoverable { text-decoration: none; color: inherit; }
   flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
   background: var(--grad); color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 1.25rem;
 }
-.lesson-card h4 { font-size: 1.02rem; margin: 0 0 4px; }
+.lesson-card h4 { font-size: 1.02rem; margin: 0 0 4px; padding-right: 34px; }   /* เว้นที่ให้ไอคอนมุมขวา */
 .lesson-card p { font-size: .9rem; color: var(--muted); margin: 0; line-height: 1.6; }
 .lesson-card .emoji { font-size: 1.6rem; position: absolute; right: 16px; top: 12px; opacity: .9; }
 .status { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: .82rem; font-weight: 600; padding: 2px 12px; border-radius: 999px; }
@@ -295,6 +302,35 @@ a.card, .card.hoverable { text-decoration: none; color: inherit; }
 .chart-fig { margin: 14px 0; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; overflow-x: auto; }
 .chart-fig figcaption { font-size: .88rem; color: var(--muted); text-align: center; margin-top: 6px; }
 .chart-fig svg { display: block; margin: 0 auto; min-width: 320px; }
+/* แผนภูมิรูปภาพและวงกลม (ชุดสีตรวจความต่างของสีแล้วทั้งโหมดสว่างและมืด) */
+:root { --pie-1: #2a78d6; --pie-2: #eb6834; --pie-3: #1baf7a; --pie-4: #eda100; --pie-5: #e87ba4; }
+[data-theme="dark"] { --pie-1: #3987e5; --pie-2: #d95926; --pie-3: #199e70; --pie-4: #c98500; --pie-5: #d55181; }
+.chart-fig svg.bar-svg { min-width: 0; width: 100%; max-width: 440px; height: auto; }
+.bar-mark { fill: var(--pie-1); }
+.bar-grid { stroke: var(--border); stroke-width: 1; }
+.bar-cat { fill: var(--text); font: 12.5px var(--font-body); }
+.bar-val { fill: var(--text); font: 700 13px var(--font-head); }
+.bar-axis { fill: var(--muted); font: 600 12.5px var(--font-head); }
+@media (max-width: 520px) { .step .chart-fig { margin-left: -10px; margin-right: -10px; padding: 10px 2px; } }
+.chart-title { font: 600 .98rem/1.5 var(--font-head); color: var(--text); text-align: center; margin-bottom: 8px; }
+.chart-fig svg.pie-svg { min-width: 0; width: 100%; max-width: 340px; height: auto; }
+.pie-slice { stroke: var(--card); stroke-width: 2; }
+path.pie-c1, circle.pie-c1 { fill: var(--pie-1); } path.pie-c2 { fill: var(--pie-2); } path.pie-c3 { fill: var(--pie-3); } path.pie-c4 { fill: var(--pie-4); } path.pie-c5 { fill: var(--pie-5); }
+.pie-label { fill: var(--text); font: 600 14px var(--font-head); }
+.pie-legend { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: .95rem; }
+.pie-legend li { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.pie-key { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.pie-key.pie-c1 { background: var(--pie-1); } .pie-key.pie-c2 { background: var(--pie-2); } .pie-key.pie-c3 { background: var(--pie-3); } .pie-key.pie-c4 { background: var(--pie-4); } .pie-key.pie-c5 { background: var(--pie-5); }
+table.pictograph { border-collapse: collapse; margin: 0 auto; }
+table.pictograph th { text-align: left; font-weight: 600; padding: 6px 12px 6px 0; border-right: 3px solid var(--text); vertical-align: middle; }
+table.pictograph td { padding: 6px 0 6px 10px; vertical-align: middle; }
+table.pictograph tr + tr > * { border-top: 1px solid var(--border); }
+.pg-row { display: flex; flex-wrap: nowrap; gap: 4px; }
+.pg-ic { display: inline-block; width: 1.5em; font-size: 1.15rem; line-height: 1.4; white-space: nowrap; }
+.pg-half { width: .75em; overflow: hidden; }
+@media (max-width: 520px) { .pg-row { gap: 2px; } .pg-ic { font-size: .88rem; width: 1.2em; } .pg-half { width: .62em; } table.pictograph th { padding-right: 8px; font-size: .92rem; } table.pictograph td { padding-left: 6px; } }
+.pg-num { font-weight: 700; }
+.pg-key { margin-top: 10px; text-align: center; font-weight: 600; }
 .dp-axis { stroke: var(--muted); stroke-width: 1.6; }
 .dp-tick { fill: var(--muted); font: 12px var(--font-body); }
 .dp-dot { fill: var(--pink); stroke: var(--card); stroke-width: 1.2; }

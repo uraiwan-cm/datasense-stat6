@@ -37,6 +37,26 @@
     }
   };
 
+  /* ---------- หลายบทเรียน ----------
+     แต่ละคาบมี chapter (บทที่) และ period (คาบที่ของบทนั้น) ส่วน no คือรหัสภายในที่ใช้เก็บความคืบหน้าและตั้งชื่อไฟล์
+     บทที่ 3 ใช้ no 1–14 ตามเดิม · บทอื่นใช้ บท×100 + คาบ (เช่น บทที่ 1 คาบที่ 1 = 101) */
+  const DEFAULT_CHAPTER = 3;
+  const lessonsOf = (data, ch) => data.lessons.filter((l) => l.chapter === ch);
+  const chapterInfo = (data, ch) => data.chapters.find((c) => c.no === ch);
+  // ชื่อสั้นที่ใช้ในที่ที่แสดงหลายบทปนกัน (หน้าครู หน้าทบทวน)
+  function lessonName(data, no) {
+    const l = data && data.lessons.find((x) => x.no === Number(no));
+    return l ? 'บท ' + l.chapter + ' คาบ ' + l.period : 'คาบ ' + no;
+  }
+  // บทที่กำลังดูอยู่: หน้าบทเรียน = บทของคาบนั้น · หน้าอื่น = บทที่เลือกล่าสุด (ครั้งแรกคือบทที่ 3)
+  function currentChapter(data) {
+    const page = Number(document.body.dataset.lesson);
+    const here = page && data.lessons.find((l) => l.no === page);
+    if (here) return here.chapter;
+    const saved = Number(Store.get('chapter', DEFAULT_CHAPTER));
+    return chapterInfo(data, saved) ? saved : DEFAULT_CHAPTER;
+  }
+
   /* ---------- 2) ตัวช่วยทั่วไป ---------- */
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // ข้อความในข้อมูลเขียน *คำสำคัญ* เพื่อให้แสดงเป็นตัวเอียงไฮไลต์ชมพู
@@ -91,7 +111,9 @@
 
   /* ---------- 5) Header / Footer ---------- */
   function nextLessonNo(data) {
-    const ready = data.lessons.filter((l) => l.status === 'ready');
+    const open = (ch) => lessonsOf(data, ch).filter((l) => l.status === 'ready');
+    let ready = open(currentChapter(data));
+    if (!ready.length) ready = open(DEFAULT_CHAPTER);
     const next = ready.find((l) => !Progress.get(l.no).done) || ready[0];
     return next ? next.no : 1;
   }
@@ -107,13 +129,13 @@
           '<span><b>' + esc(m.siteName) + '</b><small>' + esc(m.siteSub) + '</small></span></a>' +
         '<nav class="nav" id="main-nav" aria-label="เมนูหลัก">' +
           '<a href="' + BASE + 'index.html"' + (page === 'home' ? ' aria-current="page"' : '') + '>หน้าแรก</a>' +
-          '<a href="' + BASE + 'index.html#path"' + (page === 'lesson' ? ' aria-current="page"' : '') + '>บทเรียน 14 คาบ</a>' +
+          '<a href="' + BASE + 'index.html#path"' + (page === 'lesson' ? ' aria-current="page"' : '') + '>บทเรียน</a>' +
           '<a href="' + BASE + 'tools/index.html"' + (page === 'tool' || page === 'tools' ? ' aria-current="page"' : '') + '>เครื่องมือช่วยคิด</a>' +
           '<a href="' + BASE + 'formula.html"' + (page === 'formula' ? ' aria-current="page"' : '') + '>สรุปสูตร</a>' +
           '<a href="' + BASE + 'assessment.html"' + (page === 'assess' ? ' aria-current="page"' : '') + '>ทดสอบ/ประเมิน</a>' +
           '<a href="' + BASE + 'leaderboard.html"' + (page === 'board' ? ' aria-current="page"' : '') + '>🏆 ตารางคะแนน</a>' +
           '<a href="' + BASE + 'index.html#about">เกี่ยวกับ</a>' +
-          '<a class="btn btn-primary btn-sm header-cta" href="' + lessonUrl(nextLessonNo(data)) + '">เริ่มเรียน</a>' +
+          '<a class="btn btn-primary btn-sm header-cta" id="header-cta" href="' + lessonUrl(nextLessonNo(data)) + '">เริ่มเรียน</a>' +
         '</nav>' +
         '<button class="icon-btn" id="theme-btn" type="button" aria-label="เปลี่ยนโหมดมืด/สว่าง"></button>' +
         '<button class="icon-btn menu-toggle" id="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="เปิดเมนู">☰</button>' +
@@ -148,55 +170,97 @@
     el.innerHTML =
       '<div class="container"><div class="footer-grid">' +
         '<div><img class="foot-logo" src="' + BASE + 'assets/school-logo.png" alt="" width="72" height="72"><h4>' + esc(m.siteName) + ' · ' + esc(m.siteSub) + '</h4>' +
-          '<p>เรียน' + esc(m.subject) + ' บทที่ ' + m.chapter + ' ' + esc(m.course) + ' ทีละคาบ ด้วยตัวอย่างที่อธิบายขั้นตอนและเหตุผล มีแบบฝึกหัดให้ลองทำพร้อมเฉลยทันที และเครื่องมือให้ลองใส่ข้อมูลของตัวเอง เหมือนมีครูนั่งอยู่ข้าง ๆ</p></div>' +
+          '<p>เรียน' + esc(m.subject) + ' เรื่องสถิติ ' + data.chapters.length + ' บท ทีละคาบ ด้วยตัวอย่างที่อธิบายขั้นตอนและเหตุผล มีแบบฝึกหัดให้ลองทำพร้อมเฉลยทันที และเครื่องมือให้ลองใส่ข้อมูลของตัวเอง เหมือนมีครูนั่งอยู่ข้าง ๆ</p></div>' +
         '<div><h4>ผู้จัดทำ</h4><ul><li>' + esc(m.teacher || 'ครูผู้สอนรายวิชาคณิตศาสตร์') + '</li>' +
           (m.school ? '<li>' + esc(m.school) + '</li>' : '') + (m.contact ? '<li>' + esc(m.contact) + '</li>' : '') + '</ul></div>' +
-        '<div><h4>ลิงก์</h4><ul><li><a href="' + BASE + 'index.html#path">บทเรียน 14 คาบ</a></li><li><a href="' + BASE + 'index.html#faq">คำถามที่พบบ่อย</a></li><li><a href="' + BASE + 'tools/index.html">เครื่องมือช่วยคิด</a></li><li><a href="' + BASE + 'classdata.html">ข้อมูลของห้องเรา</a></li><li><a href="' + BASE + 'leaderboard.html">ตารางคะแนนประจำสัปดาห์</a></li><li><a href="' + BASE + 'detective.html">ภารกิจนักสืบข้อมูล</a></li><li><a href="' + BASE + 'formula.html">สรุปสูตร</a></li><li><a href="' + BASE + 'review.html">ทบทวนข้อที่ผิดบ่อย</a></li><li><a href="' + BASE + 'assessment.html">ทดสอบ/ประเมิน</a></li><li><a href="' + BASE + 'teacher.html">สำหรับครู</a></li><li><a href="' + BASE + 'privacy.html">นโยบายความเป็นส่วนตัว</a></li></ul></div>' +
+        '<div><h4>ลิงก์</h4><ul><li><a href="' + BASE + 'index.html#path">บทเรียน</a></li><li><a href="' + BASE + 'index.html#faq">คำถามที่พบบ่อย</a></li><li><a href="' + BASE + 'tools/index.html">เครื่องมือช่วยคิด</a></li><li><a href="' + BASE + 'classdata.html">ข้อมูลของห้องเรา</a></li><li><a href="' + BASE + 'leaderboard.html">ตารางคะแนนประจำสัปดาห์</a></li><li><a href="' + BASE + 'detective.html">ภารกิจนักสืบข้อมูล</a></li><li><a href="' + BASE + 'formula.html">สรุปสูตร</a></li><li><a href="' + BASE + 'review.html">ทบทวนข้อที่ผิดบ่อย</a></li><li><a href="' + BASE + 'assessment.html">ทดสอบ/ประเมิน</a></li><li><a href="' + BASE + 'teacher.html">สำหรับครู</a></li><li><a href="' + BASE + 'privacy.html">นโยบายความเป็นส่วนตัว</a></li></ul></div>' +
       '</div><small>© ' + new Date().getFullYear() + ' ' + esc(m.siteName) + ' — ใช้เพื่อการศึกษา</small></div>';
   }
 
   /* ---------- 6) หน้าแรก ---------- */
   const STATUS_LABEL = { todo: '⚪ ยังไม่เริ่ม', doing: '🟡 กำลังเรียน', done: '✅ เรียนจบแล้ว', soon: '🔒 เร็ว ๆ นี้' };
 
+  // สรุปสถานะของบทสำหรับการ์ดเลือกบท
+  function chapterState(data, ch) {
+    const all = lessonsOf(data, ch), ready = all.filter((l) => l.status === 'ready').length;
+    const done = all.filter((l) => Progress.get(l.no).done).length;
+    if (!ready) return { cls: 'soon', text: STATUS_LABEL.soon };
+    if (ready < all.length) return { cls: 'doing', text: '🟢 เปิดแล้ว ' + ready + ' จาก ' + all.length + ' คาบ' + (done ? ' · จบ ' + done : '') };
+    return done === all.length ? { cls: 'done', text: '✅ เรียนครบทุกคาบแล้ว' } : { cls: done ? 'doing' : 'todo', text: 'เรียนจบแล้ว ' + done + ' จาก ' + all.length + ' คาบ' };
+  }
+
   function renderHome(data) {
-    const groupsEl = document.getElementById('groups');
-    if (groupsEl) {
-      groupsEl.innerHTML = data.groups.map((g) =>
-        '<a class="card hoverable group-card reveal" href="#group-' + g.id + '">' +
-          '<span class="emoji" aria-hidden="true">' + g.emoji + '</span>' +
-          '<span class="range">คาบ ' + g.from + (g.to !== g.from ? '–' + g.to : '') + '</span>' +
-          '<h3>' + esc(g.title) + '</h3><p>' + esc(g.desc) + '</p></a>').join('');
+    const asked = Number((/[?&]ch=(\d+)/.exec(location.search) || [])[1]);
+    if (chapterInfo(data, asked)) Store.set('chapter', asked);
+    paintHomeChapter(data);
+    const pick = (e) => {
+      const b = e.target.closest('[data-ch]');
+      if (!b) return;
+      const ch = Number(b.dataset.ch), fromTab = !!b.closest('#chapter-tabs');
+      Store.set('chapter', ch);
+      paintHomeChapter(data);
+      if (fromTab) { const t = document.querySelector('#chapter-tabs [data-ch="' + ch + '"]'); if (t) t.focus({ preventScroll: true }); }
+      const cta = document.getElementById('header-cta');
+      if (cta) cta.href = lessonUrl(nextLessonNo(data));
+      document.dispatchEvent(new CustomEvent('ds:chapter', { detail: data }));
+      observeReveal();
+    };
+    ['chapters', 'chapter-tabs'].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener('click', pick); });
+    const stat = document.getElementById('stat-ready');
+    if (stat) stat.dataset.count = data.lessons.filter((l) => l.status === 'ready').length;
+    const all = document.getElementById('stat-all');
+    if (all) all.dataset.count = data.lessons.length;
+  }
+
+  function paintHomeChapter(data) {
+    const ch = currentChapter(data), info = chapterInfo(data, ch), mine = lessonsOf(data, ch);
+    const cardsEl = document.getElementById('chapters');
+    if (cardsEl) {
+      cardsEl.innerHTML = data.chapters.map((c) => {
+        const st = chapterState(data, c.no);
+        return '<a class="card hoverable group-card chapter-card" href="#path" data-ch="' + c.no + '"' + (c.no === ch ? ' aria-current="true"' : '') + '>' +
+          '<span class="emoji" aria-hidden="true">' + c.emoji + '</span>' +
+          '<span class="range">บทที่ ' + c.no + ' · ' + lessonsOf(data, c.no).length + ' คาบ</span>' +
+          '<h3>' + esc(c.title) + '</h3><p>' + esc(c.desc) + '</p><span class="status ' + st.cls + '">' + st.text + '</span></a>';
+      }).join('');
     }
+    const tabs = document.getElementById('chapter-tabs');
+    if (tabs) {
+      tabs.innerHTML = data.chapters.map((c) => '<button type="button" class="ch-tab" data-ch="' + c.no + '" aria-pressed="' + (c.no === ch) + '">บทที่ ' + c.no + '</button>').join('');
+    }
+    const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    set('path-eyebrow', data.meta.subject + ' · บทที่ ' + ch);
+    set('path-title', info.title);
+    set('path-count', String(mine.length));
     const pathEl = document.getElementById('path-list');
     if (pathEl) {
-      pathEl.innerHTML = data.groups.map((g) => {
-        const cards = data.lessons.filter((l) => l.group === g.id).map((l) => {
+      pathEl.innerHTML = data.groups.filter((g) => g.chapter === ch).map((g) => {
+        const cards = mine.filter((l) => l.group === g.id).map((l) => {
           const soon = l.status !== 'ready';
           const st = soon ? 'soon' : Progress.status(l.no);
           const inner =
-            '<span class="no" aria-hidden="true">' + l.no + '</span>' +
+            '<span class="no" aria-hidden="true">' + l.period + '</span>' +
             '<span class="emoji" aria-hidden="true">' + l.emoji + '</span>' +
-            '<div><h4>คาบที่ ' + l.no + ' · ' + esc(plainTitle(l.title)) + '</h4><p>' + esc(l.goal) + '</p>' +
+            '<div><h4>คาบที่ ' + l.period + ' · ' + esc(plainTitle(l.title)) + '</h4><p>' + esc(l.goal) + '</p>' +
             '<span class="status ' + st + '">' + STATUS_LABEL[st] + '</span></div>';
           return soon
-            ? '<div class="card lesson-card is-soon reveal" aria-label="คาบที่ ' + l.no + ' เร็ว ๆ นี้">' + inner + '</div>'
+            ? '<div class="card lesson-card is-soon reveal" aria-label="คาบที่ ' + l.period + ' เร็ว ๆ นี้">' + inner + '</div>'
             : '<a class="card lesson-card reveal" href="' + lessonUrl(l.no) + '">' + inner + '</a>';
         }).join('');
         return '<div class="path-group" id="group-' + g.id + '"><h3><span aria-hidden="true">' + g.emoji + '</span> ' + esc(g.title) +
           ' <small style="color:var(--muted);font-weight:500">(คาบ ' + g.from + (g.to !== g.from ? '–' + g.to : '') + ')</small></h3>' +
-          '<div class="path-grid">' + cards + '</div></div>';
+          '<p class="group-desc">' + esc(g.desc) + '</p><div class="path-grid">' + cards + '</div></div>';
       }).join('');
     }
-    // แถบความคืบหน้ารวม (นับจากทั้ง 14 คาบ)
-    const total = data.lessons.length;
-    const done = data.lessons.filter((l) => Progress.get(l.no).done).length;
+    // แถบความคืบหน้าของบทที่เลือก
+    const total = mine.length;
+    const done = mine.filter((l) => Progress.get(l.no).done).length;
     const pct = Math.round((done / total) * 100);
     const txt = document.getElementById('overall-text'), bar = document.getElementById('overall-bar'), wrap = document.getElementById('overall-wrap');
     if (txt) txt.textContent = 'เรียนจบแล้ว ' + done + ' จาก ' + total + ' คาบ (' + pct + '%)';
+    set('overall-label', 'ความคืบหน้าบทที่ ' + ch);
     if (bar) requestAnimationFrame(() => { bar.style.width = pct + '%'; });
     if (wrap) wrap.setAttribute('aria-valuenow', String(pct));
-    const stat = document.getElementById('stat-ready');
-    if (stat) stat.dataset.count = data.lessons.filter((l) => l.status === 'ready').length;
   }
 
   /* ---------- 7) animation fade-in ตอนเลื่อนหน้า ---------- */
@@ -264,12 +328,14 @@
     return hit ? hit.msg : '';
   }
 
-  window.DS = { Store, Progress, esc, fmtTitle, plainTitle, pad, lessonUrl, toast, loadData, observeReveal, renderMath, confetti, wrongNote, BASE };
+  window.DS = { Store, Progress, lessonsOf, chapterInfo, lessonName, currentChapter, esc, fmtTitle, plainTitle, pad, lessonUrl, toast, loadData, observeReveal, renderMath, confetti, wrongNote, BASE };
   initTheme();
 
   document.addEventListener('DOMContentLoaded', () => {
     loadData().then((data) => {
       window.DS.data = data;
+      const here = data.lessons.find((l) => l.no === Number(document.body.dataset.lesson));
+      if (here) Store.set('chapter', here.chapter);
       renderHeader(data);
       renderFooter(data);
       if (document.body.dataset.page === 'home') renderHome(data);

@@ -34,7 +34,7 @@
       : '<div class="answer-row"><input type="text" inputmode="decimal" autocomplete="off" aria-label="คำตอบ">' + (item.unit ? '<span>' + esc(item.unit) + '</span>' : '') + '</div>';
     const q = kind === 'quiz' ? esc(item.q) : fill(item.q, item);
     const sol = kind === 'quiz' ? esc(item.explain) : item.solution;
-    return '<div class="qa rv-card" data-id="' + item.id + '" data-kind="' + kind + '"><div class="rv-meta"><a href="lessons/lesson-' + pad(no) + '.html#' + (kind === 'quiz' ? 'sec-quiz' : 'sec-prac') + '">คาบที่ ' + no + '</a> · ' +
+    return '<div class="qa rv-card" data-id="' + item.id + '" data-kind="' + kind + '"><div class="rv-meta"><a href="lessons/lesson-' + pad(no) + '.html#' + (kind === 'quiz' ? 'sec-quiz' : 'sec-prac') + '">' + esc(DS.lessonName(DS.data, no)) + '</a> · ' +
       (kind === 'quiz' ? 'เช็กความเข้าใจ' : 'ลองทำเอง') + ' · ผิด ' + miss.n + ' ครั้ง</div><div class="q">' + q + '</div>' + opts +
       '<div class="btn-row"><button class="btn btn-primary btn-sm" type="button" data-a="chk">ตรวจคำตอบ</button><button class="sol-link" type="button" data-a="sol">ดูเฉลยวิธีคิด</button></div>' +
       '<div class="feedback" hidden role="status"></div><div class="callout tip" data-s hidden><span class="ic" aria-hidden="true">📝</span><div><b class="t">เฉลย</b>' + sol + '</div></div></div>';
@@ -83,11 +83,11 @@
     html += '<section class="card rv-sec"><h2>⚡ เรื่องที่ยังอ่อนในโจทย์ฝึกสุ่ม</h2>';
     html += weak.length ? '<p>ตอบถูกน้อยกว่า 70% (ฝึกอย่างน้อย 2 ข้อ) กดเพื่อไปฝึกเฉพาะเรื่องนั้น</p><div class="rv-weak">' + weak.map((k) => {
       const t = types[k], pct = Math.round(t.c * 100 / t.t);
-      return '<a class="btn btn-ghost" href="lessons/lesson-' + pad(t.lesson) + '.html?kind=' + k + '#sec-drill"><b>' + esc(NAMES[k] || k) + '</b> <small>ถูก ' + t.c + '/' + t.t + ' (' + pct + '%) · คาบ ' + t.lesson + '</small></a>';
+      return '<a class="btn btn-ghost" href="lessons/lesson-' + pad(t.lesson) + '.html?kind=' + k + '#sec-drill"><b>' + esc(NAMES[k] || k) + '</b> <small>ถูก ' + t.c + '/' + t.t + ' (' + pct + '%) · ' + esc(DS.lessonName(data, t.lesson)) + '</small></a>';
     }).join('') + '</div>' : '<p class="rv-empty">ยังไม่พบเรื่องที่อ่อนชัดเจน — ลองฝึกเพิ่มในแต่ละคาบ ระบบจะสรุปให้ตรงนี้</p>';
     html += '</section>';
     html += '<section class="rv-sec"><div class="rv-sumhead"><h2>🗂️ การ์ดสรุปทุกคาบ</h2><div class="no-print"><button class="btn btn-ghost btn-sm" type="button" onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF</button> <a class="btn btn-ghost btn-sm" href="formula.html">📐 สูตรทั้งหมด</a></div></div><div class="rv-sums">' +
-      ready.map((l) => '<article class="card rv-sum"><h3><a href="lessons/lesson-' + pad(l.no) + '.html">คาบที่ ' + l.no + '</a> ' + DS.fmtTitle(l.title) + '</h3><ul>' + l.summary.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul></article>').join('') + '</div></section>';
+      ready.map((l) => '<article class="card rv-sum"><h3><a href="lessons/lesson-' + pad(l.no) + '.html">' + esc(DS.lessonName(data, l.no)) + '</a> ' + DS.fmtTitle(l.title) + '</h3><ul>' + l.summary.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul></article>').join('') + '</div></section>';
     root.innerHTML = html;
     open.forEach((x) => { const c = root.querySelector('.rv-card[data-id="' + x.id + '"]'); if (c) wireCard(c, x.item, x.kind); });
     left();

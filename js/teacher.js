@@ -115,7 +115,7 @@
     const top = list[0].who.size;
     return '<div class="panel"><h2>ขั้นที่นักเรียนติดมากที่สุด</h2><p class="hint">นับจำนวนคนที่กด "ไม่เข้าใจขั้นนี้" (ไม่ระบุชื่อ) — ใช้เลือกขั้นที่ควรทบทวนหน้าชั้นเรียน · แหล่งข้อมูล: ' + (src === 'sheet' ? 'Google Sheets' : 'เครื่องนี้') + '</p>' +
       '<div class="table-wrap"><table class="data-table"><thead><tr><th>คาบ</th><th>ตัวอย่าง</th><th>ขั้นที่</th><th>ชื่อขั้น</th><th>จำนวนคน</th></tr></thead><tbody>' +
-      list.slice(0, 30).map((o) => '<tr><td><a href="' + DS.BASE + 'lessons/lesson-' + DS.pad(o.lesson) + '.html#sec-ex">คาบ ' + o.lesson + '</a></td><td>' + esc(o.ex) + '</td><td>' + o.step + '</td><td>' + esc(o.title || '') + '</td><td><b>' + o.who.size + '</b> ' + '▮'.repeat(Math.max(1, Math.round(o.who.size * 10 / top))) + '</td></tr>').join('') + '</tbody></table></div></div>';
+      list.slice(0, 30).map((o) => '<tr><td><a href="' + DS.BASE + 'lessons/lesson-' + DS.pad(o.lesson) + '.html#sec-ex">' + esc(DS.lessonName(DS.data, o.lesson)) + '</a></td><td>' + esc(o.ex) + '</td><td>' + o.step + '</td><td>' + esc(o.title || '') + '</td><td><b>' + o.who.size + '</b> ' + '▮'.repeat(Math.max(1, Math.round(o.who.size * 10 / top))) + '</td></tr>').join('') + '</tbody></table></div></div>';
   }
 
   /* ---------- แท็บ: ผู้เข้าเรียน (บัญชีที่เข้าสู่ระบบด้วย Google) ---------- */
@@ -132,7 +132,7 @@
   function tabStudents() {
     if (src !== 'sheet') return '<div class="panel"><h2>ผู้เข้าเรียน</h2><p class="hint">ไปที่แท็บ "ข้อมูล / Google Sheets" ใส่รหัสครู แล้วกดดึงข้อมูลล่าสุด</p></div>';
     const rows = studentRows();
-    return '<div class="panel"><h2>ผู้เข้าเรียน (' + rows.length + ' บัญชี)</h2><p class="hint">แสดงเฉพาะคนที่เคยเข้าสู่ระบบด้วย Google · เวลาเข้าล่าสุดเป็นเวลาสากล (UTC) · ใครยังไม่อยู่ในตาราง = ยังไม่เคยเข้า ให้เทียบกับรายชื่อห้อง</p>' +
+    return '<div class="panel"><h2>ผู้เข้าเรียน (' + rows.length + ' บัญชี)</h2><p class="hint">แสดงเฉพาะคนที่เคยเข้าสู่ระบบด้วย Google · จำนวนคาบนับรวมทุกบท · เวลาเข้าล่าสุดเป็นเวลาสากล (UTC) · ใครยังไม่อยู่ในตาราง = ยังไม่เคยเข้า ให้เทียบกับรายชื่อห้อง</p>' +
       '<div class="row"><button class="btn btn-ghost btn-sm" id="c-students" type="button">⬇️ ดาวน์โหลด CSV</button></div>' +
       '<div class="table-wrap"><table class="data-table"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ</th><th>อีเมล</th><th>คาบที่เปิด</th><th>คาบที่จบ</th><th>เวลารวม (นาที)</th><th>เข้าสู่ระบบล่าสุด</th></tr></thead><tbody>' +
       (rows.map((r) => '<tr><td>' + esc(r.room) + '</td><td>' + esc(r.number) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.email) + '</td><td>' + r.opened + '</td><td><b>' + r.done + '</b></td><td>' + r.minutes + '</td><td>' + esc(r.last) + '</td></tr>').join('') || '<tr><td colspan="8">ยังไม่มีใครเข้าสู่ระบบ</td></tr>') +
@@ -151,6 +151,7 @@
       (CFG.sheetUrl ? '<a class="btn btn-ghost btn-sm" href="' + esc(CFG.sheetUrl) + '" target="_blank" rel="noopener">เปิด Google Sheets ↗</a>' : '') + '</div>' +
       '<h3>ดึงข้อมูลจาก Google Sheets</h3><label for="tk">รหัสครู (TEACHER_KEY ที่ตั้งใน Apps Script)</label><input id="tk" type="password" autocomplete="off">' +
       '<div class="row" style="margin-top:10px"><button class="btn btn-primary btn-sm" id="d-fetch" type="button"' + (CFG.endpoint ? '' : ' disabled') + '>ดึงข้อมูลล่าสุด</button></div><div id="d-msg" class="hint" role="status">' + (CFG.endpoint ? '' : 'ยังไม่ได้ตั้งค่า endpoint') + '</div>' +
+      '<p class="hint">คอลัมน์ "คาบ" ใน Google Sheets: 1–14 = บทที่ 3 คาบที่ 1–14 · 101–106 = บทที่ 1 · 201–204 = บทที่ 2</p>' +
       '<h3>ดาวน์โหลด CSV</h3><div class="row"><button class="btn btn-ghost btn-sm" id="c-tests" type="button">⬇️ ผลแบบทดสอบ</button><button class="btn btn-ghost btn-sm" id="c-survey" type="button">⬇️ แบบประเมิน</button>' +
       (src === 'sheet' ? '<button class="btn btn-ghost btn-sm" id="c-prog" type="button">⬇️ การเข้าเรียน/ฝึกหัด</button>' : '') + '</div>' +
       '<h3>ล้างข้อมูลในเครื่องนี้</h3><p class="hint">ลบเฉพาะผลแบบทดสอบ/แบบประเมินที่เก็บในเบราว์เซอร์เครื่องนี้ (ไม่ลบข้อมูลใน Google Sheets)</p><button class="btn btn-ghost btn-sm" id="d-clear" type="button" style="color:var(--bad)!important">🗑️ ล้างข้อมูลในเครื่อง</button></div>';

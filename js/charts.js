@@ -243,5 +243,126 @@
     return s + '</svg>';
   }
 
-  global.Charts = { dotPlot, stemLeaf, stemRows, parseNumbers, esc, clean, freqInfo, freqTable, histogram, fiveNum, quartile, boxPlot };
+  /* ---------- แผนภูมิรูปภาพ ----------
+     items = [[ชื่อหมวด, จำนวน], ...] ; opt = {per: 1 รูปแทนกี่หน่วย, unit, icon, counts: แสดงตัวเลขกำกับ}
+     จำนวนต้องหาร per ลงตัว หรือเหลือครึ่งรูป */
+  function pictograph(items, opt) {
+    const per = opt.per, icon = esc(opt.icon || '🙂'), unit = esc(opt.unit || '');
+    const rows = items.map(([label, v]) => {
+      const n = v / per, full = Math.floor(n + 1e-9), half = n - full > 0.25;
+      let pics = '';
+      for (let i = 0; i < full; i++) pics += '<span class="pg-ic">' + icon + '</span>';
+      if (half) pics += '<span class="pg-ic pg-half"><span>' + icon + '</span></span>';
+      const said = (full ? full + ' รูป' : '') + (half ? (full ? 'กับอีก' : '') + 'ครึ่งรูป' : '');
+      return '<tr><th scope="row">' + esc(label) + '</th><td><span class="pg-row" role="img" aria-label="' + said + '">' + pics + '</span></td>' +
+        (opt.counts ? '<td class="pg-num">' + clean(v) + '</td>' : '') + '</tr>';
+    }).join('');
+    return '<table class="pictograph"><tbody>' + rows + '</tbody></table>' +
+      '<div class="pg-key"><span class="pg-ic">' + icon + '</span> 1 รูป แทน ' + per + ' ' + unit + '</div>';
+  }
+
+  /* ---------- แผนภูมิวงกลม ----------
+     items = [[ชื่อหมวด, จำนวน], ...] ไม่เกิน 5 หมวด ; opt.show = 'pct' | 'angle' | 'count' | 'none'
+     เริ่มที่ 12 นาฬิกา วนตามเข็ม ใช้เลขในวงกลมจับคู่ส่วนกับคำอธิบาย (ไม่พึ่งสีอย่างเดียว) */
+  const PIE_NO = ['①', '②', '③', '④', '⑤'];
+  function pieValue(v, total, show, unit) {
+    const r1 = (x) => clean(Number(x.toFixed(1)));
+    if (show === 'pct') return r1(v / total * 100) + '%';
+    if (show === 'angle') return r1(v / total * 360) + '°';
+    if (show === 'count') return clean(v) + (unit ? ' ' + unit : '');
+    return '';
+  }
+  function pieChart(items, opt) {
+    opt = opt || {};
+    const show = opt.show || 'pct', total = items.reduce((a, x) => a + x[1], 0);
+    const W = 300, H = 244, cx = 150, cy = 122, r = 82;
+    const at = (t, rad) => [cx + rad * Math.sin(t * 2 * Math.PI), cy - rad * Math.cos(t * 2 * Math.PI)];
+    const f = (n) => Number(n.toFixed(2));
+    let acc = 0, slices = '', labels = '';
+    const said = [];
+    items.forEach(([name, v], i) => {
+      const a = acc / total, b = (acc + v) / total, mid = (a + b) / 2;
+      acc += v;
+      const val = pieValue(v, total, show, opt.unit);
+      const tip = '<title>' + esc(name + (val ? ' ' + val : '')) + '</title>';
+      if (items.length === 1) slices += '<circle class="pie-slice pie-c' + (i + 1) + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '">' + tip + '</circle>';
+      else {
+        const p = at(a, r), q = at(b, r);
+        slices += '<path class="pie-slice pie-c' + (i + 1) + '" d="M' + cx + ' ' + cy + ' L' + f(p[0]) + ' ' + f(p[1]) + ' A' + r + ' ' + r + ' 0 ' + (b - a > 0.5 ? 1 : 0) + ' 1 ' + f(q[0]) + ' ' + f(q[1]) + ' Z">' + tip + '</path>';
+      }
+      const l = at(mid, r + 14), s = Math.sin(mid * 2 * Math.PI);
+      labels += '<text class="pie-label" x="' + f(l[0]) + '" y="' + f(l[1] + 5) + '" text-anchor="' + (s > 0.3 ? 'start' : s < -0.3 ? 'end' : 'middle') + '">' + PIE_NO[i] + (val ? ' ' + esc(val) : '') + '</text>';
+      said.push(name + (val ? ' ' + val : ''));
+    });
+    const legend = items.map(([name, v], i) => {
+      const val = pieValue(v, total, show, opt.unit);
+      return '<li><span class="pie-key pie-c' + (i + 1) + '" aria-hidden="true"></span>' + PIE_NO[i] + ' ' + esc(name) + (val ? ' <b>' + esc(val) + '</b>' : '') + '</li>';
+    }).join('');
+    return '<svg class="pie-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + esc('แผนภูมิวงกลม: ' + said.join(', ')) + '">' +
+      slices + labels + '</svg><ul class="pie-legend">' + legend + '</ul>';
+  }
+
+  /* ---------- แผนภูมิแท่ง ----------
+     items = [[ชื่อหมวด, จำนวน], ...] ใช้ \n ในชื่อเพื่อขึ้นบรรทัดใหม่
+     opt = {dir: 'v' ตั้ง | 'h' นอน, unit: ชื่อแกนจำนวน, values: ตัวเลขปลายแท่ง, max, step, start: ค่าเริ่มแกน (ปกติ 0)} */
+  function barChart(items, opt) {
+    opt = opt || {};
+    const horiz = opt.dir === 'h', start = opt.start || 0, vals = items.map((x) => x[1]);
+    const top = Math.max.apply(null, vals);
+    const step = opt.step || niceStep((top - start) || 1, 5);
+    const max = opt.max || start + Math.ceil((top - start) / step - 1e-9) * step;
+    const ticks = [];
+    for (let v = start; v <= max + 1e-9; v += step) ticks.push(clean(v));
+    const lines = items.map((x) => String(x[0]).split('\n'));
+    const plain = (x) => String(x[0]).replace(/\n/g, '');
+    const aria = esc((horiz ? 'แผนภูมิแท่งแนวนอน' : 'แผนภูมิแท่งแนวตั้ง') + (start ? ' แกนจำนวนเริ่มที่ ' + start : '') + ': ' + items.map((x) => plain(x) + ' ' + x[1]).join(', '));
+    const tip = (x) => (opt.values ? '<title>' + esc(plain(x) + ' ' + x[1]) + '</title>' : '');
+    const f = (n) => Number(n.toFixed(2));
+    const text = (cls, x, y, anchor, str) => '<text class="' + cls + '" x="' + f(x) + '" y="' + f(y) + '" text-anchor="' + anchor + '">' + esc(str) + '</text>';
+    // แท่งปลายมน โคนติดแกน
+    const bar = (x, y, w, h, item) => {
+      const r = Math.min(4, w / 2, h / 2);
+      const d = horiz
+        ? 'M' + f(x) + ' ' + f(y) + ' h' + f(w - r) + ' q' + f(r) + ' 0 ' + f(r) + ' ' + f(r) + ' v' + f(h - 2 * r) + ' q0 ' + f(r) + ' ' + f(-r) + ' ' + f(r) + ' h' + f(r - w) + ' Z'
+        : 'M' + f(x) + ' ' + f(y + h) + ' v' + f(r - h) + ' q0 ' + f(-r) + ' ' + f(r) + ' ' + f(-r) + ' h' + f(w - 2 * r) + ' q' + f(r) + ' 0 ' + f(r) + ' ' + f(r) + ' v' + f(h - r) + ' Z';
+      return '<path class="bar-mark" d="' + d + '">' + tip(item) + '</path>';
+    };
+    const W = 300;
+    let s = '';
+    if (horiz) {
+      const longest = Math.max.apply(null, lines.map((l) => Math.max.apply(null, l.map((t) => t.replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, '').length))));
+      const pl = Math.max(52, Math.min(118, longest * 8 + 12)), pr = opt.values ? 30 : 14, pt = 8;
+      const rows = lines.map((l) => Math.max(38, l.length * 16 + 12));
+      const ph = rows.reduce((a, b) => a + b, 0), pw = W - pl - pr, H = pt + ph + 24 + (opt.unit ? 20 : 0);
+      const xOf = (v) => pl + ((v - start) / (max - start)) * pw;
+      ticks.forEach((v) => { s += '<line class="bar-grid" x1="' + f(xOf(v)) + '" y1="' + pt + '" x2="' + f(xOf(v)) + '" y2="' + (pt + ph) + '"/>' + text('dp-tick', xOf(v), pt + ph + 17, 'middle', v); });
+      let y = pt;
+      items.forEach((it, i) => {
+        const h = rows[i], bh = 22, by = y + (h - bh) / 2;
+        s += bar(pl, by, Math.max(0.1, xOf(it[1]) - pl), bh, it);
+        lines[i].forEach((t, k) => { s += text('bar-cat', pl - 7, y + h / 2 + 4 + (k - (lines[i].length - 1) / 2) * 16, 'end', t); });
+        if (opt.values) s += text('bar-val', xOf(it[1]) + 5, by + bh / 2 + 5, 'start', it[1]);
+        y += h;
+      });
+      s += '<line class="dp-axis" x1="' + pl + '" y1="' + pt + '" x2="' + pl + '" y2="' + (pt + ph) + '"/>';
+      if (opt.unit) s += text('bar-axis', pl + pw / 2, H - 5, 'middle', opt.unit);
+      return '<svg class="bar-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + aria + '">' + s + '</svg>';
+    }
+    const pl = 34, pr = 8, pt = opt.unit ? 40 : 22, ph = 170, pw = W - pl - pr, slot = pw / items.length;
+    const nLines = Math.max.apply(null, lines.map((l) => l.length));
+    const H = pt + ph + 8 + nLines * 16 + 4, bw = Math.min(40, slot * 0.6);
+    const yOf = (v) => pt + ph - ((v - start) / (max - start)) * ph;
+    ticks.forEach((v) => { s += '<line class="bar-grid" x1="' + pl + '" y1="' + f(yOf(v)) + '" x2="' + (W - pr) + '" y2="' + f(yOf(v)) + '"/>' + text('dp-tick', pl - 6, yOf(v) + 4, 'end', v); });
+    items.forEach((it, i) => {
+      const cx = pl + slot * (i + 0.5), y = yOf(it[1]);
+      s += bar(cx - bw / 2, y, bw, Math.max(0.1, pt + ph - y), it);
+      if (opt.values) s += text('bar-val', cx, y - 6, 'middle', it[1]);
+      lines[i].forEach((t, k) => { s += text('bar-cat', cx, pt + ph + 18 + k * 16, 'middle', t); });
+    });
+    s += '<line class="dp-axis" x1="' + pl + '" y1="' + (pt + ph) + '" x2="' + (W - pr) + '" y2="' + (pt + ph) + '"/>';
+    if (opt.unit) s += text('bar-axis', 4, 14, 'start', opt.unit);
+    return '<svg class="bar-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + aria + '">' + s + '</svg>';
+  }
+
+  global.Charts = { dotPlot, stemLeaf, stemRows, parseNumbers, esc, clean, freqInfo, freqTable, histogram, fiveNum, quartile, boxPlot, pictograph, pieChart, barChart };
 })(window);
