@@ -172,7 +172,7 @@
           if (!j.ok) throw new Error(j.error || 'ดึงข้อมูลไม่สำเร็จ');
           const parse = (r) => Object.assign({}, r, { topics: typeof r.topics === 'string' ? safeJson(r.topics, {}) : r.topics || {} });
           tests = (j.tests || []).map(parse); surveys = (j.surveys || []).map((s) => Object.assign({}, s, { scores: typeof s.scores === 'string' ? safeJson(s.scores, []) : s.scores || [] }));
-          progress = j.progress || []; confused = j.confused || []; students = j.students || []; src = 'sheet'; render(); DS.toast('ดึงข้อมูลแล้ว: ' + tests.length + ' ผลทดสอบ');
+          progress = j.progress || []; confused = j.confused || []; students = j.students || []; src = 'sheet'; tab = 'students'; render(); DS.toast('ดึงข้อมูลแล้ว: ผู้เข้าเรียน ' + students.length + ' บัญชี · ผลทดสอบ ' + tests.length + ' รายการ');
         }).catch((e) => { msg.textContent = 'ผิดพลาด: ' + e.message + ' (ตรวจ URL, การ deploy ว่าให้ "ทุกคน" เข้าถึงได้ และรหัสครู)'; });
     });
   }
