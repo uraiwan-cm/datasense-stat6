@@ -23,7 +23,7 @@
   <header id="site-header"></header>
   <div class="page-hero"><div class="container">
     <div class="crumbs"><a href="index.html">หน้าแรก</a></div>
-    <h1>ทดสอบและประเมิน</h1><p>ทำแบบทดสอบก่อน–หลังเรียนของบทที่ 3 และแบบประเมินความพึงพอใจ</p>
+    <h1>ทดสอบและประเมิน</h1><p>ทำแบบทดสอบก่อน–หลังเรียนของบทที่ 3 ฝึกข้อสอบแนว A-Level และทำแบบประเมินความพึงพอใจ</p>
   </div></div>
   <main id="main" class="tool-main"><div class="container">
     <div class="assess-grid">
@@ -31,6 +31,15 @@
       <a class="card hoverable" href="test.html?mode=post"><span class="emoji">🏁</span><h3>แบบทดสอบหลังเรียน</h3><p>บทที่ 3 · 20 ข้อ · ทำหลังเรียนครบบท แสดงเฉลย คำอธิบาย และพัฒนาการ</p></a>
       <a class="card hoverable" href="survey.html"><span class="emoji">💬</span><h3>แบบประเมินความพึงพอใจ</h3><p>10 ข้อ + ข้อเสนอแนะ</p></a>
       <a class="card hoverable" href="teacher.html"><span class="emoji">🔐</span><h3>สำหรับครู</h3><p>ดูผลคะแนน วิเคราะห์ข้อสอบ ดึงข้อมูลจาก Google Sheets</p></a>
+    </div>
+    <h2 id="alevel" style="font-family:var(--font-head);margin:36px 0 6px">ข้อสอบฝึกแนว A-Level คณิตศาสตร์ประยุกต์ 1</h2>
+    <p class="hint" style="margin:0 0 16px">โจทย์แต่งใหม่ ไม่ใช่ข้อสอบจริง · ชุดละ 30 ข้อ พร้อมเฉลยละเอียด (ไม่ได้บันทึกคะแนน)</p>
+    <div class="assess-grid">
+      <a class="card hoverable" href="alevel-practice/set1.html"><span class="emoji" aria-hidden="true">🎯</span><h3>ข้อสอบฝึกแนว A-Level ชุดที่ 1</h3><p>คณิตศาสตร์ประยุกต์ 1 จำนวน 30 ข้อ หลายเรื่อง พร้อมเฉลยละเอียด (โจทย์แต่งใหม่ ไม่ใช่ข้อสอบจริง)</p></a>
+      <a class="card hoverable" href="alevel-practice/set2.html"><span class="emoji" aria-hidden="true">🎯</span><h3>ข้อสอบฝึกแนว A-Level ชุดที่ 2</h3><p>คณิตศาสตร์ประยุกต์ 1 อีก 30 ข้อ พร้อมเฉลยละเอียด (โจทย์แต่งใหม่ ไม่ใช่ข้อสอบจริง)</p></a>
+      <a class="card hoverable" href="alevel-practice/set3.html"><span class="emoji" aria-hidden="true">🎯</span><h3>ข้อสอบฝึกแนว A-Level ชุดที่ 3</h3><p>คณิตศาสตร์ประยุกต์ 1 อีก 30 ข้อ พร้อมเฉลยละเอียด (โจทย์แต่งใหม่ ไม่ใช่ข้อสอบจริง)</p></a>
+      <a class="card hoverable" href="alevel-practice/set4.html"><span class="emoji" aria-hidden="true">🎯</span><h3>ข้อสอบฝึกแนว A-Level ชุดที่ 4</h3><p>คณิตศาสตร์ประยุกต์ 1 อีก 30 ข้อ พร้อมเฉลยละเอียด (โจทย์แต่งใหม่ ไม่ใช่ข้อสอบจริง)</p></a>
+      <a class="card hoverable" href="alevel-practice/set5.html"><span class="emoji" aria-hidden="true">🎯</span><h3>ข้อสอบฝึกแนว A-Level ชุดที่ 5</h3><p>คณิตศาสตร์ประยุกต์ 1 อีก 30 ข้อ พร้อมเฉลยละเอียด (โจทย์แต่งใหม่ ไม่ใช่ข้อสอบจริง)</p></a>
     </div></div></main>
   <footer id="site-footer"></footer>
   <script src="js/config.js"></script>
@@ -39,6 +48,10 @@
   <script src="js/sync.js"></script>
   <script src="js/tracker.js"></script>
   <script src="js/rewards.js"></script>
+  <script>
+    // ลิงก์ "กลับหน้าทดสอบ" ชี้มาที่ #alevel: เลื่อนซ้ำหลังหน้าโหลดครบ เพราะการเลื่อนตอนเปิดหน้าไม่ทำงาน
+    addEventListener('load', function () { if (location.hash === '#alevel') setTimeout(function () { document.getElementById('alevel').scrollIntoView({ behavior: 'instant' }); }, 300); });
+  </script>
 
 </body>
 </html>
