@@ -59,9 +59,10 @@
   }
 
   /* ---------- แชมป์ประจำสัปดาห์ (ตามห้องที่เลือก) ---------- */
-  function leaders(k) {                                        // คนที่ XP สัปดาห์นั้นสูงสุด (คะแนนเท่ากันได้ร่วมกัน)
+  function leaders(k, rm) {
+    rm = rm || room;                                        // คนที่ XP สัปดาห์นั้นสูงสุด (คะแนนเท่ากันได้ร่วมกัน)
     const best = new Map();                                    // คนเดียวกันที่มีหลายแถว (หลายเครื่อง) นับแถวที่มากที่สุด
-    rows.filter((x) => x.week === k && x.weekXp > 0 && (room === 'ทั้งหมด' || x.room === room)).forEach((x) => {
+    rows.filter((x) => x.week === k && x.weekXp > 0 && (rm === 'ทั้งหมด' || x.room === rm)).forEach((x) => {
       const id = x.nick + '|' + x.room, c = best.get(id);
       if (!c || x.weekXp > c.weekXp) best.set(id, x);
     });
@@ -69,8 +70,15 @@
     return list.filter((x) => x.weekXp === top).sort((a, b) => String(a.nick).localeCompare(String(b.nick), 'th'))
       .map((x) => ({ nick: x.nick, room: x.room, score: x.weekXp, avatar: ava.get(x.nick + '|' + x.room) || '' }));
   }
+  // แชมป์ = XP สัปดาห์สูงสุด (ทุกห้อง) ของ "สัปดาห์ก่อนหน้า" พอดี → ใช้ avatar พิเศษได้ตลอดสัปดาห์นี้ (จันทร์–อาทิตย์) แล้วหมดสิทธิ์เองเมื่อขึ้นสัปดาห์ใหม่
+  let CH = { week: '', ids: new Set() };
+  function champs() {
+    const now = R.weekKey(), prev = R.weekKey(new Date(new Date(now + 'T00:00').getTime() - 7 * 864e5));
+    return { week: prev, ids: new Set(leaders(prev, 'ทั้งหมด').map((x) => x.nick + '|' + x.room)) };
+  }
+  const av = (x, cls) => AV.html(x.avatar, cls, CH.ids.has(x.nick + '|' + x.room));
   const names = (list) => list.slice(0, 3).map((x) => x.nick + (x.room ? ' (' + x.room + ')' : '')).join(', ') + (list.length > 3 ? ' และอีก ' + (list.length - 3) + ' คน' : '');
-  const winners = (list) => '<div class="champ-list">' + list.slice(0, 3).map((x) => '<div class="champ-who"><span class="champ-crown" aria-hidden="true">👑</span>' + AV.html(x.avatar, 'ava-xl') +
+  const winners = (list) => '<div class="champ-list">' + list.slice(0, 3).map((x) => '<div class="champ-who"><span class="champ-crown" aria-hidden="true">👑</span>' + av(x, 'ava-xl') +
     '<b>' + esc(x.nick) + '</b><small>' + (x.room ? 'ห้อง ' + esc(x.room) + ' · ' : '') + x.score + ' XP</small></div>').join('') + '</div>' +
     (list.length > 3 ? '<p class="hint">มีคะแนนสูงสุดเท่ากันอีก ' + (list.length - 3) + ' คน</p>' : '');
   function champion() {
@@ -92,17 +100,19 @@
   const loginOn = () => !!(window.DSAuth && window.DSAuth.enabled);
   function mine() {
     const pf = R.boardPrefs(), x = R.xp(), lv = R.level(x);
+    const st0 = DS.Store.get('student', null) || {}, mySp = pf.on && CH.ids.has(pf.nick + '|' + (st0.room || ''));
     const needName = loginOn() && !pf.nick, signed = loginOn() && !!window.DSAuth.session();
     const join = '<label class="chip-btn"><input type="checkbox" id="lb-on" style="width:auto;min-height:0"' + (pf.on ? ' checked' : '') + '> ฉันต้องการแสดงอันดับของฉันบนตารางคะแนน</label>';
     return '<div class="form-card"><h2 style="font-family:var(--font-head);margin-top:0">🏆 ของฉัน</h2>' +
-      '<div class="ava-me">' + AV.html(pf.avatar, 'ava-xl') + '<b>' + esc(pf.nick || 'ยังไม่ได้ตั้งชื่อ') + '</b></div>' +
+      (mySp ? '<div class="champ-banner">🎉 คุณเป็นแชมป์ประจำสัปดาห์ที่แล้ว! ปลดล็อกของแต่ง avatar พิเศษ (ตัวละคร สีพื้น และกรอบเรืองแสง) ใช้ได้ตลอดสัปดาห์นี้ (' + esc(fmtWeek(R.weekKey())) + ')</div>' : '') +
+      '<div class="ava-me">' + AV.html(pf.avatar, 'ava-xl', mySp) + '<b>' + esc(pf.nick || 'ยังไม่ได้ตั้งชื่อ') + '</b></div>' +
       '<div class="result-grid"><div class="stat-tile"><small>XP สัปดาห์นี้</small><b>' + R.weekXp(x) + '</b></div><div class="stat-tile"><small>XP รวม</small><b>' + x + '</b></div><div class="stat-tile"><small>ระดับ</small><b>' + lv.emoji + ' ' + esc(lv.name) + '</b></div></div>' +
       '<p class="hint">XP สัปดาห์นี้ = XP ที่ได้เพิ่มตั้งแต่วันจันทร์ (นับจากวันที่ครูเปิดตารางนี้) ได้จากการลองทำเองถูก ฝึกเพิ่ม เช็กความเข้าใจ และจบคาบ</p>' +
       '<form id="lb-form" novalidate>' +
       (needName ? '<div class="drill-note">' + (signed ? 'ยังไม่ได้ใส่ชื่อที่จะแสดง จึงยังไม่ขึ้นตารางคะแนน' : 'สมัครหรือเข้าสู่ระบบ แล้วใส่ชื่อที่จะแสดง จึงจะขึ้นตารางคะแนน') +
         '<div class="row" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" id="lb-setname">' + (signed ? '✏️ ใส่ชื่อในข้อมูลของฉัน' : '📝 สมัคร / เข้าสู่ระบบ') + '</button></div></div>' : join) +
       (loginOn() ? '' : '<label for="lb-nick">ชื่อเล่นที่จะแสดง (ไม่เกิน 20 ตัวอักษร · อย่าใช้ชื่อจริงหรือข้อมูลส่วนตัว)</label><input id="lb-nick" maxlength="20" autocomplete="off" value="' + esc(pf.nick) + '" placeholder="เช่น กล้วยหอม">') +
-      '<details class="ava-details"' + (pf.avatar ? '' : ' open') + '><summary>🎨 สร้าง avatar ของฉัน</summary>' + AV.picker(pf.avatar || AV.random()) + '</details>' +
+      '<details class="ava-details"' + (pf.avatar ? '' : ' open') + '><summary>🎨 สร้าง avatar ของฉัน</summary>' + AV.picker(pf.avatar || AV.random(), mySp) + '</details>' +
       '<div id="lb-err" class="err" role="alert"></div><div class="row" style="margin-top:10px"><button class="btn btn-primary btn-sm" type="submit">บันทึก</button></div>' +
       '<p class="hint">ถ้าไม่เข้าร่วม จะไม่มีข้อมูลของคุณถูกส่งไปที่ตารางนี้ · เลิกเข้าร่วมเมื่อไรก็ได้ ระบบจะขอลบข้อมูลของคุณออกจากตาราง</p></form></div>';
   }
@@ -117,6 +127,8 @@
       $('lb-err').textContent = '';
       DS.Store.set('board', Object.assign({}, was, { on, nick, avatar: AV.picked($('lb-form')), t: Date.now() }));
       DS.Store.set('boardSent', '');
+      if (on && R.act) R.act('board', 5);
+      if (AV.valid(AV.picked($('lb-form'))) && R.act) R.act('avatar', 5);
       if (on) R.syncBoard(R.xp());
       else if (was.on && window.Tracker) {
         window.Tracker.post('xp', { hide: 1 }, true);
@@ -133,7 +145,7 @@
     if (!week || (week !== TERM && weeks.indexOf(week) < 0)) week = weeks[0] || TERM;
     const rooms = ['ทั้งหมด'].concat(Array.from(new Set(rows.map((x) => x.room).filter(Boolean))).sort());
     const list = ranked(), top = list.filter((x) => x.rank <= 10), me = list.find((x) => x.me);
-    const row = (x) => '<tr class="' + (x.me ? 'me' : '') + (x.rank <= 3 ? ' top' : '') + '"><td class="rk">' + medal(x.rank) + '</td><td><span class="lb-who">' + AV.html(x.avatar) + '<span>' + esc(x.nick) + (x.me ? ' <span class="you">คุณ</span>' : '') + '</span></span></td><td>' + esc(x.room || '-') + '</td><td class="sc">' + x.score + '</td></tr>';
+    const row = (x) => '<tr class="' + (x.me ? 'me' : '') + (x.rank <= 3 ? ' top' : '') + '"><td class="rk">' + medal(x.rank) + '</td><td><span class="lb-who">' + av(x) + '<span>' + esc(x.nick) + (x.me ? ' <span class="you">คุณ</span>' : '') + '</span></span></td><td>' + esc(x.room || '-') + '</td><td class="sc">' + x.score + '</td></tr>';
     return '<div class="form-card" style="max-width:960px"><h2 style="font-family:var(--font-head);margin-top:0">ตารางคะแนน</h2>' +
       (source === 'demo' ? '<div class="drill-note">⚠️ ตอนนี้เป็น<b>ข้อมูลตัวอย่างจำลอง</b> (ชื่อเล่นสมมติ ไม่ใช่นักเรียนจริง) เพราะยังไม่ได้เชื่อมต่อ Google Sheets เมื่อครูตั้งค่า endpoint แล้วจะเห็นอันดับจริงของผู้ที่สมัครใจเข้าร่วม</div>' : '<p class="hint">☁️ จากผู้ที่สมัครใจเข้าร่วม ' + new Set(rows.map((x) => x.nick + '|' + x.room)).size + ' คน · แสดงเฉพาะ avatar ชื่อเล่น ห้อง และ XP</p>') +
       '<div class="row"><div><label for="lb-week">ช่วงเวลา</label><select id="lb-week">' + weeks.map((k) => '<option value="' + k + '"' + (k === week ? ' selected' : '') + '>สัปดาห์ ' + esc(fmtWeek(k)) + '</option>').join('') + '<option value="' + TERM + '"' + (week === TERM ? ' selected' : '') + '>รวมทั้งเทอม (XP รวม)</option></select></div>' +
@@ -144,6 +156,7 @@
         : '<p class="hint">ยังไม่มีข้อมูลในช่วงนี้</p>') + '</div>';
   }
   function paint() {
+    CH = champs();
     const view = board();                                      // สร้างตารางก่อน เพื่อให้ตัวเลือกห้องพร้อมใช้
     root.innerHTML = '<div id="lb-champ">' + champion() + '</div>' + mine() + '<div id="lb-view">' + view + '</div>';
     wireMine(); wireBoard();

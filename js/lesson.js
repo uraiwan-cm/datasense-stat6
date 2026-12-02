@@ -361,6 +361,7 @@
       paintC();
       b.addEventListener('click', () => {
         const pr = b.dataset.conf.split('|');
+        if (!cf[key] && window.Rewards && window.Rewards.act) window.Rewards.act('conf:' + key, 1);
         if (cf[key]) delete cf[key]; else cf[key] = { lesson: no, ex: pr[0], step: Number(pr[1]), title: b.dataset.title, t: Date.now() };
         DS.Store.set('confused', cf); paintC();
         if (window.Tracker) window.Tracker.post('confused', { lesson: no, ex: pr[0], step: Number(pr[1]), title: b.dataset.title, flag: cf[key] ? 1 : 0 }, true);
@@ -410,12 +411,13 @@
           list.hidden = false;
           list.insertAdjacentHTML('beforeend', '<li><b>คำใบ้ ' + (shown + 1) + ' · ' + (names[shown] || '') + '</b> ' + esc(p.hints[shown]) + '</li>');
           shown++;
+          if (window.Rewards && window.Rewards.act) window.Rewards.act('hint:' + p.id + ':' + shown, 1);
           if (shown < p.hints.length) hb.textContent = '💡 คำใบ้ถัดไป (' + shown + '/' + p.hints.length + ')';
           else { hb.textContent = '💡 คำใบ้ครบแล้ว'; hb.disabled = true; }
         });
       }
       const sb = box.querySelector('[data-act="sol"]'), sv = box.querySelector('[data-sol]');
-      sb.addEventListener('click', () => { sv.hidden = !sv.hidden; sb.setAttribute('aria-expanded', String(!sv.hidden)); sb.textContent = sv.hidden ? 'ดูเฉลยวิธีคิด' : 'ซ่อนเฉลย'; });
+      sb.addEventListener('click', () => { sv.hidden = !sv.hidden; if (!sv.hidden && window.Rewards && window.Rewards.act) window.Rewards.act('sol:' + p.id, 2); sb.setAttribute('aria-expanded', String(!sv.hidden)); sb.textContent = sv.hidden ? 'ดูเฉลยวิธีคิด' : 'ซ่อนเฉลย'; });
       box.querySelector('input[type=text]') && box.querySelector('input[type=text]').addEventListener('keydown', (e) => { if (e.key === 'Enter') box.querySelector('[data-act="check"]').click(); });
     });
 

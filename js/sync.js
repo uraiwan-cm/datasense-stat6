@@ -84,7 +84,7 @@
   function hasXp(s) {
     const p = Object.values(obj(s.progress));
     return p.some((x) => x.done || x.quiz || Object.values(obj(x.practice)).some(Boolean)) || num(obj(obj(s.drills).stats).correct) > 0 ||
-      (s.tests || []).length > 0 || (s.surveys || []).length > 0 || Object.keys(obj(s.tools)).length > 0 || Object.keys(obj(s.detective)).length > 0 || !!s.clsDone;
+      (s.tests || []).length > 0 || (s.surveys || []).length > 0 || Object.keys(obj(s.tools)).length > 0 || Object.keys(obj(s.acts)).length > 0 || Object.keys(obj(s.detective)).length > 0 || !!s.clsDone;
   }
   // XP ตอนเริ่มสัปดาห์: ของเครื่องที่ยังไม่มีข้อมูลการเรียนเชื่อไม่ได้ (จะทำให้ XP ทั้งหมดกลายเป็นของสัปดาห์นี้)
   function weekBase(a, b) {
@@ -103,6 +103,7 @@
     if (a.misses || b.misses) set('misses', misses(a.misses, b.misses));
     if (a.badges || b.badges) set('badges', each(a.badges, b.badges, (x, y) => (String(y) < String(x) ? y : x)));
     if (a.detective || b.detective) set('detective', detective(a.detective, b.detective));
+    if (a.acts || b.acts) set('acts', each(a.acts, b.acts, (x, y) => Math.max(Number(x) || 0, Number(y) || 0)));
     if (a.tools || b.tools) set('tools', each(a.tools, b.tools, (x, y) => x || y));
     if (a.tests || b.tests) set('tests', byId(a.tests, b.tests));
     if (a.surveys || b.surveys) set('surveys', byId(a.surveys, b.surveys));
@@ -120,7 +121,7 @@
   /* ================= ฝั่งเบราว์เซอร์ ================= */
   const DS = root.DS, S = DS.Store, CFG = root.DS_CONFIG || {};
   const TIME_ONLY_EVERY = 5 * 60000;
-  const PLAIN = ['progress', 'drills', 'misses', 'badges', 'detective', 'tools', 'tests', 'lastLevel', 'board', 'weekBase'];
+  const PLAIN = ['acts', 'progress', 'drills', 'misses', 'badges', 'detective', 'tools', 'tests', 'lastLevel', 'board', 'weekBase'];
   const session = () => (root.DSAuth && root.DSAuth.enabled ? root.DSAuth.session() : null);
   const capable = () => { const a = session(); return a && a.sync === 1 ? a : null; };
   const ss = {

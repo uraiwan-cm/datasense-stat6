@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const DS = window.DS, S = DS.Store, esc = DS.esc;
-  const LEVELS = [[0, '🌱', 'มือใหม่'], [100, '🔍', 'นักสำรวจข้อมูล'], [250, '📊', 'นักอ่านกราฟ'], [450, '🧮', 'นักคำนวณ'], [700, '🧠', 'นักวิเคราะห์'], [1000, '🏆', 'ปรมาจารย์สถิติ']];
+  const LEVELS = [[0, '🌱', 'มือใหม่'], [100, '🔍', 'นักสำรวจข้อมูล'], [250, '📊', 'นักอ่านกราฟ'], [450, '🧮', 'นักคำนวณ'], [700, '🧠', 'นักวิเคราะห์'], [1000, '🏆', 'ปรมาจารย์สถิติ'], [1500, '👑', 'ตำนานข้อมูล'], [2200, '🌟', 'เทพสถิติ']];
 
   /* ---------- ดึงตัวเลขสรุปจากข้อมูลที่เก็บไว้ ---------- */
   function facts() {
@@ -28,13 +28,52 @@
     f.survey = S.get('surveys', []).length > 0;
     const dt = S.get('detective', {}), dk = Object.keys(dt).filter((k) => dt[k].trick && dt[k].num);
     f.detective = dk.length; f.eagle = dk.length >= 5 && dk.every((k) => dt[k].first);
+    f.acts = Object.values(S.get('acts', {})).reduce((t, v) => t + (Number(v) || 0), 0);   // คะแนนจากการกระทำอื่น ๆ ทั้งหมด (ดู act ด้านล่าง)
     return f;
   }
-  function xp(f) { f = f || facts(); return f.practice * 10 + f.drillOk * 5 + f.quizPts * 3 + f.done * 30 + (f.pre ? 20 : 0) + (f.post ? 30 : 0) + (f.survey ? 10 : 0) + (f.cls ? 15 : 0) + f.tools * 5 + f.detective * 10; }
+  function xp(f) { f = f || facts(); return f.practice * 10 + f.drillOk * 5 + f.quizPts * 3 + f.done * 30 + (f.pre ? 20 : 0) + (f.post ? 30 : 0) + (f.survey ? 10 : 0) + (f.cls ? 15 : 0) + f.tools * 5 + f.detective * 10 + (f.acts || 0); }
   function level(x) {
     let i = 0; LEVELS.forEach((l, k) => { if (x >= l[0]) i = k; });
     const cur = LEVELS[i], nxt = LEVELS[i + 1];
     return { idx: i, emoji: cur[1], name: cur[2], from: cur[0], to: nxt ? nxt[0] : null, pct: nxt ? Math.round((x - cur[0]) / (nxt[0] - cur[0]) * 100) : 100 };
+  }
+
+  /* ---------- คะแนนจากการกระทำทั่วไป (acts) ----------
+     ทุกการกระทำในเว็บให้ XP เก็บเป็น ds6.acts = { รหัส: คะแนน } โดยรหัสไม่ซ้ำ (ต่อข้อ ต่อคาบ หรือต่อวัน)
+     จึงกดซ้ำเพื่อเก็บคะแนนไม่ได้ · XP รายสัปดาห์ยังคำนวณจาก XP รวมเหมือนเดิม */
+  const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  function act(key, pts, once) {                                // once = นับครั้งแรกเท่านั้น (ไม่อัปเกรดคะแนนทีหลัง)
+    const a = S.get('acts', {});
+    if (once ? key in a : (a[key] || 0) >= pts) return false;
+    a[key] = pts; S.set('acts', a);
+    setTimeout(check, 0);
+    return true;
+  }
+  const XP_TABLE = [
+    ['ลองทำเองถูก', '10 ต่อข้อ'], ['ฝึกเพิ่มถูก', '5 ต่อข้อ'], ['เช็กความเข้าใจ', '3 ต่อข้อ'], ['เรียนจบคาบ', '30 ต่อคาบ'],
+    ['ทำแบบทดสอบก่อน / หลังเรียน', '20 / 30'], ['ทำแบบประเมิน', '10'], ['ส่งข้อมูลของห้อง', '15'], ['ใช้เครื่องมือช่วยคิดครั้งแรกแต่ละอย่าง', '5'], ['ไขคดีนักสืบข้อมูล', '10 ต่อคดี'],
+    ['เข้าเว็บทุกวัน', '5 ต่อวัน'], ['เปิดอ่านบทเรียนแต่ละคาบ', '5 ต่อคาบ'], ['อ่านบทเรียนครบ 3 นาที', '5 ต่อคาบต่อวัน'], ['ขอคำใบ้', '1 ต่อคำใบ้'], ['เปิดดูเฉลยวิธีคิดของโจทย์ในคาบ', '2 ต่อข้อ'],
+    ['ครบเป้าหมายประจำคาบ', '10 ต่อคาบ'], ['กด "ไม่เข้าใจขั้นนี้" (บอกครู)', '1 ต่อขั้น'], ['ทบทวนข้อที่เคยผิดจนตอบถูก', '5 ต่อข้อ'],
+    ['ใช้เครื่องมือช่วยคิด (กดหรือพิมพ์ในเครื่องมือ)', '3 ต่อเครื่องมือต่อวัน'], ['ใช้หน้าสรุปสูตร ใบกิจกรรม ทบทวน ข้อมูลห้อง นักสืบ ตารางคะแนน', '2 ต่อหน้าต่อวัน'],
+    ['ข้อสอบฝึก A-Level: ดูเฉลยหลังเลือกตอบ / ตอบถูก', '2 / 5 ต่อข้อ'], ['สมัครหรือเข้าสู่ระบบ', '10 (ครั้งเดียว)'], ['เข้าร่วมตารางคะแนน', '5 (ครั้งเดียว)'], ['ตั้ง avatar', '5 (ครั้งเดียว)']
+  ];
+  const PAGE_ACT = { 'formula.html': 'formula', 'worksheet13.html': 'ws13', 'worksheet14.html': 'ws14', 'review.html': 'review', 'assessment.html': 'assess', 'classdata.html': 'class', 'detective.html': 'detective', 'leaderboard.html': 'board' };
+  function autoActs() {
+    const day = dayKey(), file = location.pathname.split('/').pop() || 'index.html', inTools = location.pathname.indexOf('/tools/') >= 0 && file !== 'index.html';
+    act('visit:' + day, 5);
+    const no = Number(document.body.dataset.lesson);
+    if (no) {
+      act('view:' + no, 5);
+      let secs = 0;
+      const t = setInterval(() => { if (document.hidden) return; if (++secs >= 180) { clearInterval(t); act('read:' + no + ':' + day, 5); } }, 1000);
+    }
+    const key = inTools ? 'tool-' + file.replace('.html', '') : PAGE_ACT[file];
+    if (key) {                                                  // ต้องมีการกด/พิมพ์จริงอย่างน้อยหนึ่งครั้งจึงนับ (แค่เปิดหน้าไม่นับ)
+      const go = () => { ['pointerdown', 'keydown'].forEach((ev) => document.removeEventListener(ev, go, true)); act('use:' + key + ':' + day, inTools ? 3 : 2); };
+      ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, go, true));
+    }
+    const login = () => { if (window.DSAuth && window.DSAuth.session && window.DSAuth.session()) act('account', 10); };
+    login(); setTimeout(login, 1500);
   }
 
   const BADGES = [
@@ -123,7 +162,7 @@
         const got = !!have[b[0]];
         return '<div class="badge' + (got ? ' got' : '') + '" title="' + esc(b[3]) + '"><span class="b-ic" aria-hidden="true">' + (got ? b[1] : '🔒') + '</span><b>' + esc(b[2]) + '</b><small>' + esc(b[3]) + '</small></div>';
       }).join('') + '</div>' +
-      '<p class="hint" style="margin:10px 0 0">XP มาจาก: ลองทำเองถูก (10), ฝึกเพิ่มถูก (5), เช็กความเข้าใจ (3/ข้อ), จบคาบ (30), ทำแบบทดสอบและแบบประเมิน, ลองเครื่องมือ, ไขคดีนักสืบข้อมูล (10/คดี) — ' + (window.DSAuth && window.DSAuth.enabled && window.DSAuth.session() && window.DSAuth.session().sync === 1 ? 'บันทึกกับบัญชีของคุณ เปิดเครื่องอื่นก็เห็น' : 'เก็บไว้ในเครื่องนี้') + ' ไม่ต้องแข่งกับใคร</p>' +
+      '<details class="xp-how"><summary>⭐ วิธีได้ XP ทั้งหมด</summary><ul>' + XP_TABLE.map((r) => '<li><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></li>').join('') + '</ul></details>' +
       '<p class="hint" style="margin:6px 0 0">XP สัปดาห์นี้ <b>' + weekXp(x) + '</b> · <a href="leaderboard.html">🏆 ตารางคะแนนประจำสัปดาห์</a> (เข้าร่วมหรือไม่ก็ได้)</p>';
   }
 
@@ -157,9 +196,10 @@
     box.innerHTML = '<div class="goal-head"><b>🎯 เป้าหมายประจำคาบ</b><span class="score-pill">' + n + ' / ' + g.length + '</span></div><ul>' +
       g.map((x) => '<li class="' + (x[2] ? 'ok' : '') + '"><span aria-hidden="true">' + (x[2] ? '✅' : x[0]) + '</span> ' + esc(x[1]) + '</li>').join('') + '</ul>' +
       (n === g.length ? '<p class="goal-done">🎉 ครบทุกเป้าหมายของคาบนี้แล้ว เก่งมาก!</p>' : '');
+    if (n === g.length) act('goal:' + no, 10);
     if (n === g.length && !S.get('goalDone' + no, false)) { S.set('goalDone' + no, true); DS.confetti(box); }
   }
 
-  window.Rewards = { check, facts, xp, level, BADGES, paintGoals, weekKey, weekXp, boardPrefs, syncBoard };
-  document.addEventListener('ds:ready', () => { check(); setTimeout(check, 300); setTimeout(check, 1200); setInterval(check, 4000); });
+  window.Rewards = { check, facts, xp, level, BADGES, paintGoals, weekKey, weekXp, boardPrefs, syncBoard, act, XP_TABLE, dayKey };
+  document.addEventListener('ds:ready', () => { autoActs(); check(); setTimeout(check, 300); setTimeout(check, 1200); setInterval(check, 4000); });
 })();

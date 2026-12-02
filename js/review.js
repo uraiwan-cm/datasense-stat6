@@ -25,6 +25,7 @@
   function clear(id, kind, no) {
     const m = S.get('misses', {}); if (!m[id]) return;
     m[id].cleared = true; S.set('misses', m);
+    if (window.Rewards && window.Rewards.act) window.Rewards.act('rev:' + id, 5);
   }
   const pad = DS.pad;
 

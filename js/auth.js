@@ -12,39 +12,69 @@
   const DS = window.DS, S = DS.Store, esc = DS.esc, CFG = window.DS_CONFIG || {};
   const enabled = !!(CFG.googleClientId && CFG.endpoint);
 
-  /* ---------- avatar: เก็บเป็นรหัสสั้น a<ตัว>-<สี>-<ของแต่ง> ไม่มีการอัปโหลดรูป ---------- */
+  /* ---------- avatar: เก็บเป็นรหัสสั้น a<ตัว>-<สี>-<ของแต่ง> ไม่มีการอัปโหลดรูป ----------
+     ค่า 0–39 = ของปกติ (เลือกได้ทุกคน) · ค่า 40 ขึ้นไป = ของพิเศษของแชมป์ประจำสัปดาห์ (ใช้ได้ 1 สัปดาห์ ตั้งแต่จันทร์ถึงอาทิตย์ถัดจากสัปดาห์ที่ชนะ)
+     รหัสยังเป็นตัวเลข 3 ช่องเหมือนเดิม ฝั่ง Google Sheets จึงรับได้โดยไม่ต้องแก้ · ของพิเศษแสดงเฉพาะเมื่อผู้เรียกบอกว่าเป็นแชมป์ */
+  const SPECIAL_BASE = 40;
   const PARTS = [
-    ['ตัวละคร', ['🐱', '🐶', '🐰', '🐻', '🐼', '🐨', '🦊', '🐯', '🦁', '🐸', '🐵', '🐧', '🦉', '🦄', '🐙', '🐝']],
-    ['สีพื้น', ['#f9a8d4', '#93c5fd', '#86efac', '#fde68a', '#c4b5fd', '#fdba74', '#67e8f9', '#e2e8f0']],
-    ['ของแต่ง', ['', '👑', '🎀', '🎓', '⭐', '🌸', '🕶️', '🎧']]
+    ['ตัวละคร', ['🐱', '🐶', '🐰', '🐻', '🐼', '🐨', '🦊', '🐯', '🦁', '🐸', '🐵', '🐧', '🦉', '🦄', '🐙', '🐝',
+      '🐮', '🐷', '🐔', '🐺', '🦖', '🐢', '🦋', '🐬', '🦒', '🐘', '🦔', '🐞']],
+    ['สีพื้น', ['#f9a8d4', '#93c5fd', '#86efac', '#fde68a', '#c4b5fd', '#fdba74', '#67e8f9', '#e2e8f0',
+      '#fecaca', '#bbf7d0', '#bae6fd', '#ddd6fe', '#fed7aa', '#fbcfe8', '#a7f3d0', '#fef08a']],
+    ['ของแต่ง', ['', '👑', '🎀', '🎓', '⭐', '🌸', '🕶️', '🎧',
+      '🎩', '🧢', '👒', '👓', '🧣', '🎒', '📚', '🎤', '🎸', '🎮', '⚽', '🍀', '🌻', '🎈', '🌈', '💡']]
   ];
+  const COLOR_TH = ['ชมพู', 'ฟ้า', 'เขียว', 'เหลือง', 'ม่วง', 'ส้ม', 'ฟ้าน้ำทะเล', 'เทา', 'แดงอ่อน', 'เขียวมิ้นต์', 'ฟ้าใส', 'ม่วงอ่อน', 'ส้มพีช', 'ชมพูพาสเทล', 'เขียวหยก', 'เหลืองนวล'];
+  const SPECIAL = [
+    ['ตัวละครพิเศษ', ['🐲', '🦅', '🦈', '🐺', '🦚', '🦖']],
+    ['สีพื้นพิเศษ', ['linear-gradient(135deg,#fde68a,#f5b301)', 'linear-gradient(135deg,#312e81,#7c3aed,#ec4899)', 'linear-gradient(135deg,#fbcfe8,#bfdbfe,#bbf7d0)']],
+    ['ชุดแชมป์ (กรอบเรืองแสง)', ['🏆', '💎', '🔥', '🚀', '🌈', '🦋', '☄️', '🐉']]
+  ];
+  const SPECIAL_TH = [['มังกร', 'อินทรี', 'ฉลาม', 'หมาป่า', 'นกยูง', 'ไดโนเสาร์'], ['ทองคำ', 'กาแล็กซี', 'รุ้งพาสเทล'], ['ราชันทอง', 'มงกุฎเพชร', 'เปลวไฟ', 'จรวด', 'สายรุ้ง', 'ผีเสื้อมายา', 'ดาวตก', 'มังกรหยก']];
+  const RING_GRAD = ['conic-gradient(#f5b301,#fff3b0,#f5b301,#b8860b,#f5b301)', 'conic-gradient(#22d3ee,#e0f2fe,#38bdf8,#e0f2fe,#22d3ee)', 'conic-gradient(#ef4444,#f59e0b,#fde047,#f59e0b,#ef4444)',
+    'conic-gradient(#7c3aed,#ec4899,#38bdf8,#7c3aed)', 'conic-gradient(#ef4444,#f59e0b,#fde047,#22c55e,#38bdf8,#8b5cf6,#ef4444)', 'conic-gradient(#a78bfa,#f9a8d4,#67e8f9,#a78bfa)',
+    'conic-gradient(#1e3a8a,#60a5fa,#e0f2fe,#1e3a8a)', 'conic-gradient(#16a34a,#facc15,#16a34a,#065f46,#16a34a)'];
+  const valid = (i, x) => (x >= SPECIAL_BASE ? x - SPECIAL_BASE < SPECIAL[i][1].length : x < PARTS[i][1].length);
   function parseAvatar(code) {
     const m = /^a(\d{1,2})-(\d{1,2})-(\d{1,2})$/.exec(String(code || ''));
-    return m && PARTS.every((p, i) => Number(m[i + 1]) < p[1].length) ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+    const v = m && [Number(m[1]), Number(m[2]), Number(m[3])];
+    return v && v.every((x, i) => valid(i, x)) ? v : null;
   }
   const avatarCode = (v) => 'a' + v.join('-');
   const randomAvatar = () => avatarCode(PARTS.map((p) => Math.floor(Math.random() * p[1].length)));
-  // รหัสที่อ่านไม่ได้ (เช่น คนที่ยังไม่เคยเลือก) แสดงเป็นรูปคนสีเทา
-  function avatarHtml(code, cls) {
+  const usesSpecial = (code) => { const v = parseAvatar(code); return !!v && v.some((x) => x >= SPECIAL_BASE); };
+  // รหัสที่อ่านไม่ได้ (เช่น คนที่ยังไม่เคยเลือก) แสดงเป็นรูปคนสีเทา · ของพิเศษแสดงเมื่อ special = true เท่านั้น (ไม่งั้นแสดงแบบปกติ)
+  function avatarHtml(code, cls, special) {
     const v = parseAvatar(code);
-    return '<span class="ava' + (cls ? ' ' + cls : '') + '" aria-hidden="true" style="background:' + (v ? PARTS[1][1][v[1]] : '#cbd5e1') + '">' +
-      (v ? PARTS[0][1][v[0]] : '🙂') + (v && v[2] ? '<i>' + PARTS[2][1][v[2]] + '</i>' : '') + '</span>';
+    const sp = (i) => !!v && v[i] >= SPECIAL_BASE;
+    const bg = v ? (sp(1) ? (special ? SPECIAL[1][1][v[1] - SPECIAL_BASE] : '#cbd5e1') : PARTS[1][1][v[1]]) : '#cbd5e1';
+    const ch = v ? (sp(0) ? (special ? SPECIAL[0][1][v[0] - SPECIAL_BASE] : '🙂') : PARTS[0][1][v[0]]) : '🙂';
+    const ring = sp(2) && !!special;
+    const acc = v && v[2] && (!sp(2) || special) ? (sp(2) ? SPECIAL[2][1][v[2] - SPECIAL_BASE] : PARTS[2][1][v[2]]) : '';
+    return '<span class="ava' + (cls ? ' ' + cls : '') + (ring ? ' ava-ch' : '') + '" aria-hidden="true" style="background:' + bg + (ring ? ';--rg:' + RING_GRAD[v[2] - SPECIAL_BASE] : '') + '">' +
+      ch + (acc ? '<i>' + acc + '</i>' : '') + '</span>';
   }
-  const COLOR_TH = ['ชมพู', 'ฟ้า', 'เขียว', 'เหลือง', 'ม่วง', 'ส้ม', 'ฟ้าน้ำทะเล', 'เทา'];
-  function pickerHtml(code) {
+  function rowsHtml(list, v, th) {
+    return list.map((p, i) => '<div class="ava-row" role="group" aria-label="' + p[0] + '"><small>' + p[0] + '</small><div>' + p[1].map((x, k) => {
+      const val = th ? SPECIAL_BASE + k : k, name = th ? th[i][k] : i === 1 ? COLOR_TH[k] : x || 'ไม่ใส่';
+      return '<button type="button" class="ava-opt" data-part="' + i + '" data-i="' + val + '" aria-pressed="' + (v[i] === val) + '" aria-label="' + p[0] + ' ' + name + '"' +
+        (i === 1 ? ' style="background:' + x + '">' : '>' + (x || '✕')) + '</button>';
+    }).join('') + '</div></div>').join('');
+  }
+  function pickerHtml(code, special) {
     const v = parseAvatar(code) || [0, 0, 0];
-    return '<div class="ava-maker" data-code="' + avatarCode(v) + '"><div class="ava-preview">' + avatarHtml(avatarCode(v), 'ava-xl') +
-      '<button type="button" class="btn btn-ghost btn-sm ava-random">🎲 สุ่มให้</button></div>' +
-      PARTS.map((p, i) => '<div class="ava-row" role="group" aria-label="' + p[0] + '"><small>' + p[0] + '</small><div>' + p[1].map((x, k) =>
-        '<button type="button" class="ava-opt" data-part="' + i + '" data-i="' + k + '" aria-pressed="' + (v[i] === k) + '" aria-label="' + p[0] + ' ' + (i === 1 ? COLOR_TH[k] : x || 'ไม่ใส่') + '"' +
-        (i === 1 ? ' style="background:' + x + '">' : '>' + (x || '✕')) + '</button>').join('') + '</div></div>').join('') + '</div>';
+    return '<div class="ava-maker" data-code="' + avatarCode(v) + '"' + (special ? ' data-special="1"' : '') + '><div class="ava-preview">' + avatarHtml(avatarCode(v), 'ava-xl', special) +
+      '<button type="button" class="btn btn-ghost btn-sm ava-random">🎲 สุ่มให้</button></div>' + rowsHtml(PARTS, v) +
+      (special ? '<div class="ava-special"><b>🏆 ของแต่งพิเศษสำหรับแชมป์ประจำสัปดาห์</b>' + rowsHtml(SPECIAL, v, SPECIAL_TH) + '</div>'
+        : '<p class="ava-lock">🔒 ยังมีของแต่งพิเศษอีก 3 หมวด (ตัวละครพิเศษ · สีพื้นพิเศษ · ชุดแชมป์กรอบเรืองแสง) ปลดล็อกเมื่อได้เป็นแชมป์ประจำสัปดาห์ และใช้ได้ 1 สัปดาห์</p>') + '</div>';
   }
   function wirePicker(root) {
     const box = root && root.querySelector('.ava-maker');
     if (!box) return;
+    const sp = () => box.dataset.special === '1';
     const show = (v) => {
       box.dataset.code = avatarCode(v);
-      box.querySelector('.ava-preview .ava').outerHTML = avatarHtml(box.dataset.code, 'ava-xl');
+      box.querySelector('.ava-preview .ava').outerHTML = avatarHtml(box.dataset.code, 'ava-xl', sp());
       box.querySelectorAll('.ava-opt').forEach((b) => b.setAttribute('aria-pressed', String(v[Number(b.dataset.part)] === Number(b.dataset.i))));
     };
     box.addEventListener('click', (e) => {
@@ -57,10 +87,10 @@
     });
   }
   const pickedAvatar = (root) => { const b = root && root.querySelector('.ava-maker'); return b ? b.dataset.code : ''; };
-  window.DSAvatar = { html: avatarHtml, picker: pickerHtml, wire: wirePicker, picked: pickedAvatar, random: randomAvatar, valid: (c) => !!parseAvatar(c) };
+  window.DSAvatar = { html: avatarHtml, picker: pickerHtml, wire: wirePicker, picked: pickedAvatar, random: randomAvatar, valid: (c) => !!parseAvatar(c), special: usesSpecial };
   // ข้อมูลของ "คน" (สลับตามผู้ใช้) — ค่าของเครื่อง เช่น โหมดมืด ไม่อยู่ในนี้
   const USER_KEYS = ['progress', 'drills', 'misses', 'confused', 'badges', 'goalDone', 'lastLevel', 'weekBase', 'board', 'boardSent',
-    'classdata', 'clsDone', 'detective', 'surveys', 'tests', 'tools', 'student', 'uid', 'anonUid'];
+    'acts', 'classdata', 'clsDone', 'detective', 'surveys', 'tests', 'tools', 'student', 'uid', 'anonUid'];
   const GATED = !!document.body.dataset.lesson || /\/(test|survey)\.html$/.test(location.pathname);
 
   const session = () => { const a = S.get('auth', null); return a && a.exp > Date.now() && S.get('owner', null) === a.uid ? a : null; };
