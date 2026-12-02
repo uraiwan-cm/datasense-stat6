@@ -364,5 +364,57 @@
     return '<svg class="bar-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + aria + '">' + s + '</svg>';
   }
 
-  global.Charts = { dotPlot, stemLeaf, stemRows, parseNumbers, esc, clean, freqInfo, freqTable, histogram, fiveNum, quartile, boxPlot, pictograph, pieChart, barChart };
+  /* ---------- กราฟของลำดับ (ใช้ในบทลำดับและอนุกรม) ----------
+     opt = { series: [{ label, pts: [[n, ค่า], ...], kind: 'dot' | 'line' | 'bar' }],
+             hline: [{ y, label }] เส้นประแนวนอน (เช่น ลิมิต), xLabel, yLabel, yMin, yMax, xMax, values: แสดงค่าเหนือจุด } */
+  function seqPlot(opt) {
+    const series = opt.series || [], f = (n) => Number(n.toFixed(2));
+    const all = [];
+    series.forEach((s) => s.pts.forEach((p) => all.push(p)));
+    (opt.hline || []).forEach((h) => all.push([0, h.y]));
+    const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+    const xMax = opt.xMax || Math.max.apply(null, xs);
+    let yMin = opt.yMin !== undefined ? opt.yMin : Math.min(0, Math.min.apply(null, ys));
+    let yMaxRaw = opt.yMax !== undefined ? opt.yMax : Math.max.apply(null, ys);
+    const yStep = opt.yStep || niceStep((yMaxRaw - yMin) || 1, 5);
+    const yTop = opt.yMax !== undefined ? opt.yMax : Math.ceil(yMaxRaw / yStep - 1e-9) * yStep;
+    if (opt.yMin === undefined && yMin < 0) yMin = Math.floor(yMin / yStep + 1e-9) * yStep;
+    const xStep = opt.xStep || Math.max(1, Math.round(niceStep(xMax, 8)));
+    const W = 520, pl = 46, pr = 18, pt = opt.yLabel ? 34 : 18, ph = 200, pw = W - pl - pr, H = pt + ph + 44;
+    const xOf = (v) => pl + (v / (xMax + 0.6)) * pw, yOf = (v) => pt + ph - ((v - yMin) / ((yTop - yMin) || 1)) * ph;
+    const text = (cls, x, y, anchor, str) => '<text class="' + cls + '" x="' + f(x) + '" y="' + f(y) + '" text-anchor="' + anchor + '">' + esc(str) + '</text>';
+    let s = '';
+    for (let v = yMin; v <= yTop + 1e-9; v += yStep) s += '<line class="bar-grid" x1="' + pl + '" y1="' + f(yOf(v)) + '" x2="' + (W - pr) + '" y2="' + f(yOf(v)) + '"/>' + text('dp-tick', pl - 6, yOf(v) + 4, 'end', clean(v));
+    for (let v = xStep; v <= xMax + 1e-9; v += xStep) s += text('dp-tick', xOf(v), pt + ph + 18, 'middle', v);
+    const zero = Math.max(yMin, 0);
+    s += '<line class="dp-axis" x1="' + pl + '" y1="' + f(yOf(zero)) + '" x2="' + (W - pr) + '" y2="' + f(yOf(zero)) + '"/><line class="dp-axis" x1="' + pl + '" y1="' + pt + '" x2="' + pl + '" y2="' + (pt + ph) + '"/>';
+    (opt.hline || []).forEach((h) => {
+      s += '<line class="seq-limit" x1="' + pl + '" y1="' + f(yOf(h.y)) + '" x2="' + (W - pr) + '" y2="' + f(yOf(h.y)) + '"/>';
+    });
+    // คำอธิบายเส้นประ วางมุมขวาบนของกราฟ (ไม่ชนจุดข้อมูล)
+    (opt.hline || []).filter((h) => h.label).forEach((h, i) => {
+      const y = pt + 10 + i * 18;
+      const x0 = h.pos === 'left' ? pl + 12 : W - pr - 118;
+      s += '<line class="seq-limit" x1="' + x0 + '" y1="' + y + '" x2="' + (x0 + 26) + '" y2="' + y + '"/>' + text('seq-limit-t', x0 + 32, y + 4, 'start', h.label);
+    });
+    series.forEach((sr, si) => {
+      const col = 'seq-c' + (si % 2 + 1);
+      if (sr.kind === 'line') s += '<polyline class="seq-line ' + col + '" fill="none" points="' + sr.pts.map((p) => f(xOf(p[0])) + ',' + f(yOf(p[1]))).join(' ') + '"/>';
+      sr.pts.forEach((p) => {
+        const x = xOf(p[0]), y = yOf(p[1]), tip = '<title>' + esc('n = ' + p[0] + ' ค่า ' + clean(p[1])) + '</title>';
+        if (sr.kind === 'bar') {
+          const bw = Math.min(26, pw / (xMax + 0.6) * 0.62), top = Math.min(y, yOf(zero)), h = Math.abs(yOf(zero) - y);
+          s += '<rect class="seq-bar ' + col + '" x="' + f(x - bw / 2) + '" y="' + f(top) + '" width="' + f(bw) + '" height="' + f(Math.max(h, 0.5)) + '" rx="3">' + tip + '</rect>';
+        } else s += '<circle class="seq-dot ' + col + '" cx="' + f(x) + '" cy="' + f(y) + '" r="5.2">' + tip + '</circle>';
+        if (opt.values) s += text('bar-val seq-val', x, (p[1] >= 0 ? y - 9 : y + 18), 'middle', clean(p[1]));
+      });
+    });
+    s += text('bar-axis', pl + pw / 2, pt + ph + 38, 'middle', opt.xLabel || 'n');
+    if (opt.yLabel) s += text('bar-axis', 4, 16, 'start', opt.yLabel);
+    if (series.length > 1) series.forEach((sr, si) => { s += '<circle class="seq-dot seq-c' + (si % 2 + 1) + '" cx="' + (pl + 16 + si * 170) + '" cy="' + (H + 12) + '" r="4.5"/>' + text('bar-cat', pl + 26 + si * 170, H + 16, 'start', sr.label || ''); });
+    const aria = esc('กราฟของลำดับ ' + series.map((sr) => (sr.label || '') + ' ' + sr.pts.slice(0, 8).map((p) => 'n=' + p[0] + ' ค่า ' + clean(p[1])).join(', ')).join(' | ') + ((opt.hline || []).length ? ' เส้นประที่ ' + opt.hline.map((h) => clean(h.y)).join(', ') : ''));
+    return '<svg class="bar-svg seq-svg" viewBox="0 0 ' + W + ' ' + (H + (series.length > 1 ? 26 : 0)) + '" width="' + W + '" role="img" aria-label="' + aria + '">' + s + '</svg>';
+  }
+
+  global.Charts = { dotPlot, stemLeaf, stemRows, parseNumbers, esc, clean, freqInfo, freqTable, histogram, fiveNum, quartile, boxPlot, pictograph, pieChart, barChart, seqPlot };
 })(window);
