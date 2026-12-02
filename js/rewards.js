@@ -12,10 +12,10 @@
   function facts() {
     const prog = DS.Progress.all(), dr = S.get('drills', { stats: {}, lessons: {} }), tests = S.get('tests', []), tools = S.get('tools', {});
     const nos = Object.keys(prog).filter((k) => Number(k) > 0);
-    const f = { done: 0, done3: 0, practice: 0, quizPts: 0, perfect: false, seconds: 0, drillOk: (dr.stats && dr.stats.correct) || 0, bestStreak: (dr.stats && dr.stats.best) || 0, maxLevel: 1, tools: Object.keys(tools).length, pre: false, post: false, gain: null, cls: !!(S.get('classdata', null) || S.get('clsDone', false)), detective: 0, eagle: false };
+    const f = { done: 0, done1: 0, done2: 0, done3: 0, practice: 0, quizPts: 0, perfect: false, seconds: 0, drillOk: (dr.stats && dr.stats.correct) || 0, bestStreak: (dr.stats && dr.stats.best) || 0, maxLevel: 1, tools: Object.keys(tools).length, pre: false, post: false, gain: null, cls: !!(S.get('classdata', null) || S.get('clsDone', false)), detective: 0, eagle: false };
     nos.forEach((k) => {
       const p = prog[k];
-      if (p.done) { f.done++; if (Number(k) <= 14) f.done3++; }          // บทที่ 3 ใช้รหัสคาบ 1–14
+      if (p.done) { f.done++; const n = Number(k); if (n <= 14) f.done3++; else if (n >= 101 && n <= 106) f.done1++; else if (n >= 201 && n <= 204) f.done2++; }   // รหัสคาบ: บท 1 = 101–106, บท 2 = 201–204, บท 3 = 1–14
       f.practice += Object.keys(p.practice || {}).filter((x) => p.practice[x]).length;
       if (p.quiz) { f.quizPts += p.quiz.score; if (p.quiz.score === p.quiz.total) f.perfect = true; }
       f.seconds += p.seconds || 0;
@@ -39,8 +39,11 @@
 
   const BADGES = [
     ['first', '👣', 'ก้าวแรก', 'เรียนจบ 1 คาบ', (f) => f.done >= 1],
+    ['ch1', '🧭', 'จบบทที่ 1', 'เรียนจบบทที่ 1 ครบ 6 คาบ', (f) => f.done1 >= 6],
+    ['ch2', '🗂️', 'จบบทที่ 2', 'เรียนจบบทที่ 2 ครบ 4 คาบ', (f) => f.done2 >= 4],
     ['half', '⛰️', 'ครึ่งทางบทที่ 3', 'เรียนจบบทที่ 3 แล้ว 7 คาบ', (f) => f.done3 >= 7],
     ['all', '🎓', 'จบบทที่ 3', 'เรียนจบบทที่ 3 ครบ 14 คาบ', (f) => f.done3 >= 14],
+    ['grand', '🏅', 'ครบทั้ง 3 บท', 'เรียนจบครบทั้ง 24 คาบ (บทที่ 1–3)', (f) => f.done1 >= 6 && f.done2 >= 4 && f.done3 >= 14],
     ['perfect', '💯', 'เต็มสิบ', 'เช็กความเข้าใจได้เต็มในคาบใดคาบหนึ่ง', (f) => f.perfect],
     ['drill10', '💪', 'นักฝึก', 'ตอบฝึกเพิ่มถูก 10 ข้อ', (f) => f.drillOk >= 10],
     ['drill50', '🔥', 'ฝึกหนัก', 'ตอบฝึกเพิ่มถูก 50 ข้อ', (f) => f.drillOk >= 50],
