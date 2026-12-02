@@ -327,7 +327,7 @@
     const toc0 = [['sec-obj', 'จุดประสงค์'], ['sec-warm', 'ชวนคิด'], ['sec-concept', 'เนื้อหา'], ['sec-ex', 'ตัวอย่าง'], ['sec-prac', 'ลองทำเอง'], ['sec-drill', 'ฝึกเพิ่ม'], ['sec-sum', 'สรุป'], ['sec-quiz', 'เช็กความเข้าใจ']];
     const toc = toc0.filter((t) => t[0] !== 'sec-drill' || (window.Drills && window.Drills.BY_LESSON[no]));
     const root = document.getElementById('lesson-root');
-    document.title = 'คาบที่ ' + L.period + ' ' + DS.plainTitle(L.title) + ' | ' + data.meta.siteName;
+    document.title = 'บทที่ ' + L.chapter + ' คาบที่ ' + L.period + ' ' + DS.plainTitle(L.title) + ' | ' + data.meta.siteName;
     root.innerHTML =
       '<div class="lesson-hero" data-emoji="' + L.emoji + '"><div class="container">' +
       '<div class="crumbs"><a href="../index.html">หน้าแรก</a> › <a href="../index.html?ch=' + L.chapter + '#path">บทที่ ' + L.chapter + ' ' + esc(chapter.title) + '</a> › คาบที่ ' + L.period + '</div>' +
