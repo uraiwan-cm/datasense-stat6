@@ -48,16 +48,43 @@
     .al-q img.small { max-width: 360px; }
     details { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 4px; }
     summary { cursor: pointer; font-weight: 700; color: var(--pink-ink); padding: 8px 0; }
-    .al-steps { padding-left: 1.4em; } .al-steps li { margin: 8px 0; line-height: 1.8; }
-    .al-ans { background: var(--ok-bg); color: var(--ok); border-radius: 10px; padding: 8px 14px; font-weight: 700; }
+    .al-ans { background: var(--ok-bg); color: var(--ok); border-radius: 10px; padding: 8px 14px; font-weight: 700; font-size: 1.05rem; }
     .al-flag { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 8px 14px; }
     .al-tbl, .katex-display { overflow-x: auto; overflow-y: hidden; }
     .al-tbl table { border-collapse: collapse; margin: 8px auto; }
     .al-tbl td, .al-tbl th { border: 1px solid var(--border); padding: 4px 12px; text-align: center; }
+    .pad { margin: 14px 0 6px; border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--card); }
+    .pad-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 10px; background: rgba(139, 92, 246, .10); font-size: .85rem; }
+    .pad-bar b { margin-right: 4px; color: var(--pink-ink); }
+    .pad-bar button { font: inherit; font-size: .82rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
+    .pad-bar button.on { border-color: var(--pink-ink); background: rgba(236, 72, 153, .15); color: var(--pink-ink); font-weight: 700; }
+    .pad-bar button.sw { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid var(--border); }
+    .pad-bar button.sw.on { outline: 2px solid var(--pink-ink); outline-offset: 1px; }
+    .pad-bar .sp { flex: 1; }
+    .pad canvas { display: block; width: 100%; background-color: #fffdf7; touch-action: pan-y; }
+    .pad.writing canvas { touch-action: none; cursor: crosshair; }
+    .pad canvas.g-grid { background-image: linear-gradient(#e5e1d3 1px, transparent 1px), linear-gradient(90deg, #e5e1d3 1px, transparent 1px); background-size: 5% calc(100% / 6.5); }
+    .pad canvas.g-line { background-image: linear-gradient(#cfd9ec 1px, transparent 1px); background-size: 100% calc(100% / 6.5); }
+    .sol-box { border-radius: 12px; padding: 10px 14px; margin: 10px 0; line-height: 1.8; border-left: 5px solid; }
+    .sol-h { font-family: var(--font-head); font-weight: 700; font-size: .95rem; margin-bottom: 2px; }
+    .sol-idea { background: rgba(59, 130, 246, .12); border-color: #3b82f6; } .sol-idea .sol-h { color: #3b82f6; }
+    .sol-formula { background: rgba(139, 92, 246, .12); border-color: #8b5cf6; } .sol-formula .sol-h { color: #8b5cf6; }
+    .fchips { display: grid; gap: 8px; } .fchip { background: var(--card); border: 1px dashed #8b5cf6; border-radius: 10px; padding: 4px 12px; }
+    .fchip > span { font-size: .85rem; color: var(--muted); } .fchip .fm { overflow-x: auto; overflow-y: hidden; }
+    .sol-label { font-family: var(--font-head); font-weight: 700; margin: 14px 0 4px; color: var(--pink-ink); }
+    ol.sol-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    ol.sol-steps > li { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 0; line-height: 1.8; }
+    .sn { flex: none; width: 2em; height: 2em; border-radius: 50%; color: #fff; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-head); }
+    .c0 .sn { background: #3b82f6; } .c1 .sn { background: #8b5cf6; } .c2 .sn { background: #ec4899; } .c3 .sn { background: #14b8a6; }
+    .c0 .st { color: #3b82f6; } .c1 .st { color: #8b5cf6; } .c2 .st { color: #ec4899; } .c3 .st { color: #14b8a6; }
+    .st { font-weight: 700; display: block; margin-bottom: 2px; } ol.sol-steps > li > div { min-width: 0; overflow-x: auto; overflow-y: hidden; }
+    .sol-tip { background: rgba(245, 158, 11, .14); border-color: #f59e0b; } .sol-tip .sol-h { color: #f59e0b; }
+    .sol-check { background: rgba(20, 184, 166, .12); border-color: #14b8a6; } .sol-check .sol-h { color: #14b8a6; }
     .al-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 28px 0 8px; }
     .al-nav a { padding: 10px 20px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); text-decoration: none; font-weight: 700; }
     .al-nav a:hover { border-color: var(--pink-ink); color: var(--pink-ink); }
     @media (max-width: 560px) { .al-q { padding: 14px 12px 10px; } ol.ch li { padding: 8px 10px; } .al-bar { position: static; } }
+    @media print { .pad-bar, .al-tools, .al-nav { display: none; } .al-q { break-inside: avoid; } }
   </style>
 </head>
 <body data-page="assess" data-base="../">
@@ -70,7 +97,7 @@
     <ul class="al-info"><li>30 ข้อ</li><li>ข้อ 1–25 เลือกตอบ</li><li>ข้อ 26–30 เติมตัวเลข</li></ul>
   </div></div>
   <main id="main" class="tool-main"><div class="container" style="max-width:860px">
-    <div class="al-note"><b>ข้อสอบฝึกที่จัดทำขึ้นใหม่ ไม่ใช่ข้อสอบจริงของ ทปอ.</b> โจทย์ ตัวเลือก และเฉลยเป็นของเว็บ DataSense แตะตัวเลือกเพื่อทำเครื่องหมายคำตอบของตัวเอง แล้วกด "ดูเฉลยละเอียด" เพื่อเทียบ (ระบบไม่บันทึกคะแนน)</div>
+    <div class="al-note"><b>ข้อสอบฝึกที่จัดทำขึ้นใหม่ ไม่ใช่ข้อสอบจริงของ ทปอ.</b> โจทย์ ตัวเลือก และเฉลยเป็นของเว็บ DataSense แตะตัวเลือกเพื่อทำเครื่องหมายคำตอบของตัวเอง ทดเลขในช่อง "ที่ทด" ด้วยปากกา นิ้ว หรือเมาส์ แล้วกด "ดูเฉลยละเอียด" เพื่อเทียบ (ระบบไม่บันทึกคะแนนและลายมือ)</div>
     <div class="al-tools">
       <div class="al-jump" id="jump" aria-label="ไปยังข้อ"></div>
       <div class="al-bar"><button type="button" id="openAll">เปิดเฉลยทุกข้อ</button><button type="button" id="closeAll">ซ่อนเฉลยทุกข้อ</button><button type="button" id="reset">ล้างคำตอบของฉัน</button><span class="cnt" id="cnt"></span></div>
@@ -80,6 +107,7 @@
   </div></main>
   <footer id="site-footer"></footer>
   <script src="data-set5.js"></script>
+  <script src="rich-set5.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
   <script src="../js/config.js"></script>
@@ -90,13 +118,36 @@
   <script src="../js/rewards.js"></script>
   <script>
     var list = document.getElementById('list');
+    var RICHD = window.RICH || {};
+    function sw(c, t) { return '<button type="button" class="sw' + (c === '#111' ? ' on' : '') + '" data-act="color" data-c="' + c + '" style="background:' + c + '" title="' + t + '" aria-label="' + t + '"></button>'; }
+    function padHtml(n) {
+      return '<div class="pad" data-n="' + n + '"><div class="pad-bar"><b>✍️ ที่ทด</b><button type="button" data-act="write">เปิดโหมดเขียน</button>' +
+        sw('#111', 'ดำ') + sw('#1d4ed8', 'น้ำเงิน') + sw('#dc2626', 'แดง') + sw('#16a34a', 'เขียว') +
+        '<button type="button" data-act="erase">ยางลบ</button><button type="button" data-act="undo">ย้อน</button><button type="button" data-act="bg">ตาราง</button><span class="sp"></span>' +
+        '<button type="button" data-act="more">+ ขยาย</button><button type="button" data-act="save">บันทึกภาพ</button><button type="button" data-act="clear">ล้าง</button></div>' +
+        '<canvas class="g-grid" aria-label="พื้นที่ทดเลขสำหรับเขียนด้วยปากกา"></canvas></div>';
+    }
+    function solHtml(it) {
+      var rc = RICHD[it.n], h = '';
+      var answer = it.choices ? 'ตอบตัวเลือก ' + it.ans + ': ' + it.choices[it.ans - 1] : 'ตอบ ' + (it.fillText || it.fill);
+      if (rc) {
+        h += '<div class="sol-box sol-idea"><div class="sol-h">💭 วิธีคิด</div><div>' + rc.idea + '</div></div>';
+        if (rc.formula && rc.formula.length) h += '<div class="sol-box sol-formula"><div class="sol-h">📐 สูตรที่ใช้</div><div class="fchips">' + rc.formula.map(function (f) { return '<div class="fchip"><span>' + f[0] + '</span><div class="fm">\\[' + f[1] + '\\]</div></div>'; }).join('') + '</div></div>';
+        h += '<div class="sol-label">🪜 ขั้นตอนทีละขั้น</div><ol class="sol-steps">' + rc.steps.map(function (s, i) { return '<li class="c' + (i % 4) + '"><span class="sn">' + (i + 1) + '</span><div><b class="st">' + s[0] + '</b>' + s[1] + '</div></li>'; }).join('') + '</ol>';
+        h += '<p class="al-ans">✅ ' + answer + '</p>';
+        if (rc.tip) h += '<div class="sol-box sol-tip"><div class="sol-h">💡 ข้อสังเกต / ข้อควรระวัง</div><div>' + rc.tip + '</div></div>';
+        if (rc.check) h += '<div class="sol-box sol-check"><div class="sol-h">🔎 ตรวจคำตอบ</div><div>' + rc.check + '</div></div>';
+      } else {
+        h += '<div class="sol-label">🪜 วิธีทำ</div><ol class="sol-steps">' + it.steps.map(function (s, i) { return '<li class="c' + (i % 4) + '"><span class="sn">' + (i + 1) + '</span><div>' + s + '</div></li>'; }).join('') + '</ol><p class="al-ans">✅ ' + answer + '</p>';
+      }
+      if (it.flag) h += '<p class="al-flag"><b>ข้อสังเกตถึงครู:</b> ' + it.flag + '</p>';
+      return h;
+    }
     list.innerHTML = EXAM.map(function (it) {
       var choices = it.choices ? '<ol class="ch" data-n="' + it.n + '">' + it.choices.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ol>'
         : '<div class="al-fill">ข้อเติมคำตอบเป็นตัวเลข: คิดบนกระดาษแล้วเปิดเฉลยเพื่อเทียบ</div>';
-      var answer = it.choices ? 'ตอบตัวเลือก ' + it.ans + ': ' + it.choices[it.ans - 1] : 'ตอบ ' + (it.fillText || it.fill);
-      return '<section class="al-q" id="q' + it.n + '"><h2><span class="no">' + it.n + '</span><small>' + it.topic + '</small></h2><div class="stem">' + it.q + '</div>' + choices +
-        '<details data-n="' + it.n + '"><summary>ดูเฉลยละเอียด</summary><ol class="al-steps">' + it.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') +
-        '</ol><p class="al-ans">' + answer + '</p>' + (it.flag ? '<p class="al-flag"><b>ข้อสังเกตถึงครู:</b> ' + it.flag + '</p>' : '') + '</details></section>';
+      return '<section class="al-q" id="q' + it.n + '"><h2><span class="no">' + it.n + '</span><small>' + it.topic + '</small></h2><div class="stem">' + it.q + '</div>' + choices + padHtml(it.n) +
+        '<details data-n="' + it.n + '"><summary>ดูเฉลยละเอียด</summary>' + solHtml(it) + '</details></section>';
     }).join('');
     document.getElementById('jump').innerHTML = EXAM.map(function (it) { return '<a href="#q' + it.n + '" id="j' + it.n + '"' + (it.choices ? '' : ' class="fill" title="ข้อเติมตัวเลข"') + '>' + it.n + '</a>'; }).join('');
     function math() { if (window.renderMathInElement) renderMathInElement(list, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); }
@@ -127,6 +178,32 @@
     document.getElementById('openAll').onclick = function () { setAll(true); };
     document.getElementById('closeAll').onclick = function () { setAll(false); };
     document.getElementById('reset').onclick = function () { picks = {}; setAll(false); EXAM.forEach(function (it) { mark(it.n); }); count(); };
+    (function () {
+      var fine = window.matchMedia && matchMedia('(pointer:fine)').matches;
+      Array.prototype.forEach.call(document.querySelectorAll('.pad'), function (root) {
+        var cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), W = 800, H = 260, strokes = [], cur = null, color = '#111', erase = false, writing = false, bgs = ['g-grid', 'g-line', 'g-none'], bgNames = ['ตาราง', 'เส้นบรรทัด', 'ว่าง'], bi = 0;
+        function redraw() { ctx.clearRect(0, 0, W, H); strokes.forEach(function (s) { seg(s, s.p[0], [s.p[0][0] + 0.01, s.p[0][1]]); for (var i = 1; i < s.p.length; i++) seg(s, s.p[i - 1], s.p[i]); }); }
+        function size() { cv.width = W * 2; cv.height = H * 2; cv.style.aspectRatio = W + ' / ' + H; ctx.setTransform(2, 0, 0, 2, 0, 0); redraw(); }
+        function seg(s, a, b) { ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over'; ctx.strokeStyle = s.c; ctx.lineWidth = s.e ? 22 : 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+        function pt(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+        function setWriting(on) { writing = on; root.classList.toggle('writing', on); var w = root.querySelector('[data-act=write]'); w.classList.toggle('on', on); w.textContent = on ? 'โหมดเขียน: เปิด' : 'เปิดโหมดเขียน'; }
+        cv.addEventListener('pointerdown', function (e) { if (!writing) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); cur = { c: color, e: erase, p: [pt(e)] }; strokes.push(cur); seg(cur, cur.p[0], [cur.p[0][0] + 0.01, cur.p[0][1]]); });
+        cv.addEventListener('pointermove', function (e) { if (!cur) return; var p = pt(e); seg(cur, cur.p[cur.p.length - 1], p); cur.p.push(p); });
+        ['pointerup', 'pointercancel'].forEach(function (ev) { cv.addEventListener(ev, function () { cur = null; }); });
+        root.querySelector('.pad-bar').addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return; var a = b.getAttribute('data-act');
+          if (a === 'write') setWriting(!writing);
+          else if (a === 'color') { color = b.getAttribute('data-c'); erase = false; root.querySelector('[data-act=erase]').classList.remove('on'); Array.prototype.forEach.call(root.querySelectorAll('.sw'), function (x) { x.classList.toggle('on', x === b); }); if (!writing) setWriting(true); }
+          else if (a === 'erase') { erase = !erase; b.classList.toggle('on', erase); if (erase && !writing) setWriting(true); }
+          else if (a === 'undo') { strokes.pop(); redraw(); }
+          else if (a === 'clear') { strokes = []; redraw(); }
+          else if (a === 'more') { H += 200; size(); }
+          else if (a === 'bg') { cv.classList.remove(bgs[bi]); bi = (bi + 1) % 3; cv.classList.add(bgs[bi]); b.textContent = bgNames[bi]; }
+          else if (a === 'save') { var t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; var c2 = t.getContext('2d'); c2.fillStyle = '#fffdf7'; c2.fillRect(0, 0, t.width, t.height); c2.drawImage(cv, 0, 0); var l = document.createElement('a'); l.href = t.toDataURL('image/png'); l.download = 'ที่ทด-ข้อ' + root.getAttribute('data-n') + '.png'; l.click(); }
+        });
+        size(); if (fine) setWriting(true);
+      });
+    })();
     count();
     (function () { var h = document.getElementById('site-header'), b = document.querySelector('.al-bar'); function fit() { b.style.top = (h && getComputedStyle(h).position === 'sticky' ? h.offsetHeight : 0) + 'px'; } fit(); addEventListener('resize', fit); addEventListener('load', fit); })();
   </script>
