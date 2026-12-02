@@ -381,7 +381,7 @@
     updScore.ready = true;
     document.querySelectorAll('[data-practice]').forEach((box) => {
       const p = L.practice.find((x) => x.id === box.dataset.practice), fb = box.querySelector('.feedback');
-      const show = (ok, msg) => { fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no'); fb.innerHTML = msg; };
+      const show = (ok, msg) => { fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no'); fb.innerHTML = msg; DS.renderMath(fb); };
       box.querySelector('[data-act="check"]').addEventListener('click', () => {
         let ok, given;
         if (p.type === 'choice') {
@@ -410,6 +410,7 @@
           if (shown >= p.hints.length) return;
           list.hidden = false;
           list.insertAdjacentHTML('beforeend', '<li><b>คำใบ้ ' + (shown + 1) + ' · ' + (names[shown] || '') + '</b> ' + esc(p.hints[shown]) + '</li>');
+          DS.renderMath(list);
           shown++;
           if (window.Rewards && window.Rewards.act) window.Rewards.act('hint:' + p.id + ':' + shown, 1);
           if (shown < p.hints.length) hb.textContent = '💡 คำใบ้ถัดไป (' + shown + '/' + p.hints.length + ')';
@@ -442,6 +443,7 @@
         fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
         const note = !ok && DS.wrongNote ? DS.wrongNote(q, pick) : '';
         fb.innerHTML = ok ? '🎉 ถูกต้อง! ' + esc(q.explain) : '❌ ยังไม่ถูก ลองเลือกใหม่ได้ <br>' + (note ? '🔍 ' + esc(note) : esc(q.explain));
+        DS.renderMath(fb);
         qScore();
       }));
     });
