@@ -335,3 +335,11 @@ html.presenting .au-note { display: none !important; }
 .xp-how ul { list-style: none; margin: 0; padding: 0; }
 .xp-how li { display: flex; justify-content: space-between; gap: 14px; padding: 6px 0; border-top: 1px solid var(--border); font-size: .92rem; }
 .xp-how li b { white-space: nowrap; color: var(--pink-ink); }
+
+/* ปุ่มเลือกภาคเรียน */
+.term-tabs { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 18px; }
+.term-tab { flex: 1 1 240px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 16px; border-radius: 16px; border: 2px solid var(--border); background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; min-height: 56px; }
+.term-tab b { font-family: var(--font-head); }
+.term-tab small { color: var(--muted); }
+.term-tab:hover { border-color: var(--pink); }
+.term-tab[aria-pressed="true"] { border-color: var(--pink); box-shadow: 0 0 0 3px var(--pink); }

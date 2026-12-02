@@ -76,7 +76,7 @@
     function paint() {
       let bloom = 0, sprout = 0;
       const list = mine();
-      host.querySelector('#g-chapter').textContent = 'บทที่ ' + DS.currentChapter(data);
+      host.querySelector('#g-chapter').textContent = DS.chLabel(data, DS.currentChapter(data));
       beds.dataset.n = list.length;
       beds.innerHTML = list.map((l, i) => {
         const real = statusOf(l), st = preview ? 'done' : real;

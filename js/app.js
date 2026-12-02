@@ -43,10 +43,17 @@
   const DEFAULT_CHAPTER = 3;
   const lessonsOf = (data, ch) => data.lessons.filter((l) => l.chapter === ch);
   const chapterInfo = (data, ch) => data.chapters.find((c) => c.no === ch);
+  // ภาคเรียน: บท 4–5 = ภาคเรียนที่ 1 (ลำดับและอนุกรม · แคลคูลัส) · บท 1–3 = ภาคเรียนที่ 2 (สถิติ) · ตัวเลขบทที่แสดง = termNo ของบทนั้น
+  const termOf = (c) => (c && c.term) || 2;
+  const chNo = (c) => (c && (c.termNo || c.no)) || 0;
+  const termsOf = (data) => data.terms || [{ no: 2, title: 'ภาคเรียนที่ 2', topic: 'สถิติ', emoji: '📊' }];
+  const chaptersOfTerm = (data, t) => data.chapters.filter((c) => termOf(c) === t);
+  const chLabel = (data, ch) => { const c = chapterInfo(data, ch); return c ? 'ภาคเรียนที่ ' + termOf(c) + ' บทที่ ' + chNo(c) : 'บทที่ ' + ch; };
   // ชื่อสั้นที่ใช้ในที่ที่แสดงหลายบทปนกัน (หน้าครู หน้าทบทวน)
   function lessonName(data, no) {
     const l = data && data.lessons.find((x) => x.no === Number(no));
-    return l ? 'บท ' + l.chapter + ' คาบ ' + l.period : 'คาบ ' + no;
+    const c = l && chapterInfo(data, l.chapter);
+    return l ? 'เทอม ' + termOf(c) + ' บท ' + chNo(c) + ' คาบ ' + l.period : 'คาบ ' + no;
   }
   // บทที่กำลังดูอยู่: หน้าบทเรียน = บทของคาบนั้น · หน้าอื่น = บทที่เลือกล่าสุด (ครั้งแรกคือบทที่ 3)
   function currentChapter(data) {
@@ -170,7 +177,7 @@
     el.innerHTML =
       '<div class="container"><div class="footer-grid">' +
         '<div><img class="foot-logo" src="' + BASE + 'assets/school-logo.png" alt="" width="72" height="72"><h4>' + esc(m.siteName) + ' · ' + esc(m.siteSub) + '</h4>' +
-          '<p>เรียน' + esc(m.subject) + ' เรื่องสถิติ ' + data.chapters.length + ' บท ทีละคาบ ด้วยตัวอย่างที่อธิบายขั้นตอนและเหตุผล มีแบบฝึกหัดให้ลองทำพร้อมเฉลยทันที และเครื่องมือให้ลองใส่ข้อมูลของตัวเอง เหมือนมีครูนั่งอยู่ข้าง ๆ</p></div>' +
+          '<p>เรียน' + esc(m.subject) + ' ' + termsOf(data).map((t) => t.title + ' ' + t.topic).join(' · ') + ' ทีละคาบ ด้วยตัวอย่างที่อธิบายขั้นตอนและเหตุผล มีแบบฝึกหัดให้ลองทำพร้อมเฉลยทันที และเครื่องมือให้ลองใส่ข้อมูลของตัวเอง เหมือนมีครูนั่งอยู่ข้าง ๆ</p></div>' +
         '<div><h4>ผู้จัดทำ</h4><ul><li>' + esc(m.teacher || 'ครูผู้สอนรายวิชาคณิตศาสตร์') + '</li>' +
           (m.school ? '<li>' + esc(m.school) + '</li>' : '') + (m.contact ? '<li>' + esc(m.contact) + '</li>' : '') + '</ul></div>' +
         '<div><h4>ลิงก์</h4><ul><li><a href="' + BASE + 'index.html#path">บทเรียน</a></li><li><a href="' + BASE + 'index.html#faq">คำถามที่พบบ่อย</a></li><li><a href="' + BASE + 'tools/index.html">เครื่องมือช่วยคิด</a></li><li><a href="' + BASE + 'classdata.html">ข้อมูลของห้องเรา</a></li><li><a href="' + BASE + 'leaderboard.html">ตารางคะแนนประจำสัปดาห์</a></li><li><a href="' + BASE + 'detective.html">ภารกิจนักสืบข้อมูล</a></li><li><a href="' + BASE + 'formula.html">สรุปสูตร</a></li><li><a href="' + BASE + 'review.html">ทบทวนข้อที่ผิดบ่อย</a></li><li><a href="' + BASE + 'assessment.html">ทดสอบ/ประเมิน</a></li><li><a href="' + BASE + 'teacher.html">สำหรับครู</a></li><li><a href="' + BASE + 'privacy.html">นโยบายความเป็นส่วนตัว</a></li></ul></div>' +
@@ -205,6 +212,21 @@
       document.dispatchEvent(new CustomEvent('ds:chapter', { detail: data }));
       observeReveal();
     };
+    const tt = document.getElementById('term-tabs');
+    if (tt) tt.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-term]');
+      if (!b) return;
+      const t = Number(b.dataset.term), cur = chapterInfo(data, currentChapter(data));
+      if (cur) Store.set('chapter_t' + termOf(cur), cur.no);
+      const back = Number(Store.get('chapter_t' + t, 0)), list = chaptersOfTerm(data, t);
+      const next = list.find((c) => c.no === back) || list.find((c) => c.no === DEFAULT_CHAPTER) || list[0];
+      if (next) Store.set('chapter', next.no);
+      paintHomeChapter(data);
+      const cta = document.getElementById('header-cta');
+      if (cta) cta.href = lessonUrl(nextLessonNo(data));
+      document.dispatchEvent(new CustomEvent('ds:chapter', { detail: data }));
+      observeReveal();
+    });
     ['chapters', 'chapter-tabs'].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener('click', pick); });
     const stat = document.getElementById('stat-ready');
     if (stat) stat.dataset.count = data.lessons.filter((l) => l.status === 'ready').length;
@@ -213,23 +235,30 @@
   }
 
   function paintHomeChapter(data) {
-    const ch = currentChapter(data), info = chapterInfo(data, ch), mine = lessonsOf(data, ch);
+    const ch = currentChapter(data), info = chapterInfo(data, ch), mine = lessonsOf(data, ch), term = termOf(info), inTerm = chaptersOfTerm(data, term);
     const cardsEl = document.getElementById('chapters');
     if (cardsEl) {
-      cardsEl.innerHTML = data.chapters.map((c) => {
+      let tt = document.getElementById('term-tabs');
+      if (!tt) { cardsEl.insertAdjacentHTML('beforebegin', '<div class="term-tabs" id="term-tabs" role="group" aria-label="เลือกภาคเรียน"></div>'); tt = document.getElementById('term-tabs'); }
+      tt.innerHTML = termsOf(data).map((t) => '<button type="button" class="term-tab" data-term="' + t.no + '" aria-pressed="' + (t.no === term) + '"><b>' + t.emoji + ' ' + esc(t.title) + '</b><small>' + esc(t.topic) + '</small></button>').join('');
+    }
+    const sub = document.getElementById('learn-sub');
+    if (sub) sub.textContent = 'ภาคเรียนที่ ' + term + ' · ' + termsOf(data).find((t) => t.no === term).topic + ' · ' + inTerm.length + ' บท กดเลือกบทเพื่อดูแผนที่การเรียนรู้ ความก้าวหน้านับแยกกันแต่ละบท';
+    if (cardsEl) {
+      cardsEl.innerHTML = inTerm.map((c) => {
         const st = chapterState(data, c.no);
         return '<a class="card hoverable group-card chapter-card" href="#path" data-ch="' + c.no + '"' + (c.no === ch ? ' aria-current="true"' : '') + '>' +
           '<span class="emoji" aria-hidden="true">' + c.emoji + '</span>' +
-          '<span class="range">บทที่ ' + c.no + ' · ' + lessonsOf(data, c.no).length + ' คาบ</span>' +
+          '<span class="range">บทที่ ' + chNo(c) + ' · ' + lessonsOf(data, c.no).length + ' คาบ</span>' +
           '<h3>' + esc(c.title) + '</h3><p>' + esc(c.desc) + '</p><span class="status ' + st.cls + '">' + st.text + '</span></a>';
       }).join('');
     }
     const tabs = document.getElementById('chapter-tabs');
     if (tabs) {
-      tabs.innerHTML = data.chapters.map((c) => '<button type="button" class="ch-tab" data-ch="' + c.no + '" aria-pressed="' + (c.no === ch) + '">บทที่ ' + c.no + '</button>').join('');
+      tabs.innerHTML = inTerm.map((c) => '<button type="button" class="ch-tab" data-ch="' + c.no + '" aria-pressed="' + (c.no === ch) + '">บทที่ ' + chNo(c) + '</button>').join('');
     }
     const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-    set('path-eyebrow', data.meta.subject + ' · บทที่ ' + ch);
+    set('path-eyebrow', data.meta.subject + ' · ' + chLabel(data, ch));
     set('path-title', info.title);
     set('path-count', String(mine.length));
     const pathEl = document.getElementById('path-list');
@@ -328,7 +357,7 @@
     return hit ? hit.msg : '';
   }
 
-  window.DS = { Store, Progress, lessonsOf, chapterInfo, lessonName, currentChapter, esc, fmtTitle, plainTitle, pad, lessonUrl, toast, loadData, observeReveal, renderMath, confetti, wrongNote, BASE };
+  window.DS = { termOf, chNo, chLabel, termsOf, Store, Progress, lessonsOf, chapterInfo, lessonName, currentChapter, esc, fmtTitle, plainTitle, pad, lessonUrl, toast, loadData, observeReveal, renderMath, confetti, wrongNote, BASE };
   initTheme();
 
   document.addEventListener('DOMContentLoaded', () => {

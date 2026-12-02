@@ -327,11 +327,11 @@
     const toc0 = [['sec-obj', 'จุดประสงค์'], ['sec-warm', 'ชวนคิด'], ['sec-concept', 'เนื้อหา'], ['sec-ex', 'ตัวอย่าง'], ['sec-prac', 'ลองทำเอง'], ['sec-drill', 'ฝึกเพิ่ม'], ['sec-sum', 'สรุป'], ['sec-quiz', 'เช็กความเข้าใจ']];
     const toc = toc0.filter((t) => t[0] !== 'sec-drill' || (window.Drills && window.Drills.BY_LESSON[no]));
     const root = document.getElementById('lesson-root');
-    document.title = 'บทที่ ' + L.chapter + ' คาบที่ ' + L.period + ' ' + DS.plainTitle(L.title) + ' | ' + data.meta.siteName;
+    document.title = DS.chLabel(data, L.chapter) + ' คาบที่ ' + L.period + ' ' + DS.plainTitle(L.title) + ' | ' + data.meta.siteName;
     root.innerHTML =
       '<div class="lesson-hero" data-emoji="' + L.emoji + '"><div class="container">' +
-      '<div class="crumbs"><a href="../index.html">หน้าแรก</a> › <a href="../index.html?ch=' + L.chapter + '#path">บทที่ ' + L.chapter + ' ' + esc(chapter.title) + '</a> › คาบที่ ' + L.period + '</div>' +
-      '<span class="chip-no">บทที่ ' + L.chapter + ' · คาบที่ ' + L.period + ' จาก ' + siblings.length + '</span><h1>' + DS.fmtTitle(L.title) + '</h1><p>' + esc(L.intro || L.goal) + '</p></div></div>' +
+      '<div class="crumbs"><a href="../index.html">หน้าแรก</a> › <a href="../index.html?ch=' + L.chapter + '#path">' + DS.chLabel(data, L.chapter) + ' ' + esc(chapter.title) + '</a> › คาบที่ ' + L.period + '</div>' +
+      '<span class="chip-no">' + DS.chLabel(data, L.chapter) + ' · คาบที่ ' + L.period + ' จาก ' + siblings.length + '</span><h1>' + DS.fmtTitle(L.title) + '</h1><p>' + esc(L.intro || L.goal) + '</p></div></div>' +
       '<div class="container"><nav class="toc" aria-label="สารบัญบทเรียน">' + toc.map((t) => '<a href="#' + t[0] + '">' + t[1] + '</a>').join('') + '</nav>' +
       '<div class="lesson-body">' + parts.join('') + '</div></div>';
   }
