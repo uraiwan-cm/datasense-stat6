@@ -183,6 +183,8 @@
     } else if (spec.type === 'boxplot') {
       const sets = spec.sets ? spec.sets.map((k, i) => ({ label: spec.labels && spec.labels[i], data: item.data[k] })) : [{ label: spec.label, data: item.data }];
       body = C.boxPlot(sets, { unit: spec.unit, values: spec.values });
+    } else if (spec.type === 'func') {
+      return '<figure class="chart-fig">' + (spec.title ? '<div class="chart-title">' + esc(spec.title) + '</div>' : '') + C.funcPlot(spec) + (spec.caption ? '<figcaption>' + esc(spec.caption) + '</figcaption>' : '') + '</figure>';
     } else if (spec.type === 'seq') {
       return '<figure class="chart-fig">' + (spec.title ? '<div class="chart-title">' + esc(spec.title) + '</div>' : '') + C.seqPlot(spec) + (spec.caption ? '<figcaption>' + esc(spec.caption) + '</figcaption>' : '') + '</figure>';
     } else if (spec.type === 'pictograph' || spec.type === 'pie' || spec.type === 'bar') {
@@ -209,6 +211,7 @@
           (b.legend ? '<dl>' + b.legend.map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' : '') + '</div>';
       case 'tip': return '<div class="callout tip"><span class="ic" aria-hidden="true">💡</span><div><b class="t">' + esc(b.title) + '</b>' + b.text + '</div></div>';
       case 'warn': return '<div class="callout warn"><span class="ic" aria-hidden="true">⚠️</span><div><b class="t">' + esc(b.title) + '</b>' + b.text + '</div></div>';
+      case 'func': return '<figure class="chart-fig">' + (b.title ? '<div class="chart-title">' + esc(b.title) + '</div>' : '') + C.funcPlot(b) + (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure>';
       case 'seq': return '<figure class="chart-fig">' + (b.title ? '<div class="chart-title">' + esc(b.title) + '</div>' : '') + C.seqPlot(b) + (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure>';
       case 'pictograph':
       case 'pie':

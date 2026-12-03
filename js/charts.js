@@ -416,5 +416,49 @@
     return '<svg class="bar-svg seq-svg" viewBox="0 0 ' + W + ' ' + (H + (series.length > 1 ? 26 : 0)) + '" width="' + W + '" role="img" aria-label="' + aria + '">' + s + '</svg>';
   }
 
-  global.Charts = { dotPlot, stemLeaf, stemRows, parseNumbers, esc, clean, freqInfo, freqTable, histogram, fiveNum, quartile, boxPlot, pictograph, pieChart, barChart, seqPlot };
+  /* ---------- กราฟของฟังก์ชัน (ใช้ในบทแคลคูลัส) ----------
+     opt = { xMin, xMax, yMin, yMax, xStep, yStep,
+             curves: [{ pts: [[x, y], ...] }] เส้นโค้งหรือเส้นตรง (แยกท่อนด้วยการใส่หลายเส้น),
+             marks: [{ x, y, kind: 'open' | 'closed', label }] จุดทึบ/จุดโปร่ง,
+             vguides: [{ x, label }], hguides: [{ y, label }] เส้นประ } */
+  function funcPlot(opt) {
+    const f = (n) => Number(n.toFixed(2));
+    const xMin = opt.xMin, xMax = opt.xMax, yMin = opt.yMin, yMax = opt.yMax;
+    const xStep = opt.xStep || 1, yStep = opt.yStep || 1;
+    const W = 520, pl = 40, pr = 20, pt = 20, ph = 210, pw = W - pl - pr, H = pt + ph + 30;
+    const xOf = (v) => pl + ((v - xMin) / (xMax - xMin)) * pw, yOf = (v) => pt + ph - ((v - yMin) / (yMax - yMin)) * ph;
+    const text = (cls, x, y, anchor, str) => '<text class="' + cls + '" x="' + f(x) + '" y="' + f(y) + '" text-anchor="' + anchor + '">' + esc(str) + '</text>';
+    const ax = Math.min(Math.max(0, xMin), xMax), ay = Math.min(Math.max(0, yMin), yMax);
+    let s = '';
+    for (let v = Math.ceil(yMin / yStep - 1e-9) * yStep; v <= yMax + 1e-9; v += yStep) {
+      s += '<line class="bar-grid" x1="' + pl + '" y1="' + f(yOf(v)) + '" x2="' + (W - pr) + '" y2="' + f(yOf(v)) + '"/>';
+      if (Math.abs(v) > 1e-9) s += text('dp-tick', xOf(ax) - 6, yOf(v) + 4, 'end', clean(v));
+    }
+    for (let v = Math.ceil(xMin / xStep - 1e-9) * xStep; v <= xMax + 1e-9; v += xStep) {
+      s += '<line class="bar-grid" x1="' + f(xOf(v)) + '" y1="' + pt + '" x2="' + f(xOf(v)) + '" y2="' + (pt + ph) + '"/>';
+      if (Math.abs(v) > 1e-9) s += text('dp-tick', xOf(v), yOf(ay) + 16, 'middle', clean(v));
+    }
+    s += '<line class="dp-axis" x1="' + pl + '" y1="' + f(yOf(ay)) + '" x2="' + (W - pr) + '" y2="' + f(yOf(ay)) + '"/><line class="dp-axis" x1="' + f(xOf(ax)) + '" y1="' + pt + '" x2="' + f(xOf(ax)) + '" y2="' + (pt + ph) + '"/>';
+    s += text('bar-axis', W - pr, yOf(ay) - 6, 'end', opt.xLabel || 'x') + text('bar-axis', xOf(ax) + 8, pt + 8, 'start', opt.yLabel || 'y');
+    (opt.vguides || []).forEach((g) => {
+      s += '<line class="func-guide" x1="' + f(xOf(g.x)) + '" y1="' + pt + '" x2="' + f(xOf(g.x)) + '" y2="' + (pt + ph) + '"/>';
+      if (g.label) s += text('func-guide-t', xOf(g.x), pt + ph + 24, 'middle', g.label);
+    });
+    (opt.hguides || []).forEach((g) => {
+      s += '<line class="func-guide" x1="' + pl + '" y1="' + f(yOf(g.y)) + '" x2="' + (W - pr) + '" y2="' + f(yOf(g.y)) + '"/>';
+      if (g.label) s += text('func-guide-t', W - pr - 4, yOf(g.y) - 6, 'end', g.label);
+    });
+    (opt.curves || []).forEach((cv, ci) => {
+      const pts = cv.pts.filter((p) => p[1] >= yMin - 1e-9 && p[1] <= yMax + 1e-9);
+      s += '<polyline class="func-curve' + (ci % 2 ? ' func-c2' : '') + '" points="' + pts.map((p) => f(xOf(p[0])) + ',' + f(yOf(p[1]))).join(' ') + '"/>';
+    });
+    (opt.marks || []).forEach((m) => {
+      s += '<circle class="func-pt-' + (m.kind === 'open' ? 'open' : 'closed') + '" cx="' + f(xOf(m.x)) + '" cy="' + f(yOf(m.y)) + '" r="5.6"><title>' + esc('x = ' + clean(m.x) + ', y = ' + clean(m.y) + (m.kind === 'open' ? ' (จุดโปร่ง: ไม่รวมจุดนี้)' : '')) + '</title></circle>';
+      if (m.label) s += text('func-pt-t', xOf(m.x) + (m.dx !== undefined ? m.dx : 10), yOf(m.y) + (m.dy !== undefined ? m.dy : -10), 'start', m.label);
+    });
+    const aria = esc('กราฟของฟังก์ชัน' + ((opt.marks || []).length ? ' จุดสำคัญ ' + opt.marks.map((m) => '(' + clean(m.x) + ', ' + clean(m.y) + (m.kind === 'open' ? ' จุดโปร่ง' : '') + ')').join(' ') : ''));
+    return '<svg class="bar-svg func-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + aria + '">' + s + '</svg>';
+  }
+
+  global.Charts = { dotPlot, stemLeaf, stemRows, parseNumbers, esc, clean, freqInfo, freqTable, histogram, fiveNum, quartile, boxPlot, pictograph, pieChart, barChart, seqPlot, funcPlot };
 })(window);
