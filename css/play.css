@@ -1,0 +1,44 @@
+/* ==========================================================
+   play.css — กราฟโต้ตอบในบทเรียน (js/play.js)
+   ========================================================== */
+.lp { border: 2px solid var(--border); border-radius: 22px; padding: 14px; background: var(--bg); min-width: 0; }
+.lp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.lp-chip { min-height: 44px; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--border); background: var(--card); color: var(--text); font: 600 .9rem var(--font-head); cursor: pointer; }
+.lp-chip[aria-pressed="true"] { background: var(--grad); color: #fff; border-color: transparent; }
+.lp-chips.small .lp-chip { font-size: .82rem; }
+.lp .lp-think { margin: 4px 0 8px; font-weight: 600; }
+.lp-svg { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; background: var(--card); border-radius: 16px; user-select: none; }
+.lp-svg.drag { touch-action: pan-y; cursor: ew-resize; }
+.lp-ctl { display: flex; align-items: center; gap: 10px; max-width: 640px; margin: 8px auto 0; }
+.lp-range { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--pink-deep); cursor: pointer; }
+.lp-step { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--pink); background: var(--card); color: var(--text); font: 700 1.5rem/1 var(--font-head); cursor: pointer; }
+.lp-hint { text-align: center; font-size: .8rem; color: var(--muted); }
+.lp .lp-read { margin: 10px 0; padding: 10px 14px; min-height: 4.6em; border-radius: 14px; background: var(--card); border: 1px solid var(--border); text-align: center; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.lp-read b { font-family: var(--font-head); font-size: 1.1em; }
+.lp-answer summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.lp .lp-answer p { margin: 0 0 4px; }
+.lp-dot { fill: var(--pie-1); stroke: var(--card); stroke-width: 1.5; }
+.lp-dot.now, .lp-dot.alt { fill: var(--pink); stroke-width: 2.5; }
+.lp-bar { fill: var(--pie-1); opacity: .8; }
+.lp-bar.now { fill: var(--pink); opacity: 1; }
+.lp-drop { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.lp-tan { stroke: var(--pink); stroke-width: 3; }
+.lp-tan.up { stroke: #059669; }
+.lp-tan.down { stroke: #ea580c; }
+.lp-tan.zero { stroke: var(--pink); stroke-width: 4; }
+.lp-tan-ghost { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 7 5; }
+.lp-rect { fill: var(--pie-1); fill-opacity: .35; stroke: var(--pie-1); stroke-width: 1; }
+.lp-rect.neg { fill: var(--pink); stroke: var(--pink); }
+.lp-rect.thin { stroke-width: 0; fill-opacity: .55; }
+.lp-c1 { color: var(--text); }
+.lp-c2 { color: var(--pink-ink); }
+@media (max-width: 600px) {
+  .lp { padding: 6px; margin: 0 -10px; border-radius: 18px; }
+  .lp-chip { font-size: .82rem; padding: 4px 11px; }
+  .lp-svg .dp-tick { font-size: 14px; }
+  .lp-svg .seq-limit-t, .lp-svg .func-pt-t { font-size: 15px; }
+  .lp-read { font-size: .9rem; }
+}
+html.presenting .lp-svg { max-width: 760px; max-height: 36vh; }
+html.presenting .lp .lp-read { margin: 6px 0; min-height: 0; }
+@media print { .lp-ctl, .lp-hint, .lp-chips { display: none; } }
