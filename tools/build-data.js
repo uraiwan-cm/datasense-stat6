@@ -9,8 +9,10 @@ fs.writeFileSync(path.join(dir, 'lessons.js'),
   '/* ไฟล์นี้สร้างอัตโนมัติจาก lessons.json — อย่าแก้ตรงนี้ (รัน node tools/build-data.js) */\nwindow.__LESSONS__ = ' + JSON.stringify(json) + ';\n');
 console.log('สร้าง data/lessons.js เรียบร้อย (' + json.lessons.length + ' คาบ)');
 
-// แบบทดสอบก่อน/หลังเรียน → data/pretest.js (สำรองสำหรับ file://)
-const pre = JSON.parse(fs.readFileSync(path.join(dir, 'pretest.json'), 'utf8'));
-fs.writeFileSync(path.join(dir, 'pretest.js'),
-  '/* ไฟล์นี้สร้างอัตโนมัติจาก pretest.json — อย่าแก้ตรงนี้ (รัน node tools/build-data.js) */\nwindow.__PRETEST__ = ' + JSON.stringify(pre) + ';\n');
-console.log('สร้าง data/pretest.js เรียบร้อย (' + pre.items.length + ' ข้อ)');
+// แบบทดสอบก่อน/หลังเรียน → data/pretest*.js (สำรองสำหรับ file://)
+[['pretest', '__PRETEST__'], ['pretest-c4', '__PRETEST_C4__'], ['pretest-c5', '__PRETEST_C5__']].forEach(([name, global]) => {
+  const pre = JSON.parse(fs.readFileSync(path.join(dir, name + '.json'), 'utf8'));
+  fs.writeFileSync(path.join(dir, name + '.js'),
+    '/* ไฟล์นี้สร้างอัตโนมัติจาก ' + name + '.json — อย่าแก้ตรงนี้ (รัน node tools/build-data.js) */\nwindow.' + global + ' = ' + JSON.stringify(pre) + ';\n');
+  console.log('สร้าง data/' + name + '.js เรียบร้อย (' + pre.items.length + ' ข้อ)');
+});

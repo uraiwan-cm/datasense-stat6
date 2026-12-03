@@ -12,10 +12,10 @@
   function facts() {
     const prog = DS.Progress.all(), dr = S.get('drills', { stats: {}, lessons: {} }), tests = S.get('tests', []), tools = S.get('tools', {});
     const nos = Object.keys(prog).filter((k) => Number(k) > 0);
-    const f = { done: 0, done1: 0, done2: 0, done3: 0, practice: 0, quizPts: 0, perfect: false, seconds: 0, drillOk: (dr.stats && dr.stats.correct) || 0, bestStreak: (dr.stats && dr.stats.best) || 0, maxLevel: 1, tools: Object.keys(tools).length, pre: false, post: false, gain: null, cls: !!(S.get('classdata', null) || S.get('clsDone', false)), detective: 0, eagle: false };
+    const f = { done: 0, done1: 0, done2: 0, done3: 0, done4: 0, done5: 0, pre1: false, t1Pre: 0, t1Post: 0, gain4: null, gain5: null, practice: 0, quizPts: 0, perfect: false, seconds: 0, drillOk: (dr.stats && dr.stats.correct) || 0, bestStreak: (dr.stats && dr.stats.best) || 0, maxLevel: 1, tools: Object.keys(tools).length, pre: false, post: false, gain: null, cls: !!(S.get('classdata', null) || S.get('clsDone', false)), detective: 0, eagle: false };
     nos.forEach((k) => {
       const p = prog[k];
-      if (p.done) { f.done++; const n = Number(k); if (n <= 14) f.done3++; else if (n >= 101 && n <= 106) f.done1++; else if (n >= 201 && n <= 204) f.done2++; }   // รหัสคาบ: บท 1 = 101–106, บท 2 = 201–204, บท 3 = 1–14
+      if (p.done) { f.done++; const n = Number(k); if (n <= 14) f.done3++; else if (n >= 101 && n <= 106) f.done1++; else if (n >= 201 && n <= 204) f.done2++; else if (n >= 401 && n <= 420) f.done4++; else if (n >= 501 && n <= 540) f.done5++; }   // รหัสคาบ: สถิติ = 101–106, 201–204, 1–14 · เทอม 1 = 401–420, 501–540
       f.practice += Object.keys(p.practice || {}).filter((x) => p.practice[x]).length;
       if (p.quiz) { f.quizPts += p.quiz.score; if (p.quiz.score === p.quiz.total) f.perfect = true; }
       f.seconds += p.seconds || 0;
@@ -25,13 +25,19 @@
     const pre = tests.filter((t) => t.mode === 'pre').pop(), post = tests.filter((t) => t.mode === 'post').pop();
     f.pre = !!pre; f.post = !!post;
     if (pre && post && pre.score < pre.total) f.gain = (post.score - pre.score) / (pre.total - pre.score);
+    ['4', '5'].forEach((c) => {                                  // แบบทดสอบภาคเรียนที่ 1: ลำดับและอนุกรม (4) แคลคูลัส (5)
+      const a = tests.filter((t) => t.mode === 'pre' + c).pop(), b = tests.filter((t) => t.mode === 'post' + c).pop();
+      if (a) { f.t1Pre++; f.pre1 = true; }
+      if (b) f.t1Post++;
+      if (a && b && a.score < a.total) f['gain' + c] = (b.score - a.score) / (a.total - a.score);
+    });
     f.survey = S.get('surveys', []).length > 0;
     const dt = S.get('detective', {}), dk = Object.keys(dt).filter((k) => dt[k].trick && dt[k].num);
     f.detective = dk.length; f.eagle = dk.length >= 5 && dk.every((k) => dt[k].first);
     f.acts = Object.values(S.get('acts', {})).reduce((t, v) => t + (Number(v) || 0), 0);   // คะแนนจากการกระทำอื่น ๆ ทั้งหมด (ดู act ด้านล่าง)
     return f;
   }
-  function xp(f) { f = f || facts(); return f.practice * 10 + f.drillOk * 5 + f.quizPts * 3 + f.done * 30 + (f.pre ? 20 : 0) + (f.post ? 30 : 0) + (f.survey ? 10 : 0) + (f.cls ? 15 : 0) + f.tools * 5 + f.detective * 10 + (f.acts || 0); }
+  function xp(f) { f = f || facts(); return f.practice * 10 + f.drillOk * 5 + f.quizPts * 3 + f.done * 30 + (f.pre ? 20 : 0) + (f.post ? 30 : 0) + (f.t1Pre || 0) * 20 + (f.t1Post || 0) * 30 + (f.survey ? 10 : 0) + (f.cls ? 15 : 0) + f.tools * 5 + f.detective * 10 + (f.acts || 0); }
   function level(x) {
     let i = 0; LEVELS.forEach((l, k) => { if (x >= l[0]) i = k; });
     const cur = LEVELS[i], nxt = LEVELS[i + 1];
@@ -51,7 +57,7 @@
   }
   const XP_TABLE = [
     ['ลองทำเองถูก', '10 ต่อข้อ'], ['ฝึกเพิ่มถูก', '5 ต่อข้อ'], ['เช็กความเข้าใจ', '3 ต่อข้อ'], ['เรียนจบคาบ', '30 ต่อคาบ'],
-    ['ทำแบบทดสอบก่อน / หลังเรียน', '20 / 30'], ['ทำแบบประเมิน', '10'], ['ส่งข้อมูลของห้อง', '15'], ['ใช้เครื่องมือช่วยคิดครั้งแรกแต่ละอย่าง', '5'], ['ไขคดีนักสืบข้อมูล', '10 ต่อคดี'],
+    ['ทำแบบทดสอบก่อน / หลังเรียน', '20 / 30 ต่อชุด'], ['ทำแบบประเมิน', '10'], ['ส่งข้อมูลของห้อง', '15'], ['ใช้เครื่องมือช่วยคิดครั้งแรกแต่ละอย่าง', '5'], ['ไขคดีนักสืบข้อมูล', '10 ต่อคดี'],
     ['เข้าเว็บทุกวัน', '5 ต่อวัน'], ['เปิดอ่านบทเรียนแต่ละคาบ', '5 ต่อคาบ'], ['อ่านบทเรียนครบ 3 นาที', '5 ต่อคาบต่อวัน'], ['ขอคำใบ้', '1 ต่อคำใบ้'], ['เปิดดูเฉลยวิธีคิดของโจทย์ในคาบ', '2 ต่อข้อ'],
     ['ครบเป้าหมายประจำคาบ', '10 ต่อคาบ'], ['กด "ไม่เข้าใจขั้นนี้" (บอกครู)', '1 ต่อขั้น'], ['ทบทวนข้อที่เคยผิดจนตอบถูก', '5 ต่อข้อ'],
     ['ใช้เครื่องมือช่วยคิด (กดหรือพิมพ์ในเครื่องมือ)', '3 ต่อเครื่องมือต่อวัน'], ['ใช้หน้าสรุปสูตร ใบกิจกรรม ทบทวน ข้อมูลห้อง นักสืบ ตารางคะแนน', '2 ต่อหน้าต่อวัน'],
@@ -78,6 +84,15 @@
 
   const BADGES = [
     ['first', '👣', 'ก้าวแรก', 'เรียนจบ 1 คาบ', (f) => f.done >= 1],
+    ['t1s10', '🔢', 'ครึ่งทางลำดับ', 'เรียนจบลำดับและอนุกรม (ภาคเรียนที่ 1) แล้ว 10 คาบ', (f) => f.done4 >= 10],
+    ['t1seq', '♾️', 'จบลำดับและอนุกรม', 'เรียนจบบทที่ 1 ของภาคเรียนที่ 1 ครบ 20 คาบ', (f) => f.done4 >= 20],
+    ['t1c20', '🧗', 'ครึ่งทางแคลคูลัส', 'เรียนจบแคลคูลัสเบื้องต้น (ภาคเรียนที่ 1) แล้ว 20 คาบ', (f) => f.done5 >= 20],
+    ['t1calc', '📐', 'จบแคลคูลัสเบื้องต้น', 'เรียนจบบทที่ 2 ของภาคเรียนที่ 1 ครบ 40 คาบ', (f) => f.done5 >= 40],
+    ['term1', '🥇', 'ครบภาคเรียนที่ 1', 'เรียนจบภาคเรียนที่ 1 ครบ 60 คาบ', (f) => f.done4 >= 20 && f.done5 >= 40],
+    ['pre1', '✏️', 'พร้อมลุยเทอม 1', 'ทำแบบทดสอบก่อนเรียนของภาคเรียนที่ 1', (f) => f.pre1],
+    ['gain4', '🌿', 'ลำดับก้าวหน้า', 'แบบทดสอบลำดับและอนุกรม N-gain ตั้งแต่ 0.30', (f) => f.gain4 != null && f.gain4 >= 0.3],
+    ['gain5', '🌳', 'แคลคูลัสก้าวหน้า', 'แบบทดสอบแคลคูลัส N-gain ตั้งแต่ 0.30', (f) => f.gain5 != null && f.gain5 >= 0.3],
+    ['year', '🏰', 'ครบทั้งปี', 'เรียนจบทั้งสองภาคเรียน ครบ 84 คาบ', (f) => f.done4 >= 20 && f.done5 >= 40 && f.done1 >= 6 && f.done2 >= 4 && f.done3 >= 14],
     ['ch1', '🧭', 'จบสถิติ บทที่ 1', 'เรียนจบบทที่ 1 ของสถิติ (ภาคเรียนที่ 2) ครบ 6 คาบ', (f) => f.done1 >= 6],
     ['ch2', '🗂️', 'จบสถิติ บทที่ 2', 'เรียนจบบทที่ 2 ของสถิติ (ภาคเรียนที่ 2) ครบ 4 คาบ', (f) => f.done2 >= 4],
     ['half', '⛰️', 'ครึ่งทางสถิติ บทที่ 3', 'เรียนจบบทที่ 3 ของสถิติ แล้ว 7 คาบ', (f) => f.done3 >= 7],
@@ -89,8 +104,8 @@
     ['streak5', '⚡', 'สายฟ้า', 'ตอบฝึกเพิ่มถูกติดกัน 5 ข้อ', (f) => f.bestStreak >= 5],
     ['level3', '🚀', 'ก้าวขึ้นอีกขั้น', 'ฝึกเพิ่มถึงระดับท้าทายในคาบใดคาบหนึ่ง', (f) => f.maxLevel >= 3],
     ['tools', '🧰', 'นักสำรวจเครื่องมือ', 'ลองใช้เครื่องมือช่วยคิดครบ 4 อย่าง', (f) => f.tools >= 4],
-    ['pre', '📝', 'เริ่มต้นดี', 'ทำแบบทดสอบก่อนเรียน', (f) => f.pre],
-    ['gain', '📈', 'พัฒนาการเด่น', 'คะแนนหลังเรียนเพิ่มขึ้น (N-gain ตั้งแต่ 0.30)', (f) => f.gain != null && f.gain >= 0.3],
+    ['pre', '📝', 'เริ่มต้นดี', 'ทำแบบทดสอบก่อนเรียนสถิติ (ภาคเรียนที่ 2)', (f) => f.pre],
+    ['gain', '📈', 'พัฒนาการเด่น', 'แบบทดสอบสถิติ N-gain ตั้งแต่ 0.30', (f) => f.gain != null && f.gain >= 0.3],
     ['mydata', '📋', 'นักเก็บข้อมูล', 'ส่งข้อมูลของตัวเองให้ห้อง', (f) => f.cls],
     ['det1', '🕵️', 'นักสืบฝึกหัด', 'ไขคดีนักสืบข้อมูลสำเร็จ 1 คดี', (f) => f.detective >= 1],
     ['det5', '🔎', 'นักสืบเต็มตัว', 'ไขคดีนักสืบข้อมูลครบ 5 คดี', (f) => f.detective >= 5],

@@ -8,7 +8,7 @@
   const $ = (id) => document.getElementById(id);
   const root = $('teacher-root');
   const MODE_TH = { pre: 'ก่อนเรียน', post: 'หลังเรียน' };
-  let T = null, src = 'local', tests = [], surveys = [], progress = [], confused = [], students = [], tab = 'tests';
+  let T = null, ALL = {}, setKey = 'c3', src = 'local', tests = [], surveys = [], progress = [], confused = [], students = [], tab = 'tests';
 
   function cyrb53(str, seed) {
     seed = seed || 0;
@@ -59,9 +59,13 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
+  const setChips = () => '<div class="chips no-print" role="group" aria-label="เลือกชุดแบบทดสอบ" style="margin-bottom:12px">' + DS.TEST_SETS.map((x) => '<button type="button" class="chip-btn" data-set="' + x.key + '" aria-pressed="' + (x.key === setKey) + '">' + esc(x.label + ' · ' + x.name) + '</button>').join('') + '</div>';
+  const rowsOf = (x) => tests.filter((r) => r.mode === x.pre || r.mode === x.post);
+  const modeTh = (x, r) => MODE_TH[r.mode === x.pre ? 'pre' : 'post'];
+
   /* ---------- แท็บ 1: ผลแบบทดสอบ ---------- */
   function tabTests() {
-    const pre = latest(tests, 'pre'), post = latest(tests, 'post');
+    const X = DS.testSet(setKey), pre = latest(tests, X.pre), post = latest(tests, X.post);
     const sum = (rows) => { if (!rows.length) return '<p class="hint">ยังไม่มีข้อมูล</p>'; const d = S.describe(rows.map((r) => Number(r.score))); return '<div class="result-grid">' + tile('จำนวนคน', d.n) + tile('เฉลี่ย', S.fmt(d.mean, 2)) + tile('S.D. (ตัวอย่าง)', S.fmt(d.sdS, 2)) + tile('ต่ำสุด–สูงสุด', d.min + '–' + d.max) + '</div>'; };
     const pm = new Map(pre.map((r) => [key(r), r]));
     const pairs = post.filter((r) => pm.has(key(r))).map((r) => { const p = pm.get(key(r)); return { name: r.name, pre: Number(p.score), post: Number(r.score), total: Number(r.total) }; });
@@ -76,19 +80,19 @@
     }
     let box = '';
     if (pre.length > 1 && post.length > 1) box = '<figure class="chart-fig go">' + C.boxPlot([{ label: 'ก่อนเรียน', data: pre.map((r) => Number(r.score)) }, { label: 'หลังเรียน', data: post.map((r) => Number(r.score)) }], { unit: 'คะแนน (เต็ม 20)', values: true }) + '</figure>';
-    const rows = tests.slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    return '<div class="panel"><h2>ก่อนเรียน</h2>' + sum(pre) + '<h2>หลังเรียน</h2>' + sum(post) + '<h2>เปรียบเทียบรายบุคคล</h2>' + pairHtml + box + '</div>' +
+    const rows = rowsOf(X).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    return setChips() + '<div class="panel"><h2>ก่อนเรียน</h2>' + sum(pre) + '<h2>หลังเรียน</h2>' + sum(post) + '<h2>เปรียบเทียบรายบุคคล</h2>' + pairHtml + box + '</div>' +
       '<div class="panel"><h2>ผลทั้งหมด (' + rows.length + ' รายการ)</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>เวลา</th><th>ชื่อ</th><th>เลขที่</th><th>ห้อง</th><th>ชนิด</th><th>คะแนน</th>' + T.topics.map((t) => '<th>' + esc(t.title) + '</th>').join('') + '</tr></thead><tbody>' +
-      (rows.map((r) => '<tr><td>' + esc(String(r.at).slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.number) + '</td><td>' + esc(r.room) + '</td><td>' + (MODE_TH[r.mode] || esc(r.mode)) + '</td><td><b>' + esc(r.score) + '/' + esc(r.total) + '</b></td>' +
+      (rows.map((r) => '<tr><td>' + esc(String(r.at).slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.number) + '</td><td>' + esc(r.room) + '</td><td>' + modeTh(X, r) + '</td><td><b>' + esc(r.score) + '/' + esc(r.total) + '</b></td>' +
         T.topics.map((t) => '<td>' + esc((r.topics && r.topics[t.id] || []).join('/')) + '</td>').join('') + '</tr>').join('') || '<tr><td colspan="' + (6 + T.topics.length) + '">ยังไม่มีข้อมูล</td></tr>') + '</tbody></table></div></div>';
   }
 
   /* ---------- แท็บ 2: เฉลยและวิเคราะห์ข้อสอบ ---------- */
   function tabItems() {
     const pct = (rows, i) => { const a = rows.filter((r) => r.answers && r.answers.length > i); if (!a.length) return null; return a.filter((r) => r.answers.charAt(i) === String.fromCharCode(65 + T.items[i].correct)).length / a.length * 100; };
-    const pre = latest(tests, 'pre'), post = latest(tests, 'post');
+    const X = DS.testSet(setKey), pre = latest(tests, X.pre), post = latest(tests, X.post);
     const lv = (p) => p == null ? '–' : p >= 80 ? 'ง่าย' : p >= 40 ? 'ปานกลาง' : 'ยาก';
-    return '<div class="panel"><h2>เฉลยและร้อยละผู้ตอบถูกรายข้อ</h2><p class="hint">ร้อยละผู้ตอบถูก (p) ใช้ดูความยากง่าย: ≥ 80 ง่าย, 40–79 ปานกลาง, &lt; 40 ยาก — ข้อที่หลังเรียนถูกน้อยกว่า 40% ควรทบทวนการสอนหัวข้อนั้น</p>' +
+    return setChips() + '<div class="panel"><h2>เฉลยและร้อยละผู้ตอบถูกรายข้อ</h2><p class="hint">ร้อยละผู้ตอบถูก (p) ใช้ดูความยากง่าย: ≥ 80 ง่าย, 40–79 ปานกลาง, &lt; 40 ยาก — ข้อที่หลังเรียนถูกน้อยกว่า 40% ควรทบทวนการสอนหัวข้อนั้น</p>' +
       '<div class="table-wrap"><table class="data-table"><thead><tr><th>ข้อ</th><th>หัวข้อ</th><th>เฉลย</th><th>ก่อน %</th><th>หลัง %</th><th>ระดับ (หลัง)</th><th>คำอธิบาย</th></tr></thead><tbody>' +
       T.items.map((it, i) => { const a = pct(pre, i), b = pct(post, i), tp = T.topics.find((t) => t.id === it.topic); return '<tr><td>' + (i + 1) + '</td><td>' + esc(tp ? tp.title : '') + '</td><td><b>' + letter(it.correct) + '</b> ' + esc(it.choices[it.correct]) + '</td><td>' + (a == null ? '–' : Math.round(a)) + '</td><td>' + (b == null ? '–' : Math.round(b)) + '</td><td>' + lv(b) + '</td><td>' + esc(it.explain) + '</td></tr>'; }).join('') +
       '</tbody></table></div></div>';
@@ -155,14 +159,17 @@
       (CFG.sheetUrl ? '<a class="btn btn-ghost btn-sm" href="' + esc(CFG.sheetUrl) + '" target="_blank" rel="noopener">เปิด Google Sheets ↗</a>' : '') + '</div>' +
       '<h3>ดึงข้อมูลจาก Google Sheets</h3>' + (teacherSession() ? '<p class="hint">เข้าสู่ระบบด้วยบัญชีครู ' + esc(teacherSession().email) + ' ไม่ต้องใส่รหัสครู</p>' : '<label for="tk">รหัสครู (TEACHER_KEY ที่ตั้งใน Apps Script)</label><input id="tk" type="password" autocomplete="off">') +
       '<div class="row" style="margin-top:10px"><button class="btn btn-primary btn-sm" id="d-fetch" type="button"' + (CFG.endpoint ? '' : ' disabled') + '>ดึงข้อมูลล่าสุด</button></div><div id="d-msg" class="hint" role="status">' + (CFG.endpoint ? '' : 'ยังไม่ได้ตั้งค่า endpoint') + '</div>' +
-      '<p class="hint">คอลัมน์ "คาบ" ใน Google Sheets: 1–14 = บทที่ 3 คาบที่ 1–14 · 101–106 = บทที่ 1 · 201–204 = บทที่ 2</p>' +
-      '<h3>ดาวน์โหลด CSV</h3><div class="row"><button class="btn btn-ghost btn-sm" id="c-tests" type="button">⬇️ ผลแบบทดสอบ</button><button class="btn btn-ghost btn-sm" id="c-survey" type="button">⬇️ แบบประเมิน</button>' +
+      '<p class="hint">คอลัมน์ "คาบ" ใน Google Sheets: 401–420 = เทอม 1 บทที่ 1 · 501–540 = เทอม 1 บทที่ 2 · 101–106 = เทอม 2 บทที่ 1 · 201–204 = เทอม 2 บทที่ 2 · 1–14 = เทอม 2 บทที่ 3<br>คอลัมน์ชนิดแบบทดสอบ: pre4/post4 = ลำดับและอนุกรม · pre5/post5 = แคลคูลัส · pre/post = สถิติ</p>' +
+      '<h3>ดาวน์โหลด CSV</h3><div class="row">' + DS.TEST_SETS.map((x) => '<button class="btn btn-ghost btn-sm" data-csv="' + x.key + '" type="button">⬇️ ผลแบบทดสอบ ' + esc(x.name) + '</button>').join('') + '<button class="btn btn-ghost btn-sm" id="c-survey" type="button">⬇️ แบบประเมิน</button>' +
       (src === 'sheet' ? '<button class="btn btn-ghost btn-sm" id="c-prog" type="button">⬇️ การเข้าเรียน/ฝึกหัด</button>' : '') + '</div>' +
       '<h3>ล้างข้อมูลในเครื่องนี้</h3><p class="hint">ลบเฉพาะผลแบบทดสอบ/แบบประเมินที่เก็บในเบราว์เซอร์เครื่องนี้ (ไม่ลบข้อมูลใน Google Sheets)</p><button class="btn btn-ghost btn-sm" id="d-clear" type="button" style="color:var(--bad)!important">🗑️ ล้างข้อมูลในเครื่อง</button></div>';
   }
   function wireData() {
     $('d-local').addEventListener('click', () => { loadLocal(); render(); DS.toast('ใช้ข้อมูลในเครื่องนี้'); });
-    $('c-tests').addEventListener('click', () => csv('test-results.csv', [['ชนิด', 'ชื่อ', 'เลขที่', 'ห้อง', 'คะแนน', 'เต็ม'].concat(T.topics.map((t) => t.title)).concat(['คำตอบ', 'เวลา(วินาที)', 'เวลาที่ทำ'])].concat(tests.map((r) => [MODE_TH[r.mode] || r.mode, r.name, r.number, r.room, r.score, r.total].concat(T.topics.map((t) => (r.topics && r.topics[t.id] || []).join('/'))).concat([r.answers, r.seconds, r.at])))));
+    root.querySelectorAll('[data-csv]').forEach((el) => el.addEventListener('click', () => {
+      const x = DS.testSet(el.dataset.csv), t = ALL[x.key];
+      csv('test-results-' + x.key + '.csv', [['ชนิด', 'ชื่อ', 'เลขที่', 'ห้อง', 'คะแนน', 'เต็ม'].concat(t.topics.map((p) => p.title)).concat(['คำตอบ', 'เวลา(วินาที)', 'เวลาที่ทำ'])].concat(rowsOf(x).map((r) => [modeTh(x, r), r.name, r.number, r.room, r.score, r.total].concat(t.topics.map((p) => (r.topics && r.topics[p.id] || []).join('/'))).concat([r.answers, r.seconds, r.at]))));
+    }));
     $('c-survey').addEventListener('click', () => csv('survey.csv', [['ชื่อ', 'เลขที่', 'ห้อง'].concat((window.SURVEY_ITEMS || []).map((x, i) => (i + 1) + '. ' + x[1])).concat(['เฉลี่ย', 'ชอบ', 'ปรับปรุง', 'เวลา'])].concat(surveys.map((s) => [s.name, s.number, s.room].concat(s.scores).concat([Number(s.mean).toFixed(2), s.liked, s.improve, s.at])))));
     const cp = $('c-prog'); if (cp && progress.length) cp.addEventListener('click', () => csv('progress.csv', [Object.keys(progress[0])].concat(progress.map((r) => Object.values(r)))));
     $('d-clear').addEventListener('click', () => {
@@ -191,20 +198,21 @@
 
   /* ---------- กรอบหน้า ---------- */
   function render() {
+    T = ALL[setKey];
     const tabs = [['students', 'ผู้เข้าเรียน'], ['tests', 'ผลแบบทดสอบ'], ['items', 'เฉลย/วิเคราะห์ข้อสอบ'], ['survey', 'ความพึงพอใจ'], ['conf', 'ขั้นที่นักเรียนติด'], ['data', 'ข้อมูล / Google Sheets']];
     root.innerHTML = '<div class="tabs no-print" role="tablist">' + tabs.map((t) => '<button type="button" class="chip-btn" role="tab" data-tab="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>').join('') +
       '<button type="button" class="chip-btn" id="logout" style="margin-left:auto">ออกจากระบบ</button></div>' +
       '<div class="tool-wrap">' + (tab === 'students' ? tabStudents() : tab === 'tests' ? tabTests() : tab === 'items' ? tabItems() : tab === 'survey' ? tabSurvey() : tab === 'conf' ? tabConf() : tabData()) + '</div>';
     root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
+    root.querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', () => { setKey = b.dataset.set; render(); }));
+    if (tab === 'items') DS.renderMath(root);
     $('logout').addEventListener('click', () => { try { sessionStorage.removeItem('ds6.tauth'); } catch (e) { /* ไม่เป็นไร */ } if (teacherSession()) window.DSAuth.logout(); else login(); });
     if (tab === 'data') wireData();
     if (tab === 'students') wireStudents();
   }
   function dash() { loadLocal(); render(); }
 
-  const loadTest = () => fetch(DS.BASE + 'data/pretest.json').then((r) => r.json())
-    .catch(() => new Promise((res, rej) => { const s = document.createElement('script'); s.src = DS.BASE + 'data/pretest.js'; s.onload = () => res(window.__PRETEST__); s.onerror = rej; document.head.appendChild(s); }));
   document.addEventListener('ds:ready', () => {
-    loadTest().then((t) => { T = t; if (teacherSession()) { dash(); tab = 'data'; render(); fetchSheet(); } else if (authed()) dash(); else login(); }).catch(() => { root.innerHTML = '<div class="err" style="display:block">โหลดข้อมูลแบบทดสอบไม่สำเร็จ</div>'; });
+    Promise.all(DS.TEST_SETS.map((x) => DS.loadTest(x).then((t) => { ALL[x.key] = t; }))).then(() => { T = ALL[setKey]; if (teacherSession()) { dash(); tab = 'data'; render(); fetchSheet(); } else if (authed()) dash(); else login(); }).catch(() => { root.innerHTML = '<div class="err" style="display:block">โหลดข้อมูลแบบทดสอบไม่สำเร็จ</div>'; });
   });
 })();

@@ -48,7 +48,7 @@
     const chosen = sets.filter((s) => sel.ids.has(s.id));
     const rubric = L.concept.find((b) => b.type === 'table');
     const pages = [];
-    const head = (t) => '<header class="ws-head"><div class="ws-brand"><img src="assets/school-logo.png" alt="" width="40" height="40"><div><b>DataSense คณิตศาสตร์พื้นฐาน ม.6</b><br><small>โรงเรียนบุรีรัมย์พิทยาคม · บทที่ 3 การวิเคราะห์และนำเสนอข้อมูลเชิงปริมาณ</small></div></div><div class="ws-title">คาบที่ 13 · ' + t + '</div></header>';
+    const head = (t) => '<header class="ws-head"><div class="ws-brand"><img src="assets/school-logo.png" alt="" width="40" height="40"><div><b>DataSense คณิตศาสตร์พื้นฐาน ม.6</b><br><small>โรงเรียนบุรีรัมย์พิทยาคม · ภาคเรียนที่ 2 บทที่ 3 การวิเคราะห์และนำเสนอข้อมูลเชิงปริมาณ</small></div></div><div class="ws-title">คาบที่ 13 · ' + t + '</div></header>';
 
     // หน้า 1
     pages.push('<section class="ws-page">' + head('ใบกิจกรรมกลุ่ม (1/3)') +

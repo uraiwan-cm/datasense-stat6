@@ -303,10 +303,12 @@ data.lessons.forEach((L) => {
   if (three.length === 14 && three.every((l, i) => l.no === i + 1 && l.status === 'ready')) ok(); else fail('บทที่ 3 ต้องมีคาบรหัส 1–14 เปิดครบ');
 }
 
-/* ---------- แบบทดสอบก่อน/หลังเรียน (data/pretest.json) ---------- */
-{
-  const pre = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'pretest.json'), 'utf8'));
-  console.log('แบบทดสอบก่อน/หลังเรียน');
+/* ---------- แบบทดสอบก่อน/หลังเรียน (data/pretest*.json) ---------- */
+['pretest', 'pretest-c4', 'pretest-c5'].forEach((name) => {
+  const pre = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', name + '.json'), 'utf8'));
+  console.log('แบบทดสอบก่อน/หลังเรียน (' + name + ')');
+  const built = fs.readFileSync(path.join(__dirname, '..', 'data', name + '.js'), 'utf8');
+  if (built.includes(JSON.stringify(pre))) ok(); else fail(name + '.js ไม่ตรงกับ ' + name + '.json (รัน node tools/build-data.js)');
   if (pre.items.length === 20) ok(); else fail('แบบทดสอบต้องมี 20 ข้อ (มี ' + pre.items.length + ')');
   const topicIds = new Set(pre.topics.map((t) => t.id));
   const ids = new Set();
@@ -332,7 +334,8 @@ data.lessons.forEach((L) => {
   });
   const per = {}; pre.items.forEach((it) => { per[it.topic] = (per[it.topic] || 0) + 1; });
   console.log('  จำนวนข้อต่อหัวข้อ: ' + JSON.stringify(per));
-}
+  console.log('  ตำแหน่งคำตอบ ก/ข/ค/ง: ' + [0, 1, 2, 3].map((k) => pre.items.filter((it) => it.correct === k).length).join('/'));
+});
 
 /* ---------- โจทย์ฝึกเพิ่มที่สุ่มตัวเลข (js/drills.js) ----------
    สุ่มโจทย์ทุกชนิด ทุกระดับ หลายร้อยชุด แล้วคำนวณเฉลยใหม่ด้วยโค้ดชุดอื่น (OPS/TOPS/ITEM_OPS ด้านบน) เทียบกับเฉลยของตัวสร้างโจทย์ */
