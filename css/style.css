@@ -320,6 +320,7 @@ a.card, .card.hoverable { text-decoration: none; color: inherit; }
 .chart-fig svg.func-svg { max-width: 520px; }
 .func-curve { fill: none; stroke: var(--pie-1); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
 .func-curve.func-c2 { stroke: var(--pie-2); }
+.func-curve.func-dash { stroke-dasharray: 8 5; stroke-width: 2.2; }
 .func-guide { stroke: var(--pie-3); stroke-width: 1.8; stroke-dasharray: 6 5; }
 .func-guide-t { fill: var(--text); font: 700 12.5px var(--font-head); }
 .func-pt-closed { fill: var(--pie-2); stroke: var(--pie-2); stroke-width: 2.2; }

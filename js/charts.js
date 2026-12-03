@@ -450,7 +450,7 @@
     });
     (opt.curves || []).forEach((cv, ci) => {
       const pts = cv.pts.filter((p) => p[1] >= yMin - 1e-9 && p[1] <= yMax + 1e-9);
-      s += '<polyline class="func-curve' + (ci % 2 ? ' func-c2' : '') + '" points="' + pts.map((p) => f(xOf(p[0])) + ',' + f(yOf(p[1]))).join(' ') + '"/>';
+      s += '<polyline class="func-curve' + ((cv.c2 !== undefined ? cv.c2 : ci % 2) ? ' func-c2' : '') + (cv.dash ? ' func-dash' : '') + '" points="' + pts.map((p) => f(xOf(p[0])) + ',' + f(yOf(p[1]))).join(' ') + '"/>';
     });
     (opt.marks || []).forEach((m) => {
       s += '<circle class="func-pt-' + (m.kind === 'open' ? 'open' : 'closed') + '" cx="' + f(xOf(m.x)) + '" cy="' + f(yOf(m.y)) + '" r="5.6"><title>' + esc('x = ' + clean(m.x) + ', y = ' + clean(m.y) + (m.kind === 'open' ? ' (จุดโปร่ง: ไม่รวมจุดนี้)' : '')) + '</title></circle>';
