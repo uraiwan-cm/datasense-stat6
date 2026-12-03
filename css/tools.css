@@ -69,10 +69,16 @@
 .slider-box input[type="range"] { width: 100%; accent-color: var(--pink); height: 36px; }
 .big-val { font-family: var(--font-head); font-size: 1.8rem; color: var(--pink-ink); font-variant-numeric: tabular-nums; }
 /* ตัวอย่างสูตร */
-.formula-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-.f-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; break-inside: avoid; }
-.f-card h3 { font-family: var(--font-head); font-size: 1.02rem; margin: 0 0 6px; }
-.f-card .tex { overflow-x: auto; padding: 4px 0; }
+.formula-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
+.f-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; break-inside: avoid; min-width: 0; }
+.f-card h4 { font-family: var(--font-head); font-size: 1.02rem; margin: 0 0 6px; }
+.f-card .tex { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.f-tools .chapter-tabs { justify-content: flex-start; margin: 0 0 12px; }
+.f-tools .f-print { margin: 0 0 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: .88rem; }
+.f-chapter { margin-bottom: 34px; }
+.f-chapter-title { font-family: var(--font-head); font-size: 1.35rem; margin: 0 0 4px; }
+.f-note { color: var(--muted); margin: 0 0 4px; }
+@media print { .f-chapter:not([hidden]) ~ .f-chapter:not([hidden]) { break-before: page; } .f-chapter-title, .f-group { break-after: avoid; } .formula-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .f-card { padding: 10px 12px; } .f-card .tex { overflow: visible; font-size: .9em; } .f-card .katex-display { margin: .35em 0; } }
 .f-card p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.6; }
 .f-card .lesson-tag { display: inline-block; font-size: .78rem; background: var(--tip-bg); border-radius: 999px; padding: 0 10px; margin-top: 6px; }
 @media print { .site-header, .site-footer, .no-print, .skip-link { display: none !important; } .page-hero { background: none; color: #000; padding: 0; } .page-hero h1, .page-hero p { color: #000; } body { font-size: 12pt; } .f-card { border-color: #999; } }
