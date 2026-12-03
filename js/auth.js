@@ -117,7 +117,7 @@
   function apply(r) {
     setGuest(false);
     switchOwner(r.uid);
-    S.set('auth', { uid: r.uid, email: r.email, name: r.name, number: r.number, room: r.room, session: r.session, exp: r.exp, sync: r.sync || 0 });
+    S.set('auth', { uid: r.uid, email: r.email, name: r.name, number: r.number, room: r.room, session: r.session, exp: r.exp, sync: r.sync || 0, teacher: r.teacher ? 1 : 0 });
     S.set('uid', r.uid);
     if (r.number && r.room) S.set('student', { name: r.name, number: r.number, room: r.room });
   }
@@ -199,7 +199,7 @@
             const S2 = window.DSSync;
             if (S2) say('กำลังดึงความก้าวหน้าของคุณ…');
             return (S2 ? S2.pull().then(() => S2.push()).catch(() => false) : Promise.resolve()).then(() => {
-              if (r.number && r.room) {
+              if ((r.number && r.room) || r.teacher) {                  // ครูไม่ต้องกรอกเลขที่และห้อง
                 if (mode === 'register') flash('บัญชีนี้สมัครไว้แล้ว เข้าสู่ระบบให้เรียบร้อย');
                 location.reload();
               } else showProfile(true);
@@ -254,6 +254,7 @@
     if (!a) return showLogin('login');
     const board = S.get('board', { on: false, nick: '' });
     modal('<div class="ava-center">' + avatarHtml(board.avatar, 'ava-xl') + '</div><h2 id="au-title">บัญชีของฉัน</h2><p><b>' + esc(a.name) + '</b><br>เลขที่ ' + esc(a.number || '-') + ' · ห้อง ' + esc(a.room || '-') + '<br>' + esc(a.email) + '</p>' +
+      (a.teacher ? '<p><a class="btn btn-primary btn-sm" href="' + DS.BASE + 'teacher.html">🔐 หน้าสำหรับครู</a></p>' : '') +
       '<p>ถ้าใช้เครื่องร่วมกับคนอื่น ให้ออกจากระบบเมื่อเรียนเสร็จ</p>' +
       '<div class="btn-row"><button class="btn btn-ghost btn-sm" type="button" id="au-edit">แก้ข้อมูลและ avatar</button><button class="btn btn-primary btn-sm" type="button" id="au-out">ออกจากระบบ</button>' + footer() + '</div>');
     wireClose();
@@ -324,7 +325,7 @@
       if (msg) DS.toast(msg);
     }, 0);
     const a = session();
-    if (GATED && a && (!a.number || !a.room)) addNotice(true);
+    if (GATED && a && !a.teacher && (!a.number || !a.room)) addNotice(true);
     else if (GATED && !a && !isGuest()) addNotice(false);
   });
 })();

@@ -19,12 +19,15 @@
     return 4294967296 * (2097151 & h2) + (h1 >>> 0);
   }
   const authed = () => { try { return sessionStorage.getItem('ds6.tauth') === '1'; } catch (e) { return false; } };
+  // บัญชี Google ที่ Apps Script บอกว่าเป็นครู (ค่านี้ใช้เลือกหน้าจอเท่านั้น ฝั่ง Apps Script ตรวจสิทธิ์ซ้ำทุกครั้งที่ขอข้อมูล)
+  const teacherSession = () => { const a = window.DSAuth && window.DSAuth.enabled && window.DSAuth.session(); return a && a.teacher ? a : null; };
 
   /* ---------- หน้าล็อกอิน ---------- */
   function login() {
     root.innerHTML = '<div class="form-card" style="max-width:480px"><h2 style="font-family:var(--font-head);margin-top:0">🔐 สำหรับครูผู้สอน</h2>' +
       '<form id="lg"><label for="pw">รหัสผ่าน</label><input id="pw" type="password" autocomplete="current-password" required><div id="lg-err" class="err" role="alert"></div>' +
       '<div class="row" style="margin-top:12px"><button class="btn btn-primary" type="submit">เข้าสู่ระบบ</button></div></form>' +
+      (window.DSAuth && window.DSAuth.enabled ? '<p class="hint" style="margin-top:16px">หรือใช้บัญชี Google ของครู (ไม่ต้องใช้รหัสผ่านและรหัสครู)</p><button class="btn btn-ghost btn-sm" type="button" id="lg-google">เข้าสู่ระบบด้วย Google</button>' : '') +
       '<details style="margin-top:18px"><summary>ตั้งรหัสผ่านใหม่ (สร้างค่าแฮช)</summary><p class="hint">พิมพ์รหัสที่ต้องการ แล้วนำค่าที่ได้ไปวางที่ <code>teacherHash</code> ในไฟล์ js/config.js</p>' +
       '<input id="newpw" type="text" placeholder="รหัสใหม่" autocomplete="off"><p>ค่าแฮช: <code id="newhash">–</code></p></details></div>';
     $('lg').addEventListener('submit', (e) => {
@@ -32,6 +35,7 @@
       if (cyrb53($('pw').value) === Number(CFG.teacherHash)) { try { sessionStorage.setItem('ds6.tauth', '1'); } catch (x) { /* ไม่เป็นไร */ } dash(); }
       else $('lg-err').textContent = 'รหัสผ่านไม่ถูกต้อง';
     });
+    const g = $('lg-google'); if (g) g.addEventListener('click', () => window.DSAuth.open('login'));
     $('newpw').addEventListener('input', (e) => { $('newhash').textContent = e.target.value ? cyrb53(e.target.value) : '–'; });
   }
 
@@ -149,7 +153,7 @@
       '<p class="hint">ผลที่นักเรียนทำจะเก็บในเครื่องของนักเรียนเอง จึงเห็นรวมทั้งห้องได้ต้องดึงจาก Google Sheets (ตั้ง <code>endpoint</code> ใน js/config.js ตามคู่มือ)</p>' +
       '<div class="row"><button class="btn btn-ghost btn-sm" id="d-local" type="button">ใช้ข้อมูลในเครื่องนี้</button>' +
       (CFG.sheetUrl ? '<a class="btn btn-ghost btn-sm" href="' + esc(CFG.sheetUrl) + '" target="_blank" rel="noopener">เปิด Google Sheets ↗</a>' : '') + '</div>' +
-      '<h3>ดึงข้อมูลจาก Google Sheets</h3><label for="tk">รหัสครู (TEACHER_KEY ที่ตั้งใน Apps Script)</label><input id="tk" type="password" autocomplete="off">' +
+      '<h3>ดึงข้อมูลจาก Google Sheets</h3>' + (teacherSession() ? '<p class="hint">เข้าสู่ระบบด้วยบัญชีครู ' + esc(teacherSession().email) + ' ไม่ต้องใส่รหัสครู</p>' : '<label for="tk">รหัสครู (TEACHER_KEY ที่ตั้งใน Apps Script)</label><input id="tk" type="password" autocomplete="off">') +
       '<div class="row" style="margin-top:10px"><button class="btn btn-primary btn-sm" id="d-fetch" type="button"' + (CFG.endpoint ? '' : ' disabled') + '>ดึงข้อมูลล่าสุด</button></div><div id="d-msg" class="hint" role="status">' + (CFG.endpoint ? '' : 'ยังไม่ได้ตั้งค่า endpoint') + '</div>' +
       '<p class="hint">คอลัมน์ "คาบ" ใน Google Sheets: 1–14 = บทที่ 3 คาบที่ 1–14 · 101–106 = บทที่ 1 · 201–204 = บทที่ 2</p>' +
       '<h3>ดาวน์โหลด CSV</h3><div class="row"><button class="btn btn-ghost btn-sm" id="c-tests" type="button">⬇️ ผลแบบทดสอบ</button><button class="btn btn-ghost btn-sm" id="c-survey" type="button">⬇️ แบบประเมิน</button>' +
@@ -165,16 +169,23 @@
       if (!confirm('ลบผลแบบทดสอบและแบบประเมินในเครื่องนี้ทั้งหมด? การลบนี้ย้อนกลับไม่ได้')) return;
       DS.Store.set('tests', []); DS.Store.set('surveys', []); if (src === 'local') loadLocal(); render(); DS.toast('ล้างข้อมูลในเครื่องแล้ว');
     });
-    $('d-fetch').addEventListener('click', () => {
-      const msg = $('d-msg'); msg.textContent = 'กำลังดึงข้อมูล…';
-      fetch(CFG.endpoint + (CFG.endpoint.indexOf('?') < 0 ? '?' : '&') + 'action=read&tk=' + encodeURIComponent($('tk').value))
-        .then((r) => r.json()).then((j) => {
-          if (!j.ok) throw new Error(j.error || 'ดึงข้อมูลไม่สำเร็จ');
-          const parse = (r) => Object.assign({}, r, { topics: typeof r.topics === 'string' ? safeJson(r.topics, {}) : r.topics || {} });
-          tests = (j.tests || []).map(parse); surveys = (j.surveys || []).map((s) => Object.assign({}, s, { scores: typeof s.scores === 'string' ? safeJson(s.scores, []) : s.scores || [] }));
-          progress = j.progress || []; confused = j.confused || []; students = j.students || []; src = 'sheet'; tab = 'students'; render(); DS.toast('ดึงข้อมูลแล้ว: ผู้เข้าเรียน ' + students.length + ' บัญชี · ผลทดสอบ ' + tests.length + ' รายการ');
-        }).catch((e) => { msg.textContent = 'ผิดพลาด: ' + e.message + ' (ตรวจ URL, การ deploy ว่าให้ "ทุกคน" เข้าถึงได้ และรหัสครู)'; });
-    });
+    $('d-fetch').addEventListener('click', fetchSheet);
+  }
+  const TERR = { 'not teacher': 'บัญชีนี้ไม่มีสิทธิ์ครูแล้ว', 'login required': 'หมดเวลาการเข้าสู่ระบบ กรุณาเข้าใหม่', unauthorized: 'รหัสครูไม่ถูกต้อง' };
+  function requestData() {
+    const a = teacherSession();
+    if (a) return fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ key: CFG.key || '', type: 'teacherRead', session: a.session }) });
+    return fetch(CFG.endpoint + (CFG.endpoint.indexOf('?') < 0 ? '?' : '&') + 'action=read&tk=' + encodeURIComponent($('tk').value));
+  }
+  function fetchSheet() {
+    const say = (t) => { const m = $('d-msg'); if (m) m.textContent = t; else DS.toast(t); };
+    say('กำลังดึงข้อมูล…');
+    requestData().then((r) => r.json()).then((j) => {
+      if (!j.ok) throw new Error(TERR[j.error] || j.error || 'ดึงข้อมูลไม่สำเร็จ');
+      const parse = (r) => Object.assign({}, r, { topics: typeof r.topics === 'string' ? safeJson(r.topics, {}) : r.topics || {} });
+      tests = (j.tests || []).map(parse); surveys = (j.surveys || []).map((s) => Object.assign({}, s, { scores: typeof s.scores === 'string' ? safeJson(s.scores, []) : s.scores || [] }));
+      progress = j.progress || []; confused = j.confused || []; students = j.students || []; src = 'sheet'; tab = 'students'; render(); DS.toast('ดึงข้อมูลแล้ว: ผู้เข้าเรียน ' + students.length + ' บัญชี · ผลทดสอบ ' + tests.length + ' รายการ');
+    }).catch((e) => { say('ผิดพลาด: ' + e.message + ' (ตรวจอินเทอร์เน็ต การ deploy Apps Script และสิทธิ์ครู)'); });
   }
   const safeJson = (s, d) => { try { return JSON.parse(s); } catch (e) { return d; } };
 
@@ -185,7 +196,7 @@
       '<button type="button" class="chip-btn" id="logout" style="margin-left:auto">ออกจากระบบ</button></div>' +
       '<div class="tool-wrap">' + (tab === 'students' ? tabStudents() : tab === 'tests' ? tabTests() : tab === 'items' ? tabItems() : tab === 'survey' ? tabSurvey() : tab === 'conf' ? tabConf() : tabData()) + '</div>';
     root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
-    $('logout').addEventListener('click', () => { try { sessionStorage.removeItem('ds6.tauth'); } catch (e) { /* ไม่เป็นไร */ } login(); });
+    $('logout').addEventListener('click', () => { try { sessionStorage.removeItem('ds6.tauth'); } catch (e) { /* ไม่เป็นไร */ } if (teacherSession()) window.DSAuth.logout(); else login(); });
     if (tab === 'data') wireData();
     if (tab === 'students') wireStudents();
   }
@@ -194,6 +205,6 @@
   const loadTest = () => fetch(DS.BASE + 'data/pretest.json').then((r) => r.json())
     .catch(() => new Promise((res, rej) => { const s = document.createElement('script'); s.src = DS.BASE + 'data/pretest.js'; s.onload = () => res(window.__PRETEST__); s.onerror = rej; document.head.appendChild(s); }));
   document.addEventListener('ds:ready', () => {
-    loadTest().then((t) => { T = t; authed() ? dash() : login(); }).catch(() => { root.innerHTML = '<div class="err" style="display:block">โหลดข้อมูลแบบทดสอบไม่สำเร็จ</div>'; });
+    loadTest().then((t) => { T = t; if (teacherSession()) { dash(); tab = 'data'; render(); fetchSheet(); } else if (authed()) dash(); else login(); }).catch(() => { root.innerHTML = '<div class="err" style="display:block">โหลดข้อมูลแบบทดสอบไม่สำเร็จ</div>'; });
   });
 })();

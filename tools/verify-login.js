@@ -58,6 +58,22 @@ ok(rd.ok && rd.students.length === 2 && rd.students[0].email === 'a@example.com'
 ok(S.get({ action: 'read', tk: 'x' }).ok === false, 'รหัสครูผิดอ่านไม่ได้');
 ['class', 'board'].forEach((a) => ok(JSON.stringify(S.get({ action: a })).indexOf('@') < 0, a + ' ต้องไม่มีอีเมล'));
 
+// สิทธิ์ครูตามอีเมล (ใช้อีเมลสมมติ)
+const tr = (extra) => post(Object.assign({ type: 'teacherRead', session: r.session }, extra));
+const props = S.ctx.PropertiesService.getScriptProperties();
+ok(r.teacher === 0 && tr().error === 'not teacher', 'ยังไม่ตั้งรายชื่อ = ไม่มีใครเป็นครู');
+props.setProperty('TEACHER_EMAILS', ' other@school.ac.th ,  A@EXAMPLE.com');
+ok(post({ type: 'login', credential: 'a' }).teacher === 1, 'อีเมลครูได้สิทธิ์ (ไม่สนตัวพิมพ์เล็กใหญ่)');
+const td = tr();
+ok(td.ok && td.students.length === 2 && Array.isArray(td.progress) && Array.isArray(td.tests), 'ครูอ่านข้อมูลด้วย session');
+const fb = post({ type: 'login', credential: 'formula' });
+ok(fb.teacher === 0 && tr({ session: fb.session }).error === 'not teacher' && !tr({ session: fb.session }).students, 'นักเรียนอ่านไม่ได้');
+ok(tr({ session: 'x.y.z' }).error === 'login required' && tr({ session: forged.join('.') }).ok === false, 'session ปลอมอ่านไม่ได้');
+ok(S.post({ type: 'teacherRead', session: r.session, key: 'wrong' }).ok === false, 'key ผิด');
+ok(tr({ email: 'a@example.com', session: fb.session }).ok === false, 'ส่งอีเมลมาเองไม่ได้สิทธิ์');
+props.setProperty('TEACHER_EMAILS', 'a@example.co, example.com');
+ok(tr().error === 'not teacher', 'อีเมลคล้ายกันไม่นับ และถอดรายชื่อแล้วหมดสิทธิ์ทันที');
+
 const D = load({ GOOGLE_CLIENT_ID: CID, ALLOWED_DOMAINS: ['school.ac.th'] });
 D.tokens.in = claims(CID, '1', 'x@school.ac.th', 'x'); D.tokens.out = claims(CID, '2', 'x@gmail.com', 'x'); D.tokens.trick = claims(CID, '3', 'x@evilschool.ac.th', 'x');
 ok(D.post({ type: 'login', credential: 'in' }).ok, 'โดเมนที่อนุญาต');

@@ -7,6 +7,8 @@
  *
  * เว็บส่งข้อมูลแบบ POST (text/plain) ที่มีฟิลด์ type = 'progress' (หรือไม่มี) | 'test' | 'survey'
  * ครูดึงข้อมูลกลับด้วย GET ?action=read&tk=<TEACHER_KEY> (ต้องตั้ง TEACHER_KEY ก่อน)
+ * หรือเข้าสู่ระบบด้วย Google ด้วยอีเมลครู: ตั้ง Script property ชื่อ TEACHER_EMAILS (คั่นด้วยจุลภาค) ใน Project Settings ของ Apps Script
+ * (เก็บอีเมลไว้ตรงนั้น ไม่เขียนลงในโค้ด เพราะโค้ดชุดนี้เผยแพร่สาธารณะ)
  */
 var SECRET_KEY = '';      // ใส่รหัสเดียวกับ key ใน js/config.js (ว่างไว้ = ไม่ตรวจ)
 var CLASS_PUBLIC = true;  // true = หน้า "ข้อมูลของห้องเรา" ดึงข้อมูลห้องแบบไม่ระบุชื่อได้ (ไม่มี uid/ชื่อ) · false = ปิด
@@ -68,6 +70,7 @@ function doPost(e) {
   try {
     var q = JSON.parse(e.postData.contents);
     if (q.type === 'stateGet') return out_(SECRET_KEY && q.key !== SECRET_KEY ? { ok: false, error: 'bad key' } : stateGet_(q));
+    if (q.type === 'teacherRead') return out_(SECRET_KEY && q.key !== SECRET_KEY ? { ok: false, error: 'bad key' } : teacherRead_(q));
   } catch (err) {
     return out_({ ok: false, error: String(err) });
   }
@@ -236,7 +239,7 @@ function who_(token) {
   return uid ? findStudent_(uid) : null;
 }
 function reply_(st, session) {
-  return { ok: true, sync: 1, uid: st.uid, email: st.email, name: st.name, number: st.number, room: st.room, session: session.token, exp: session.exp };
+  return { ok: true, sync: 1, teacher: isTeacher_(st.email) ? 1 : 0, uid: st.uid, email: st.email, name: st.name, number: st.number, room: st.room, session: session.token, exp: session.exp };
 }
 function login_(d) {
   if (!GOOGLE_CLIENT_ID) return { ok: false, error: 'login disabled' };
@@ -262,6 +265,21 @@ function profile_(d) {
   getSheet_('Students').getRange(st.row, 3, 1, 3).setValues([[name, t_(number), t_(room)]]);
   st.name = name; st.number = number; st.room = room;
   return reply_(st, { token: d.session, exp: Number(String(d.session).split('.')[1]) });
+}
+
+/* ---------- สิทธิ์ครูตามอีเมลของบัญชี Google ---------- */
+function isTeacher_(email) {
+  var list = String(PropertiesService.getScriptProperties().getProperty('TEACHER_EMAILS') || '').toLowerCase().split(/[\s,;]+/);
+  email = String(email || '').toLowerCase();
+  return !!email && list.indexOf(email) >= 0;
+}
+// ตรวจสิทธิ์ทุกครั้งที่ขอข้อมูล: อีเมลอ่านจากแผ่น Students ตาม session (ไม่เชื่อค่าที่เครื่องส่งมา) ถอดอีเมลออกจากรายการเมื่อใด สิทธิ์หมดทันที
+function teacherRead_(d) {
+  if (!GOOGLE_CLIENT_ID) return { ok: false, error: 'login disabled' };
+  var me = who_(d.session);
+  if (!me) return { ok: false, error: 'login required' };
+  if (!isTeacher_(me.email)) return { ok: false, error: 'not teacher' };
+  return readAll_();
 }
 
 /* ---------- ความก้าวหน้าข้ามเครื่อง ---------- */
@@ -317,6 +335,11 @@ function doGet(e) {
   }
   if (p.action !== 'read') return out_({ ok: true, message: 'DataSense endpoint is running' });
   if (!TEACHER_KEY || p.tk !== TEACHER_KEY) return out_({ ok: false, error: 'unauthorized' });
+  return out_(readAll_());
+}
+
+// ข้อมูลทั้งหมดสำหรับหน้าครู (เรียกได้เฉพาะหลังตรวจรหัสครูหรืออีเมลครูแล้ว)
+function readAll_() {
   var tests = rows_('Tests').map(function (r) {
     return { id: r[0], at: toIso_(r[1]), uid: r[2], name: r[3], number: r[4], room: r[5], mode: r[6], score: r[7], total: r[8], answers: r[9], seconds: r[10], topics: r[11] };
   });
@@ -330,7 +353,7 @@ function doGet(e) {
   });
   var confused = rows_('Confused').map(function (r) { return { uid: r[0], lesson: r[1], ex: r[2], step: r[3], title: r[4], flag: r[5] }; });
   var students = rows_('Students').map(function (r) { return { uid: r[0], email: r[1], name: r[2], number: r[3], room: r[4], first: toIso_(r[5]), last: toIso_(r[6]) }; });
-  return out_({ ok: true, tests: tests, surveys: surveys, progress: progress, confused: confused, students: students });
+  return { ok: true, tests: tests, surveys: surveys, progress: progress, confused: confused, students: students };
 }
 
 // Google Sheets แปลงข้อความรูปแบบ yyyy-mm-dd เป็นวันที่ให้เอง จึงแปลงกลับเป็นข้อความก่อนเทียบ/ส่งออก
