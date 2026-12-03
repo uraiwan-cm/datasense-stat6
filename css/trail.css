@@ -1,0 +1,60 @@
+/* ==========================================================
+   trail.css — แผนที่ผจญภัย (js/trail.js)
+   ========================================================== */
+#path-list[data-view="map"] .path-grid { display: none; }
+#path-list[data-view="list"] .trail { display: none; }
+
+.path-tools { flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.path-views { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); }
+.path-view { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font: 600 .9rem var(--font-head); cursor: pointer; }
+.path-view[aria-pressed="true"] { background: var(--grad); color: #fff; }
+
+.trail { --row: 108px; --node: 62px; list-style: none; margin: 0 auto; padding: 8px 8px 4px; max-width: 640px; border-radius: 20px; background: var(--grad-soft); overflow: hidden; }
+.stop { position: relative; height: var(--row); margin: 0 8px; }
+/* เส้นทางจากกลางด่านนี้ไปกลางด่านถัดไป */
+.way { position: absolute; left: 0; top: 50%; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.way path { fill: none; stroke: var(--muted); stroke-opacity: .55; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 13; vector-effect: non-scaling-stroke; }
+.way.lit path { stroke: #f5b301; stroke-opacity: 1; stroke-width: 7; stroke-dasharray: none; filter: drop-shadow(0 0 5px rgba(245, 179, 1, .7)); }
+
+.hop { position: absolute; inset: 0; z-index: 1; display: block; color: inherit; text-decoration: none; }
+.node { position: absolute; left: calc(var(--x) * 1%); top: 50%; translate: -50% -50%; display: grid; place-items: center; width: var(--node); height: var(--node); border-radius: 50%; background: var(--card); border: 4px solid var(--border); color: var(--text); font: 700 1.35rem var(--font-head); box-shadow: 0 6px 0 rgba(30, 58, 138, .22); transition: scale .25s cubic-bezier(.3, 1.8, .5, 1); }
+a.hop:hover .node, a.hop:focus-visible .node { scale: 1.14; }
+a.hop:focus-visible { outline: none; }
+a.hop:focus-visible .node { outline: 3px solid var(--pink); outline-offset: 3px; }
+.node i { position: absolute; right: -8px; top: -8px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #047857; border: 2px solid #fff; color: #fff; font: 700 .85rem/1 var(--font-head); font-style: normal; }
+.node i.flag { background: transparent; border: 0; right: -14px; top: -20px; font-size: 1.6rem; animation: flag-wave 1.4s ease-in-out infinite alternate; transform-origin: 20% 100%; }
+
+.tag { position: absolute; top: 50%; translate: 0 -50%; display: block; line-height: 1.4; }
+.to-right .tag { left: calc(var(--x) * 1% + var(--node) / 2 + 12px); right: 0; }
+.to-left .tag { right: calc(100% - var(--x) * 1% + var(--node) / 2 + 12px); left: 0; text-align: right; }
+.tag small { display: block; color: var(--muted); font-size: .76rem; }
+.tag small em { font-style: normal; font-weight: 700; color: var(--pink-ink); }
+.tag b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; font: 600 .92rem/1.4 var(--font-head); }
+.stars { display: block; color: #d97706; letter-spacing: 2px; font-size: .95rem; }
+.stars s { text-decoration: none; color: var(--muted); opacity: .35; }
+
+.stop.is-done .node { background: radial-gradient(circle at 35% 30%, #fff3b0, #f5b301 75%); border-color: #fff; color: #5b3a00; box-shadow: 0 0 0 5px rgba(245, 179, 1, .35), 0 0 22px 6px rgba(245, 179, 1, .55), 0 6px 0 #b7791f; }
+.stop.is-next .node { background: var(--grad); border-color: #fff; color: #fff; animation: node-pulse 1.6s ease-in-out infinite; }
+.stop.is-doing .node { border-color: #f59e0b; border-style: dashed; }
+.stop.is-soon .node, .stop.is-soon .tag { opacity: .5; }
+.chest .node { border-radius: 18px; font-size: 1.8rem; filter: grayscale(1); }
+.chest.is-done .node { filter: none; animation: node-pulse 1.6s ease-in-out infinite; }
+.chest .way { display: none; }
+.decor { position: absolute; top: 50%; translate: 0 -50%; font-size: 1.9rem; opacity: .75; pointer-events: none; }
+.to-right .decor { left: 3%; }
+.to-left .decor { right: 3%; }
+
+@keyframes node-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, .65), 0 6px 0 rgba(30, 58, 138, .22); } 50% { box-shadow: 0 0 0 13px rgba(236, 72, 153, 0), 0 6px 0 rgba(30, 58, 138, .22); } }
+@keyframes flag-wave { from { rotate: -10deg; } to { rotate: 12deg; } }
+
+@media (max-width: 600px) {
+  .trail { --row: 104px; --node: 54px; padding: 6px 2px 2px; }
+  .stop { margin: 0 4px; }
+  .node { font-size: 1.15rem; }
+  .tag b { font-size: .82rem; }
+  .decor { display: none; }
+  .path-view { padding: 0 12px; font-size: .85rem; }
+  .pg-body { padding: 4px 8px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .stop .node, .node i.flag { animation: none; } }
+@media print { #path-list[data-view="map"] .path-grid { display: grid; } .trail, .path-tools { display: none; } }

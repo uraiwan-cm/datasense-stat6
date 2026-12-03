@@ -200,6 +200,8 @@
     const asked = Number((/[?&]ch=(\d+)/.exec(location.search) || [])[1]);
     if (chapterInfo(data, asked)) Store.set('chapter', asked);
     paintHomeChapter(data);
+    // กลับมาจากหน้าบทเรียนด้วยปุ่มย้อนกลับ ให้ด่านที่เพิ่งผ่านสว่างทันที
+    window.addEventListener('pageshow', (e) => { if (e.persisted) { paintHomeChapter(data); observeReveal(); } });
     const pick = (e) => {
       const b = e.target.closest('[data-ch]');
       if (!b) return;
@@ -277,7 +279,11 @@
       const groups = data.groups.filter((g) => g.chapter === ch);
       const nextUp = mine.find((l) => l.status === 'ready' && !Progress.get(l.no).done);
       const openId = nextUp ? nextUp.group : groups.length ? groups[0].id : null;
-      pathEl.innerHTML = '<div class="path-tools"><button type="button" class="btn btn-ghost btn-sm" id="path-all"></button></div>' + groups.map((g) => {
+      // สองมุมมอง: แผนที่ผจญภัย (js/trail.js) หรือรายการการ์ดแบบเดิม จำที่เลือกไว้ในเครื่อง
+      const view = window.Trail && Store.get('pathView', 'map') !== 'list' ? 'map' : 'list';
+      pathEl.dataset.view = view;
+      const views = window.Trail ? '<div class="path-views" role="group" aria-label="เลือกมุมมองของแผนที่">' + [['map', '🗺️ แผนที่ผจญภัย'], ['list', '☰ รายการ']].map((v) => '<button type="button" class="path-view" data-view="' + v[0] + '" aria-pressed="' + (v[0] === view) + '">' + v[1] + '</button>').join('') + '</div>' : '';
+      pathEl.innerHTML = '<div class="path-tools">' + views + '<button type="button" class="btn btn-ghost btn-sm" id="path-all"></button></div>' + groups.map((g, gi) => {
         const cards = mine.filter((l) => l.group === g.id).map((l) => {
           const soon = l.status !== 'ready';
           const st = soon ? 'soon' : Progress.status(l.no);
@@ -293,9 +299,17 @@
         const inGroup = mine.filter((l) => l.group === g.id), got = inGroup.filter((l) => Progress.get(l.no).done).length;
         return '<details class="path-group" id="group-' + g.id + '"' + (g.id === openId ? ' open' : '') + '><summary><span class="pg-ic" aria-hidden="true">' + g.emoji + '</span>' +
           '<div class="pg-text"><h3>' + esc(g.title) + '</h3><small>คาบ ' + g.from + (g.to !== g.from ? '–' + g.to : '') + ' · เรียนจบแล้ว ' + got + ' จาก ' + inGroup.length + ' คาบ</small></div></summary>' +
-          '<div class="pg-body"><p class="group-desc">' + esc(g.desc) + '</p><div class="path-grid">' + cards + '</div></div></details>';
+          '<div class="pg-body"><p class="group-desc">' + esc(g.desc) + '</p>' +
+          (window.Trail ? window.Trail.html(inGroup, { chapter: ch, nextNo: nextUp ? nextUp.no : null, last: gi === groups.length - 1, progress: Progress.get, url: lessonUrl, title: (l) => plainTitle(l.title), esc }) : '') +
+          '<div class="path-grid">' + cards + '</div></div></details>';
       }).join('');
       wirePathAll(pathEl);
+      pathEl.querySelectorAll('.path-view').forEach((b) => b.addEventListener('click', () => {
+        pathEl.dataset.view = b.dataset.view;
+        Store.set('pathView', b.dataset.view);
+        pathEl.querySelectorAll('.path-view').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        observeReveal(pathEl);
+      }));
     }
     // แถบความคืบหน้าของบทที่เลือก
     const total = mine.length;
