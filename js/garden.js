@@ -2,7 +2,7 @@
    garden.js — "สวนข้อมูล" ของบทที่เลือก (หน้าแรก) แปลงละ 1 คาบ + มาสคอต "น้องจุด"
    - แปลงของแต่ละคาบ: ยังไม่เริ่ม = เมล็ด · กำลังเรียน = ต้นอ่อน · เรียนจบ = ดอกบาน
    - ใช้ความคืบหน้าที่เก็บในเครื่อง (DS.Progress) ไม่ส่งข้อมูลใด ๆ เพิ่ม
-   - น้องจุด = ค่าผิดปกติที่ชอบบินออกนอกกรอบ กดแล้วให้เกร็ดสถิติ
+   - น้องจุด = ค่าผิดปกติที่ชอบบินออกนอกกรอบ กดแล้วให้เกร็ดความรู้
    ========================================================== */
 (function () {
   'use strict';
@@ -10,14 +10,6 @@
   // สีดอกตามกลุ่มเนื้อหา (เรียงตามลำดับกลุ่มใน data/lessons.json)
   const COLORS = ['#3b82f6', '#ec4899', '#f59e0b', '#8b5cf6', '#10b981'];
   const LABEL = { todo: 'ยังเป็นเมล็ด', doing: 'ต้นอ่อน (กำลังเรียน)', done: 'ดอกบานแล้ว (เรียนจบ)', soon: 'ยังไม่เปิด' };
-  const TIPS = [
-    'ฉันคือ “ค่าผิดปกติ” ถ้าข้อมูลต่ำกว่า Q₁ − 1.5×IQR หรือสูงกว่า Q₃ + 1.5×IQR จะนับว่าหลุดกรอบแบบฉัน',
-    'IQR = Q₃ − Q₁ คือความกว้างของข้อมูลช่วงกลางประมาณครึ่งหนึ่ง',
-    'ถ้าฉันมีค่าสูงมาก ๆ ค่าเฉลี่ยจะถูกดึงตามมา แต่มัธยฐานมักเปลี่ยนน้อยกว่า',
-    'เจอฉันแล้วอย่าเพิ่งตัดทิ้งนะ ตรวจก่อนว่าบันทึกผิด หรือเป็นค่าจริงที่น่าสนใจ',
-    'พิสัย = ค่ามากที่สุด − ค่าน้อยที่สุด ฉันตัวเดียวก็ทำให้พิสัยกว้างขึ้นได้',
-    'ก่อนหามัธยฐาน อย่าลืมเรียงข้อมูลจากน้อยไปมาก'
-  ];
 
   /* ---------- ภาพต้นไม้ในแปลง (SVG) ---------- */
   function plant(st, color) {
@@ -54,7 +46,7 @@
         '<div class="g-scene">' +
           '<div class="g-sky">' +
             '<span class="g-sun" aria-hidden="true"></span><span class="g-cloud c1" aria-hidden="true"></span><span class="g-cloud c2" aria-hidden="true"></span>' +
-            '<button type="button" class="g-dot" id="g-dot" aria-label="น้องจุด กดเพื่อฟังเกร็ดสถิติ"><svg viewBox="0 0 48 40" aria-hidden="true">' +
+            '<button type="button" class="g-dot" id="g-dot" aria-label="น้องจุด กดเพื่อฟังเกร็ดความรู้"><svg viewBox="0 0 48 40" aria-hidden="true">' +
               '<ellipse class="g-wing w1" cx="11" cy="14" rx="10" ry="6"/><ellipse class="g-wing w2" cx="37" cy="14" rx="10" ry="6"/>' +
               '<circle cx="24" cy="23" r="14" fill="#ec4899" stroke="#fff" stroke-width="2.5"/>' +
               '<circle cx="19" cy="20" r="3.4" fill="#fff"/><circle cx="29" cy="20" r="3.4" fill="#fff"/>' +
@@ -110,19 +102,19 @@
 
     function hello() {
       const n = nextLesson();
-      bubble.textContent = n ? 'สวัสดี! ฉันน้องจุด กดตัวฉันเพื่อฟังเกร็ดสถิติ · แปลงต่อไปที่รอรดน้ำคือคาบที่ ' + n.period
-        : !mine().some((l) => l.status === 'ready') ? 'บทนี้กำลังเตรียมแปลงอยู่ กดตัวฉันเพื่อฟังเกร็ดสถิติระหว่างรอได้นะ'
+      bubble.textContent = n ? 'สวัสดี! ฉันน้องจุด กดตัวฉันเพื่อฟังเกร็ดความรู้ · แปลงต่อไปที่รอรดน้ำคือคาบที่ ' + n.period
+        : !mine().some((l) => l.status === 'ready') ? 'บทนี้กำลังเตรียมแปลงอยู่ กดตัวฉันเพื่อฟังเกร็ดความรู้ระหว่างรอได้นะ'
         : mine().some((l) => l.status !== 'ready') ? 'เก่งมาก! เรียนครบคาบที่เปิดแล้ว แปลงที่เหลือกำลังเตรียมอยู่นะ'
-        : 'เก่งมาก! สวนบานครบแล้ว กดตัวฉันเพื่อทบทวนเกร็ดสถิติได้นะ';
+        : 'เก่งมาก! สวนบานครบแล้ว กดตัวฉันเพื่อทบทวนเกร็ดความรู้ได้นะ';
     }
 
     btn.addEventListener('click', () => { preview = !preview; paint(); });
     more.addEventListener('click', () => { showAll = !showAll; paint(); });
-    host.querySelector('#g-dot').addEventListener('click', () => { tip = (tip + 1) % TIPS.length; bubble.textContent = TIPS[tip]; });
+    host.querySelector('#g-dot').addEventListener('click', () => { const tips = window.Pet.tipsFor(DS.currentChapter(data)); tip = (tip + 1) % tips.length; bubble.textContent = tips[tip]; });
     // กลับมาจากหน้าบทเรียนด้วยปุ่มย้อนกลับ ให้สวนอัปเดตทันที
     window.addEventListener('pageshow', (e) => { if (e.persisted) { paint(); hello(); } });
 
-    document.addEventListener('ds:chapter', () => { preview = false; showAll = false; paint(); hello(); });
+    document.addEventListener('ds:chapter', () => { preview = false; showAll = false; tip = -1; paint(); hello(); });
     paint(); hello();
   }
 

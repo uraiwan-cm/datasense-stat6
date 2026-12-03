@@ -8,7 +8,19 @@ let n = 0, bad = 0;
 const ok = (c, m) => { n++; if (!c) { bad++; console.log('ผิด:', m); } };
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
-data.chapters.forEach((c) => ok(P.tipsFor(c.no).length >= 3 && P.tipsFor(c.no).every((t) => t.length <= 130), 'เกร็ดบท ' + c.no));
+data.groups.forEach((g) => {
+  const own = P.TIPS[g.id] || [], list = P.tipsFor(g.chapter, g.id);
+  ok(own.length >= 3 && own.every((t) => t.length <= 130 && !/[$\\]/.test(t)), 'เกร็ดกลุ่ม ' + g.id);   // ข้อความล้วน ไม่มีโค้ดสูตร
+  ok(own.every((t, i) => list[i] === t), 'กลุ่มที่เรียนอยู่ต้องมาก่อน ' + g.id);
+});
+ok(Object.keys(P.TIPS).every((id) => data.groups.some((g) => g.id === id)), 'ไม่มีรหัสกลุ่มเกิน');
+data.chapters.forEach((c) => {
+  const mine = data.groups.filter((g) => g.chapter === c.no), all = [].concat(...mine.map((g) => P.TIPS[g.id])).sort();
+  ok(JSON.stringify(P.tipsFor(c.no).slice().sort()) === JSON.stringify(all), 'เกร็ดรวมบท ' + c.no + ' ครบและไม่ปนบทอื่น');
+  mine.forEach((g) => ok(JSON.stringify(P.tipsFor(c.no, g.id).slice().sort()) === JSON.stringify(all), 'เกร็ดคาบในกลุ่ม ' + g.id));
+});
+ok(new Set([].concat(...Object.values(P.TIPS))).size === [].concat(...Object.values(P.TIPS)).length, 'เกร็ดไม่ซ้ำกัน');
+ok(read('js/garden.js').includes('Pet.tipsFor'), 'สวนข้อมูลใช้เกร็ดชุดเดียวกัน');
 const d = (s) => new Date(s + 'T12:00:00');
 [['2026-11-24', false], ['2026-11-25', true], ['2026-12-31', true], ['2027-01-05', true], ['2027-01-06', false]].forEach(([s, v]) => ok(P.hatFor(d(s)) === v, 'หมวก ' + s));
 
