@@ -65,11 +65,14 @@
           '</div>' +
           '<ul class="g-beds" id="g-beds"></ul>' +
         '</div>' +
+        '<button class="btn btn-ghost btn-sm g-more" type="button" id="g-more" aria-controls="g-beds" hidden></button>' +
         '<div class="g-legend"><span>' + plant('todo') + 'ยังไม่เริ่ม</span><span>' + plant('doing') + 'กำลังเรียน</span><span>' + plant('done', COLORS[1]) + 'เรียนจบ ดอกบาน</span></div>' +
       '</div>';
 
     const beds = host.querySelector('#g-beds'), summary = host.querySelector('#g-summary'),
-      btn = host.querySelector('#g-preview'), bubble = host.querySelector('#g-bubble');
+      btn = host.querySelector('#g-preview'), bubble = host.querySelector('#g-bubble'), more = host.querySelector('#g-more');
+    let showAll = false;
+    const FOLD_OVER = 14, SHOWN = 12;   // บทที่มีคาบมาก แสดงทีละ 12 แปลงรอบคาบถัดไป
 
     function nextLesson() { return mine().find((l) => statusOf(l) === 'doing') || mine().find((l) => statusOf(l) === 'todo'); }
 
@@ -86,6 +89,13 @@
         const attr = ' class="g-bed is-' + st + '" style="--d:' + (i % 7) + '" title="' + esc(title + ' — ' + LABEL[st]) + '" aria-label="' + esc(title + ' — ' + LABEL[st]) + '"';
         return '<li>' + (st === 'soon' ? '<span role="img"' + attr + '>' + inner + '</span>' : '<a href="' + DS.lessonUrl(l.no) + '"' + attr + '>' + inner + '</a>') + '</li>';
       }).join('');
+      // พับสวนของบทใหญ่ (ตอนดูตัวอย่างบานครบให้เห็นทั้งสวน)
+      const foldable = list.length > FOLD_OVER, folded = foldable && !showAll && !preview;
+      const at = Math.max(0, list.indexOf(nextLesson())), from = Math.min(Math.floor(at / SHOWN) * SHOWN, Math.max(0, list.length - SHOWN));
+      Array.from(beds.children).forEach((li, i) => { li.hidden = folded && (i < from || i >= from + SHOWN); });
+      more.hidden = !foldable || preview;
+      more.textContent = folded ? '▾ ดูสวนทั้ง ' + list.length + ' แปลง' : '▴ พับสวน';
+      more.setAttribute('aria-expanded', String(!folded));
       const total = list.length, open = list.some((l) => l.status === 'ready');
       btn.hidden = !open;
       summary.textContent = !open
@@ -107,11 +117,12 @@
     }
 
     btn.addEventListener('click', () => { preview = !preview; paint(); });
+    more.addEventListener('click', () => { showAll = !showAll; paint(); });
     host.querySelector('#g-dot').addEventListener('click', () => { tip = (tip + 1) % TIPS.length; bubble.textContent = TIPS[tip]; });
     // กลับมาจากหน้าบทเรียนด้วยปุ่มย้อนกลับ ให้สวนอัปเดตทันที
     window.addEventListener('pageshow', (e) => { if (e.persisted) { paint(); hello(); } });
 
-    document.addEventListener('ds:chapter', () => { preview = false; paint(); hello(); });
+    document.addEventListener('ds:chapter', () => { preview = false; showAll = false; paint(); hello(); });
     paint(); hello();
   }
 

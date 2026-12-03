@@ -169,15 +169,17 @@
     const el = document.getElementById('rewards-box');
     if (!el) return;
     const f = facts(), x = xp(f), lv = level(x), have = S.get('badges', {});
+    // วาดใหม่แล้วกล่องพับที่เปิดอยู่ต้องยังเปิด
+    const wasOpen = (sel) => { const d = el.querySelector(sel); return d && d.open ? ' open' : ''; };
+    const card = (b) => { const got = !!have[b[0]]; return '<div class="badge' + (got ? ' got' : '') + '" title="' + esc(b[3]) + '"><span class="b-ic" aria-hidden="true">' + (got ? b[1] : '🔒') + '</span><b>' + esc(b[2]) + '</b><small>' + esc(b[3]) + '</small></div>'; };
+    const mine = BADGES.filter((b) => have[b[0]]), locked = BADGES.filter((b) => !have[b[0]]);
     el.innerHTML =
       '<div class="lv-row"><div class="lv-emoji" aria-hidden="true">' + lv.emoji + '</div><div class="lv-main"><div class="lv-name">ระดับ: <b>' + esc(lv.name) + '</b> · ' + x + ' XP</div>' +
       '<div class="lv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + lv.pct + '"><i style="width:' + lv.pct + '%"></i></div>' +
       '<small>' + (lv.to ? 'อีก ' + (lv.to - x) + ' XP ถึงระดับถัดไป' : 'ถึงระดับสูงสุดแล้ว 🎉') + '</small></div></div>' +
-      '<div class="badge-grid">' + BADGES.map((b) => {
-        const got = !!have[b[0]];
-        return '<div class="badge' + (got ? ' got' : '') + '" title="' + esc(b[3]) + '"><span class="b-ic" aria-hidden="true">' + (got ? b[1] : '🔒') + '</span><b>' + esc(b[2]) + '</b><small>' + esc(b[3]) + '</small></div>';
-      }).join('') + '</div>' +
-      '<details class="xp-how"><summary>⭐ วิธีได้ XP ทั้งหมด</summary><ul>' + XP_TABLE.map((r) => '<li><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></li>').join('') + '</ul></details>' +
+      (mine.length ? '<div class="badge-grid">' + mine.map(card).join('') + '</div>' : '<p class="hint">ยังไม่มีเหรียญ เรียนจบคาบแรกหรือลองทำแบบฝึกหัดเพื่อรับเหรียญ</p>') +
+      (locked.length ? '<details class="badge-more"' + wasOpen('.badge-more') + '><summary>🔒 เหรียญที่ยังรออยู่ (' + locked.length + ' จาก ' + BADGES.length + ')</summary><div class="badge-grid">' + locked.map(card).join('') + '</div></details>' : '') +
+      '<details class="xp-how"' + wasOpen('.xp-how') + '><summary>⭐ วิธีได้ XP ทั้งหมด</summary><ul>' + XP_TABLE.map((r) => '<li><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></li>').join('') + '</ul></details>' +
       '<p class="hint" style="margin:6px 0 0">XP สัปดาห์นี้ <b>' + weekXp(x) + '</b> · <a href="leaderboard.html">🏆 ตารางคะแนนประจำสัปดาห์</a> (เข้าร่วมหรือไม่ก็ได้)</p>';
   }
 

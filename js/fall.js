@@ -43,12 +43,12 @@
     layer = document.createElement('div');
     layer.className = 'fall-layer fall-' + key;
     layer.setAttribute('aria-hidden', 'true');
-    const count = root.innerWidth < 600 ? 14 : 28;
+    const count = root.innerWidth < 600 ? 7 : 14;
     for (let i = 0; i < count; i++) {
       const drop = document.createElement('span'), inner = document.createElement('i');
       const time = rand(9, 18);
       drop.style.cssText = 'left:' + ((i + Math.random()) * 100 / count).toFixed(2) + '%;animation-duration:' + time.toFixed(1) + 's;animation-delay:-' + rand(0, time).toFixed(1) + 's';
-      inner.style.cssText = 'font-size:' + rand(12, 24).toFixed(0) + 'px;opacity:' + rand(.45, .85).toFixed(2) + ';animation-duration:' + rand(2.5, 5).toFixed(1) + 's';
+      inner.style.cssText = 'font-size:' + rand(11, 18).toFixed(0) + 'px;opacity:' + rand(.3, .6).toFixed(2) + ';animation-duration:' + rand(2.5, 5).toFixed(1) + 's';
       inner.textContent = theme.items[i % theme.items.length];
       drop.appendChild(inner);
       layer.appendChild(drop);

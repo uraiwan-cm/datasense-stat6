@@ -234,6 +234,16 @@
     if (all) all.dataset.count = data.lessons.length;
   }
 
+  // ปุ่มเปิด/พับทุกกลุ่มในแผนที่การเรียนรู้
+  function wirePathAll(host) {
+    const btn = host.querySelector('#path-all'), all = Array.from(host.querySelectorAll('details.path-group'));
+    const paint = () => { btn.textContent = all.every((d) => d.open) ? '▴ พับทุกกลุ่ม' : '▾ เปิดทุกกลุ่ม'; };
+    btn.hidden = all.length < 2;
+    btn.addEventListener('click', () => { const open = !all.every((d) => d.open); all.forEach((d) => { d.open = open; }); paint(); });
+    all.forEach((d) => d.addEventListener('toggle', paint));
+    paint();
+  }
+
   function paintHomeChapter(data) {
     const ch = currentChapter(data), info = chapterInfo(data, ch), mine = lessonsOf(data, ch), term = termOf(info), inTerm = chaptersOfTerm(data, term);
     const cardsEl = document.getElementById('chapters');
@@ -263,7 +273,11 @@
     set('path-count', String(mine.length));
     const pathEl = document.getElementById('path-list');
     if (pathEl) {
-      pathEl.innerHTML = data.groups.filter((g) => g.chapter === ch).map((g) => {
+      // เปิดไว้เฉพาะกลุ่มที่มีคาบถัดไปที่ต้องเรียน กลุ่มอื่นพับไว้ให้หน้าไม่ยาว
+      const groups = data.groups.filter((g) => g.chapter === ch);
+      const nextUp = mine.find((l) => l.status === 'ready' && !Progress.get(l.no).done);
+      const openId = nextUp ? nextUp.group : groups.length ? groups[0].id : null;
+      pathEl.innerHTML = '<div class="path-tools"><button type="button" class="btn btn-ghost btn-sm" id="path-all"></button></div>' + groups.map((g) => {
         const cards = mine.filter((l) => l.group === g.id).map((l) => {
           const soon = l.status !== 'ready';
           const st = soon ? 'soon' : Progress.status(l.no);
@@ -276,10 +290,12 @@
             ? '<div class="card lesson-card is-soon reveal" aria-label="คาบที่ ' + l.period + ' เร็ว ๆ นี้">' + inner + '</div>'
             : '<a class="card lesson-card reveal" href="' + lessonUrl(l.no) + '">' + inner + '</a>';
         }).join('');
-        return '<div class="path-group" id="group-' + g.id + '"><h3><span aria-hidden="true">' + g.emoji + '</span> ' + esc(g.title) +
-          ' <small style="color:var(--muted);font-weight:500">(คาบ ' + g.from + (g.to !== g.from ? '–' + g.to : '') + ')</small></h3>' +
-          '<p class="group-desc">' + esc(g.desc) + '</p><div class="path-grid">' + cards + '</div></div>';
+        const inGroup = mine.filter((l) => l.group === g.id), got = inGroup.filter((l) => Progress.get(l.no).done).length;
+        return '<details class="path-group" id="group-' + g.id + '"' + (g.id === openId ? ' open' : '') + '><summary><span class="pg-ic" aria-hidden="true">' + g.emoji + '</span>' +
+          '<div class="pg-text"><h3>' + esc(g.title) + '</h3><small>คาบ ' + g.from + (g.to !== g.from ? '–' + g.to : '') + ' · เรียนจบแล้ว ' + got + ' จาก ' + inGroup.length + ' คาบ</small></div></summary>' +
+          '<div class="pg-body"><p class="group-desc">' + esc(g.desc) + '</p><div class="path-grid">' + cards + '</div></div></details>';
       }).join('');
+      wirePathAll(pathEl);
     }
     // แถบความคืบหน้าของบทที่เลือก
     const total = mine.length;

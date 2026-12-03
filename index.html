@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DataSense | คณิตศาสตร์พื้นฐาน ม.6 สถิติ</title>
+  <title>DataSense | คณิตศาสตร์พื้นฐาน ม.6</title>
   <meta name="description" content="เว็บไซต์การเรียนรู้ออนไลน์ คณิตศาสตร์พื้นฐาน ม.6 ภาคเรียนที่ 1 ลำดับและอนุกรม แคลคูลัสเบื้องต้น และภาคเรียนที่ 2 สถิติ สำหรับนักเรียน ม.6">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/effects.css">
   <link rel="stylesheet" href="css/garden.css">
+  <link rel="stylesheet" href="css/home.css">
   <script>
     /* ตั้งโหมดมืด/สว่างก่อนวาดหน้า ป้องกันจอกะพริบ */
     try { var t = JSON.parse(localStorage.getItem('ds6.theme')); if (!t && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; document.documentElement.setAttribute('data-theme', t || 'light'); } catch (e) {}
@@ -24,7 +25,7 @@
   <main id="main">
     <!-- Hero -->
     <section class="hero">
-      <span class="floaty f1" aria-hidden="true">📊</span><span class="floaty f2" aria-hidden="true">📦</span><span class="floaty f3" aria-hidden="true">🎯</span><span class="floaty f4" aria-hidden="true">✨</span>
+      <span class="floaty f2" aria-hidden="true">📐</span><span class="floaty f4" aria-hidden="true">✨</span>
       <div class="container hero-grid">
         <div class="hero-text">
           <span class="school-pill rise" style="--d:0"><img src="assets/school-logo.png" alt="" width="28" height="28"> โรงเรียนบุรีรัมย์พิทยาคม</span><br>
@@ -41,41 +42,14 @@
             <div><b data-count="3">0</b><span>ชุดทดสอบก่อน/หลังเรียน</span></div>
           </div>
         </div>
-        <figure class="mock" aria-label="ตัวอย่างแผนภาพกล่องและฮิสโทแกรม">
-          <div class="mock-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <svg viewBox="0 0 420 300" role="img" aria-label="ภาพตัวอย่างฮิสโทแกรมและแผนภาพกล่อง">
-            <defs>
-              <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
-              <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9a8d4"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
-            </defs>
-            <g stroke="var(--border)"><line x1="30" y1="20" x2="30" y2="170"/><line x1="30" y1="170" x2="400" y2="170"/></g>
-            <rect x="40" y="130" width="46" height="40" rx="6" fill="url(#gb)"/>
-            <rect x="90" y="95" width="46" height="75" rx="6" fill="url(#gb)"/>
-            <rect x="140" y="40" width="46" height="130" rx="6" fill="url(#gp)"/>
-            <rect x="190" y="62" width="46" height="108" rx="6" fill="url(#gb)"/>
-            <rect x="240" y="105" width="46" height="65" rx="6" fill="url(#gb)"/>
-            <rect x="290" y="140" width="46" height="30" rx="6" fill="url(#gb)"/>
-            <rect x="340" y="156" width="46" height="14" rx="6" fill="url(#gb)"/>
-            <g class="dp-tick" fill="var(--muted)" font-size="11"><text x="52" y="188">10</text><text x="102" y="188">20</text><text x="152" y="188">30</text><text x="202" y="188">40</text><text x="252" y="188">50</text></g>
-            <!-- box plot -->
-            <g stroke="var(--text)" stroke-width="2.4" stroke-linecap="round">
-              <line x1="60" y1="244" x2="130" y2="244"/><line x1="300" y1="244" x2="360" y2="244"/>
-              <line x1="60" y1="232" x2="60" y2="256"/><line x1="360" y1="232" x2="360" y2="256"/>
-            </g>
-            <rect x="130" y="226" width="170" height="36" rx="8" fill="url(#gb)" opacity=".92"/>
-            <line x1="205" y1="226" x2="205" y2="262" stroke="#fff" stroke-width="3.5"/>
-            <circle cx="392" cy="244" r="5" fill="#ec4899"/>
-            <text x="30" y="290" font-size="12" fill="var(--muted)">Min · Q1 · Q2 · Q3 · Max · ค่าผิดปกติ</text>
-          </svg>
-          <figcaption>ฮิสโทแกรมและ Box Plot ที่จะได้ฝึกวาดและอ่านในคอร์สนี้</figcaption>
-        </figure>
+        <figure class="mock hero-play" id="hero-play"></figure>
       </div>
     </section>
 
     <!-- แถบคำศัพท์เลื่อน -->
     <div class="marquee" aria-hidden="true"><div class="marquee-track">
-      <span>แผนภาพจุด</span><span>ต้น-ใบ</span><span>ฮิสโทแกรม</span><span>Box Plot</span><span>ค่าเฉลี่ย</span><span>มัธยฐาน</span><span>ฐานนิยม</span><span>IQR</span><span>ส่วนเบี่ยงเบนมาตรฐาน</span><span>C.V.</span>
-      <span>แผนภาพจุด</span><span>ต้น-ใบ</span><span>ฮิสโทแกรม</span><span>Box Plot</span><span>ค่าเฉลี่ย</span><span>มัธยฐาน</span><span>ฐานนิยม</span><span>IQR</span><span>ส่วนเบี่ยงเบนมาตรฐาน</span><span>C.V.</span>
+      <span>ลำดับเลขคณิต</span><span>ฮิสโทแกรม</span><span>อนุกรม</span><span>Box Plot</span><span>ลิมิต</span><span>ค่าเฉลี่ย</span><span>อนุพันธ์</span><span>มัธยฐาน</span><span>ปริพันธ์</span><span>ฐานนิยม</span><span>ลำดับเรขาคณิต</span><span>IQR</span><span>ความชันเส้นสัมผัส</span><span>ส่วนเบี่ยงเบนมาตรฐาน</span><span>พื้นที่ใต้กราฟ</span><span>แผนภาพจุด</span>
+      <span>ลำดับเลขคณิต</span><span>ฮิสโทแกรม</span><span>อนุกรม</span><span>Box Plot</span><span>ลิมิต</span><span>ค่าเฉลี่ย</span><span>อนุพันธ์</span><span>มัธยฐาน</span><span>ปริพันธ์</span><span>ฐานนิยม</span><span>ลำดับเรขาคณิต</span><span>IQR</span><span>ความชันเส้นสัมผัส</span><span>ส่วนเบี่ยงเบนมาตรฐาน</span><span>พื้นที่ใต้กราฟ</span><span>แผนภาพจุด</span>
     </div></div>
 
     <!-- สวนข้อมูล (js/garden.js) -->
@@ -152,7 +126,7 @@
         <div class="faq reveal">
           <details><summary>ต้องสมัครสมาชิกหรือติดตั้งโปรแกรมไหม</summary><p>ไม่ต้องติดตั้งโปรแกรม ใช้ได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์ เปิดอ่านบทเรียนได้เลย ถ้าต้องการให้ครูเห็นความก้าวหน้าและคะแนน ให้สมัครหรือเข้าสู่ระบบด้วยบัญชี Google ก่อนเรียน (ครั้งแรกกรอกชื่อ เลขที่ และห้อง ไม่ต้องตั้งรหัสผ่านใหม่) อ่าน<a href="privacy.html">นโยบายความเป็นส่วนตัว</a></p></details>
           <details><summary>ความคืบหน้าของฉันถูกเก็บไว้ที่ไหน</summary><p>เก็บไว้ในเบราว์เซอร์ของเครื่องที่ใช้เรียน ถ้าเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์ ความคืบหน้าจะหายไป</p></details>
-          <details><summary>ควรเรียนคาบไหนก่อน</summary><p>แนะนำให้เรียนตามลำดับบทที่ 1 ถึง 3 และเรียงคาบในแต่ละบท เพราะเนื้อหาต่อยอดจากกัน</p></details>
+          <details><summary>ควรเรียนคาบไหนก่อน</summary><p>เลือกภาคเรียนที่กำลังเรียน แล้วเรียนตามลำดับบทและเรียงคาบในแต่ละบท เพราะเนื้อหาต่อยอดจากกัน</p></details>
           <details><summary>ทำแบบฝึกหัดผิดแล้วเกิดอะไรขึ้น</summary><p>ไม่มีผลเสียใด ๆ ลองคิดใหม่ได้ไม่จำกัดครั้ง และกดดูเฉลยวิธีคิดได้ทุกข้อ</p></details>
           <details><summary>ใช้โหมดมืดได้ไหม</summary><p>ได้ กดปุ่ม 🌙 มุมขวาบนของหน้าเว็บ</p></details>
         </div>
@@ -178,6 +152,7 @@
   <footer id="site-footer"></footer>
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/hero.js"></script>
   <script src="js/garden.js"></script>
   <script src="js/days.js"></script>
   <script src="js/music.js"></script>

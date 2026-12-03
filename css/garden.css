@@ -107,3 +107,5 @@ a.g-bed:hover, a.g-bed:focus-visible { background: rgba(255, 255, 255, .6); tran
 .music-btn small { display: block; color: var(--muted); font-size: .75rem; }
 @media (max-width: 640px) { .music-btn { padding: 0; width: 52px; height: 52px; justify-content: center; } .music-btn > span:last-child { display: none; } }
 @media print { .music-btn { display: none; } }
+.g-more { display: flex; margin: 10px auto 0; }
+.g-more[hidden] { display: none; }

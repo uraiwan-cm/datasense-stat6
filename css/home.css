@@ -1,0 +1,83 @@
+/* ==========================================================
+   home.css — หน้าแรก: ภาพใหญ่ลากเล่นได้, กลุ่มบทเรียนแบบพับได้, การ์ดเครื่องมือแบบกะทัดรัด
+   ========================================================== */
+
+/* ภาพใหญ่ (js/hero.js) — ไม่ให้ลอย จะได้ลากง่าย */
+.mock.hero-play { animation: none; margin: 0; padding: 18px; min-width: 0; min-height: 420px; }
+.hp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
+.hp-tab { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font: 600 .9rem var(--font-head); cursor: pointer; white-space: nowrap; }
+.hp-tab[aria-pressed="true"] { background: var(--grad); color: #fff; }
+.hp-svg { display: block; width: 100%; height: auto; margin-top: 8px; touch-action: pan-y; cursor: ew-resize; user-select: none; }
+.hp-read { margin: 4px 0 0; min-height: 3.2em; text-align: center; font-size: 1rem; }
+.hp-read b { font-family: var(--font-head); font-size: 1.15rem; }
+.hp-range { width: 100%; height: 44px; margin: 0; accent-color: var(--pink-deep); cursor: pointer; }
+.hp-note { margin-top: 2px; text-align: center; font-size: .85rem; color: var(--muted); }
+.hp-axis { stroke: var(--muted); stroke-width: 1.4; opacity: .6; }
+.hp-tick { fill: var(--muted); font-size: 13px; }
+.hp-label { fill: var(--text); font: 700 14px var(--font-head); }
+.hp-goal { stroke: var(--pink); stroke-width: 2.4; stroke-dasharray: 7 5; }
+.hp-bar { fill: #2563eb; }
+.hp-bar.now { fill: var(--pink); }
+.hp-bar.off { opacity: .18; }
+.hp-curve { fill: none; stroke: #2563eb; stroke-width: 4; stroke-linecap: round; }
+.hp-tangent { stroke: var(--pink); stroke-width: 3; }
+.hp-point { fill: var(--pink); stroke: #fff; stroke-width: 3; }
+.hp-dot { fill: #2563eb; }
+.hp-mean { stroke: var(--pink-deep); stroke-width: 2.6; stroke-dasharray: 7 4; }
+.hp-median { stroke: #059669; stroke-width: 2.6; }
+.hp-c-mean { color: var(--pink-ink); fill: var(--pink-ink); }
+.hp-c-med { color: #047857; fill: #047857; }
+[data-theme="dark"] .hp-c-med { color: #6ee7b7; fill: #6ee7b7; }
+[data-theme="dark"] .hp-bar, [data-theme="dark"] .hp-dot { fill: #60a5fa; }
+[data-theme="dark"] .hp-curve { stroke: #60a5fa; }
+
+/* กลุ่มบทเรียนในแผนที่การเรียนรู้: พับได้ */
+.path-tools { display: flex; justify-content: flex-end; margin: 0 0 12px; }
+details.path-group { margin-bottom: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 22px; }
+details.path-group > summary { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 18px; cursor: pointer; list-style: none; border-radius: 22px; }
+details.path-group > summary::-webkit-details-marker { display: none; }
+details.path-group > summary:hover { background: var(--grad-soft); }
+.path-group summary .pg-ic { font-size: 1.6rem; flex: none; }
+.path-group summary .pg-text { flex: 1; min-width: 0; }
+.path-group summary h3 { margin: 0; font-size: 1.05rem; }
+.path-group summary small { display: block; color: var(--muted); font-size: .85rem; }
+.path-group summary::after { content: "▾"; flex: none; font-size: 1.3rem; color: var(--pink-ink); transition: transform .25s; }
+.path-group[open] > summary::after { transform: rotate(180deg); }
+.pg-body { padding: 4px 16px 16px; }
+.pg-body .group-desc { margin: 0 0 14px; }
+
+/* เหรียญที่ยังไม่ได้ ซ่อนไว้ในกล่องพับ */
+.badge-more { margin-top: 12px; }
+.badge-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.badge-more .badge-grid { margin-top: 6px; }
+
+/* การ์ดเครื่องมือบนหน้าแรก: ไอคอนอยู่ซ้าย ประหยัดความสูง */
+#tools .section-head { margin-bottom: 28px; }
+#tools .cards { gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+#tools .tool-card { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-content: start; padding: 18px; }
+#tools .tool-card .emoji { grid-row: span 2; font-size: 2rem; margin: 0; }
+#tools .tool-card h3 { margin: 0 0 2px; }
+#tools .tool-card p { font-size: .86rem; line-height: 1.55; }
+
+/* ระยะห่างของหมวดบนหน้าแรกให้กระชับขึ้น */
+body[data-page="home"] .section { padding: clamp(40px, 6vw, 68px) 0; }
+body[data-page="home"] .me-section { padding: 28px 0 0; }
+
+@media (max-width: 600px) {
+  .mock.hero-play { padding: 12px; min-height: 380px; }
+  .hp-tab { font-size: .82rem; }
+  .hp-tick { font-size: 15px; }
+  .hp-label { font-size: 16px; }
+}
+
+/* สวนข้อมูลของบทที่มีคาบจำนวนมาก: จอกว้างเรียงแถวละ 10 แปลง สวนจะเตี้ยลง */
+@media (min-width: 900px) { .g-beds:has(li:nth-child(15)) { grid-template-columns: repeat(10, 1fr); } }
+
+/* จอมือถือ: การ์ดเครื่องมือเรียงสองคอลัมน์แสดงเฉพาะชื่อ และสวนบทใหญ่เรียงแถวละ 6 แปลง */
+@media (max-width: 600px) {
+  #tools .cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+  #tools .tool-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 14px 8px; text-align: center; }
+  #tools .tool-card h3 { font-size: .9rem; margin: 0; }
+  #tools .tool-card p { display: none; }
+  .g-beds:has(li:nth-child(15)) { grid-template-columns: repeat(6, 1fr); gap: 2px; }
+}
