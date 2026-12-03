@@ -81,3 +81,4 @@ body[data-page="home"] .me-section { padding: 28px 0 0; }
   #tools .tool-card p { display: none; }
   .g-beds:has(li:nth-child(15)) { grid-template-columns: repeat(6, 1fr); gap: 2px; }
 }
+[data-theme="dark"] .hp-bar.now { fill: var(--pink); }
