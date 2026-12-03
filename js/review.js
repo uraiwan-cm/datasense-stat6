@@ -52,6 +52,7 @@
         given = toNumber(card.querySelector('input[type=text]').value); if (isNaN(given)) return show(false, 'พิมพ์คำตอบเป็นตัวเลขก่อนนะ');
         ok = Math.abs(given - item.answer) <= (item.tol || 1e-6);
       }
+      document.dispatchEvent(new CustomEvent('ds:answer', { detail: { kind: 'quiz', ok } }));
       if (ok) {
         show(true, '🎉 ถูกต้อง! ข้อนี้เคลียร์แล้ว');
         clear(item.id); if (window.Rewards) window.Rewards.check();

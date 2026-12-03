@@ -72,6 +72,7 @@
         if (ls.miss >= 2 && ls.level > 1) { ls.level--; ls.miss = 0; note = '🌱 ไม่เป็นไร ปรับให้ง่ายลงเป็นระดับ ' + ls.level + ' (' + LV[ls.level - 1] + ') ค่อย ๆ ไปทีละขั้น'; }
       }
       persist();
+      document.dispatchEvent(new CustomEvent('ds:answer', { detail: { kind: 'drill', ok } }));
       $('drill-stat').innerHTML = statHtml();
       root.querySelectorAll('.lvl-pills span').forEach((sp, i) => sp.classList.toggle('on', ls.level === i + 1));
       const inp = $('drill-in'); inp.disabled = true;

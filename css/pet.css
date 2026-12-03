@@ -1,0 +1,48 @@
+/* ==========================================================
+   pet.css — น้องจุด เพื่อนเรียนมุมจอ (js/pet.js)
+   ========================================================== */
+.pet { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 95; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; transition: opacity .3s, translate .3s; }
+.pet[data-page="home"] { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }   /* อยู่เหนือปุ่มเพลง */
+.pet.away { opacity: 0; translate: 0 20px; visibility: hidden; }
+.pet-body { position: relative; width: 74px; height: 68px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; animation: pet-float 3.2s ease-in-out infinite alternate; }
+.pet-body svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 6px rgba(30, 58, 138, .3)); }
+.pet-body:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 20px; }
+.pet-wing { fill: #dbeafe; stroke: #60a5fa; stroke-width: 1.5; transform-box: fill-box; }
+.pet-wing.w1 { transform-origin: right center; animation: pet-flap-l .5s ease-in-out infinite alternate; }
+.pet-wing.w2 { transform-origin: left center; animation: pet-flap-r .5s ease-in-out infinite alternate; }
+.pet .f { display: none; }
+.pet[data-mood="happy"] .f-happy, .pet[data-mood="cheer"] .f-cheer, .pet[data-mood="think"] .f-think, .pet[data-mood="sleep"] .f-sleep { display: inline; }
+.pet-eye { transform-box: fill-box; transform-origin: center; animation: pet-blink 4.5s infinite; }
+.pet-z { position: absolute; left: -6px; top: -8px; display: none; color: var(--pink-ink); font: 700 .9rem var(--font-head); }
+.pet[data-mood="sleep"] .pet-z { display: block; animation: pet-float 1.4s ease-in-out infinite alternate; }
+.pet[data-mood="sleep"] .pet-wing { animation: none; }
+.pet.jump .pet-body { animation: pet-jump .9s ease; }
+.pet-bubble { position: relative; max-width: min(260px, calc(100vw - 32px)); padding: 10px 14px; border-radius: 18px 18px 4px 18px; background: var(--card); color: var(--text); border: 2px solid var(--pink); box-shadow: var(--shadow-hover); font-size: .9rem; line-height: 1.55; pointer-events: auto; }
+.pet-bubble[hidden], .pet-acts[hidden], .pet-acts [hidden] { display: none; }
+.pet-bubble:not(.menu) { pointer-events: none; }   /* ข้อความที่ขึ้นเองไม่บังการกดปุ่มข้างใต้ */
+.pet-bubble p { margin: 0; }
+.pet-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pet-acts button, .pet-acts a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: 600 .8rem var(--font-head); text-decoration: none; cursor: pointer; }
+/* ซ่อนแล้ว: เหลือจุดเล็ก ๆ ไว้เรียกกลับ */
+.pet.off .pet-body { width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 2px dashed var(--pink); padding: 4px; opacity: .65; animation: none; }
+.pet.off .pet-wing { animation: none; }
+
+@keyframes pet-float { from { translate: 0 0; } to { translate: 0 -6px; } }
+@keyframes pet-flap-l { from { rotate: 8deg; } to { rotate: -22deg; } }
+@keyframes pet-flap-r { from { rotate: -8deg; } to { rotate: 22deg; } }
+@keyframes pet-blink { 0%, 92%, 100% { scale: 1 1; } 95% { scale: 1 .1; } }
+@keyframes pet-jump { 0%, 100% { translate: 0 0; rotate: 0deg; } 30% { translate: 0 -34px; rotate: -14deg; } 55% { translate: 0 0; } 75% { translate: 0 -16px; rotate: 10deg; } }
+
+@media (max-width: 640px) {
+  .pet { right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .pet[data-page="home"] { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  .pet-body { width: 56px; height: 52px; }
+  .pet-bubble { max-width: min(230px, calc(100vw - 24px)); font-size: .84rem; }
+  .pet-bubble.menu { max-width: min(300px, calc(100vw - 24px)); }
+  .pet-acts button, .pet-acts a { padding: 0 10px; font-size: .76rem; }
+}
+/* ไม่บังตอนนำเสนอ ตอนเปิดเสียงอ่าน และตอนพิมพ์ */
+html.presenting .pet { display: none; }
+body:has(.tts-bar:not([hidden])) .pet { display: none; }
+@media (prefers-reduced-motion: reduce) { .pet-body, .pet-wing, .pet-eye, .pet-z { animation: none !important; } }
+@media print { .pet { display: none; } }

@@ -402,6 +402,7 @@
         }
         solved[p.id] = solved[p.id] || ok;
         logMiss(p.id, 'practice', no, ok);
+        document.dispatchEvent(new CustomEvent('ds:answer', { detail: { kind: 'practice', ok, hint: !!p.hints } }));
         const note = !ok && DS.wrongNote ? DS.wrongNote(p, given) : '';
         const retry = p.hints ? '🤔 ยังไม่ใช่ ลองคิดอีกรอบ หรือกด "ขอคำใบ้"' : '🤔 ยังไม่ใช่ ลองทบทวนวิธีทำแล้วคิดอีกรอบ หรือกด "ดูเฉลยวิธีคิด"';
         show(ok, ok ? '🎉 ถูกต้อง! เก่งมาก' : note ? '🔍 ' + esc(note) : retry);
@@ -440,7 +441,8 @@
       const q = L.quiz.find((x) => x.id === box.dataset.quiz), fb = box.querySelector('.feedback');
       box.querySelectorAll('input').forEach((inp) => inp.addEventListener('change', () => {
         const pick = Number(inp.value), ok = pick === q.correct;
-        if (!(q.id in first)) first[q.id] = ok;
+        const fresh = !(q.id in first);
+        if (fresh) first[q.id] = ok;
         logMiss(q.id, 'quiz', no, ok);
         box.querySelectorAll('.opt').forEach((o, k) => {
           o.classList.remove('right', 'wrong');
@@ -451,6 +453,8 @@
         fb.innerHTML = ok ? '🎉 ถูกต้อง! ' + esc(q.explain) : '❌ ยังไม่ถูก ลองเลือกใหม่ได้ <br>' + (note ? '🔍 ' + esc(note) : esc(q.explain));
         DS.renderMath(fb);
         qScore();
+        const all = fresh && Object.keys(first).length === L.quiz.length;   // เพิ่งตอบครบทุกข้อ
+        document.dispatchEvent(new CustomEvent('ds:answer', { detail: all ? { kind: 'quizAll', right: Object.values(first).filter(Boolean).length, total: L.quiz.length } : { kind: 'quiz', ok } }));
       }));
     });
     document.getElementById('quiz-reset').addEventListener('click', () => {
@@ -477,7 +481,7 @@
       const d = !DS.Progress.get(no).done;
       DS.Progress.update(no, { done: d });
       paint();
-      if (d) DS.confetti(db);
+      if (d) { DS.confetti(db); document.dispatchEvent(new CustomEvent('ds:answer', { detail: { kind: 'done' } })); }
       if (window.Tracker) window.Tracker.event(no);
       DS.toast(d ? '🎉 บันทึกแล้ว เก่งมาก! คาบที่ ' + L.period + ' เสร็จสมบูรณ์' : 'ยกเลิกการทำเครื่องหมายแล้ว');
     });
