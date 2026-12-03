@@ -1,5 +1,6 @@
 /* ใบกิจกรรมพิมพ์ A4 (worksheet13.html) — หน้าจอแสดงเป็นกระดาษ พิมพ์แล้วได้ 1 section = 1 หน้า */
-.ws-pages { display: grid; gap: 24px; justify-items: center; margin-top: 22px; }
+.ws-pages { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; justify-items: center; margin-top: 22px; }
+@media screen and (max-width: 800px) { .ws-page { overflow-x: auto; } }   /* จอแคบ: ตารางกว้างเลื่อนในแผ่นใบงาน */
 .ws-page { width: 210mm; max-width: 100%; min-height: 297mm; background: #fff; color: #111; padding: 12mm 14mm; box-shadow: var(--shadow); border-radius: 6px; font-size: 10.5pt; line-height: 1.5; box-sizing: border-box; }
 .ws-page * { color: inherit; }
 .ws-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 3px solid #2563eb; padding-bottom: 6px; margin-bottom: 8px; }

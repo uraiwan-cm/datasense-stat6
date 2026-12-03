@@ -57,6 +57,7 @@ html, body { overflow-x: clip; }   /* ป้องกันแถบเลื่
 @keyframes drift { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-18px) rotate(8deg); } }
 @media (max-width: 860px) { .f3, .f1 { display: none; } }
 /* แถบคำศัพท์เลื่อน */
+body[data-page="home"] main { overflow-x: clip; }   /* แถบข้อความวิ่งเอียงเกินขอบจอเล็กน้อย */
 .marquee { overflow: hidden; background: var(--grad); color: #fff; padding: 12px 0; transform: rotate(-1deg) scale(1.02); margin: -10px 0 0; position: relative; z-index: 2; box-shadow: 0 8px 20px rgba(30, 58, 138, .25); }
 .marquee-track { display: flex; width: max-content; gap: 34px; animation: scroll-x 55s linear infinite; font: 600 1.05rem var(--font-head); white-space: nowrap; }
 .marquee-track span::after { content: "✦"; margin-left: 34px; color: var(--pink-soft); }

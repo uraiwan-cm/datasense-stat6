@@ -256,12 +256,17 @@ a.card, .card.hoverable { text-decoration: none; color: inherit; }
 .lsec h2 .num { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--grad); color: #fff; display: grid; place-items: center; font-size: 1.1rem; }
 .lsec h3 { margin-top: 1.4em; color: var(--navy); }
 [data-theme="dark"] .lsec h3 { color: #bcd1ff; }
-.objectives { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.objectives li { display: flex; gap: 12px; align-items: flex-start; }
-.objectives li::before { content: "🎯"; flex: none; }
+/* ข้อความสูตรที่ KaTeX ซ่อนไว้ให้โปรแกรมอ่านจอเป็น absolute ต้องยึดกับสูตร ไม่เช่นนั้นจะหลุดออกนอกกรอบเลื่อนและดันหน้าจอมือถือ */
+.katex { position: relative; }
+.objectives { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+/* ไม่ใช้ flex: ข้อความที่มีสูตรจะถูกแยกเป็นคอลัมน์และดันหน้าจอมือถือให้ล้น */
+.objectives li { position: relative; padding-left: calc(1.35em + 12px); overflow-wrap: break-word; }
+.objectives li::before { content: "🎯"; position: absolute; left: 0; top: 0; }
 
 .callout { border-radius: 16px; padding: 14px 18px; margin: 18px 0; display: flex; gap: 12px; }
 .callout .ic { flex: none; font-size: 1.4rem; line-height: 1.5; }
+.callout > div { min-width: 0; }   /* ตารางกว้างข้างในให้เลื่อนในกรอบ ไม่ดันหน้าจอ */
+#bx-out, #play-out { overflow-x: auto; }
 .callout > div > :last-child { margin-bottom: 0; }
 .callout.tip { background: var(--tip-bg); border-left: 5px solid var(--blue); }
 .callout.warn { background: var(--warn-bg); border-left: 5px solid #f59e0b; color: var(--text); }
