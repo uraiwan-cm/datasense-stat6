@@ -42,3 +42,56 @@
 html.presenting .lp-svg { max-width: 760px; max-height: 36vh; }
 html.presenting .lp .lp-read { margin: 6px 0; min-height: 0; }
 @media print { .lp-ctl, .lp-hint, .lp-chips { display: none; } }
+
+/* ---------- กิจกรรมโต้ตอบภาคเรียนที่ 2 (js/play2.js) ---------- */
+.lp2 .lp-svg { max-width: 560px; }
+.lp-act { display: flex; justify-content: center; margin: 8px 0; }
+.lp-tbl { width: 100%; max-width: 460px; margin: 4px auto; border-collapse: collapse; font-size: .9rem; }
+.lp-tbl th, .lp-tbl td { padding: 3px 6px; border-bottom: 1px solid var(--border); text-align: center; }
+.lp-tbl tbody th { text-align: left; font-weight: 600; }
+.lp-count { text-align: center; font-size: .85rem; color: var(--muted); }
+.lp-card { margin: 6px auto 10px; max-width: 560px; padding: 20px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--pink); text-align: center; font-weight: 600; font-size: 1.05rem; overflow-wrap: anywhere; }
+.lp-bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; max-width: 640px; margin: 0 auto; }
+.lp-bin { min-height: 52px; padding: 8px 10px; border-radius: 14px; border: 2px solid var(--border); background: var(--card); color: var(--text); font: 600 .9rem var(--font-head); cursor: pointer; }
+.lp-bin:hover:not(:disabled) { border-color: var(--pink); }
+.lp-bin:disabled { cursor: default; opacity: .6; }
+.lp-bin.right, .lp-bin.wrong { opacity: 1; }
+.lp-bin.right { border-color: #059669; border-width: 3px; }
+.lp-bin.wrong { border-color: #ea580c; border-style: dashed; }
+.lp-fb { min-height: 3.2em; margin: 8px 0 0; text-align: center; }
+.lp-bar.now { fill: var(--pink); }
+.lp-hbar { fill: var(--pie-1); fill-opacity: .75; stroke: var(--card); stroke-width: 1.5; }
+.lp-hbar.now { fill: var(--pink); }
+.lp-slice { stroke: var(--card); stroke-width: 2; }
+.lp-slicet { fill: #fff; font: 700 13px var(--font-head); paint-order: stroke; stroke: rgba(0,0,0,.45); stroke-width: 3px; }
+.lp-empty { fill: none; stroke: var(--border); stroke-width: 2; }
+.lp-icon { fill: var(--pie-1); }
+.lp-icon-ghost { fill: none; stroke: var(--pie-1); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.lp-pop { fill: var(--card); stroke: var(--muted); stroke-width: 1.5; }
+.lp-pop.yes { fill: var(--muted); }
+.lp-pop.on { stroke: var(--pink); stroke-width: 4; }
+.lp-cell { fill: var(--card); stroke: var(--border); }
+.lp-cell.on { fill: var(--pink); stroke: var(--pink); }
+.lp-cellt { fill: var(--text); font-size: 12px; }
+.lp-cellt.on { fill: #fff; font-weight: 700; }
+.lp-frame { fill: none; stroke: var(--pie-2); stroke-width: 2.5; stroke-dasharray: 8 5; }
+.lp-mean { stroke: var(--pink); stroke-width: 2.5; }
+.lp-mean-t { fill: var(--pink-ink); font-size: 13px; font-weight: 700; }
+.lp-mid { stroke: var(--pie-3); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.lp-mid-t { fill: var(--text); font-size: 13px; font-weight: 700; }
+.lp-fence { stroke: var(--pie-2); stroke-width: 2; stroke-dasharray: 4 4; }
+.lp-fence-t { fill: var(--text); font-size: 13px; }
+.lp-band { fill: var(--pink); fill-opacity: .13; }
+.lp-box { fill: var(--pie-1); fill-opacity: .35; stroke: var(--pie-1); stroke-width: 2; }
+.lp-box.alt { fill: var(--pink); stroke: var(--pink); }
+.lp-med, .lp-whisk { stroke: var(--text); stroke-width: 2; }
+.lp-med { stroke-width: 3; }
+.lp-out { fill: var(--pie-2); }
+.lp-break { fill: none; stroke: var(--pie-2); stroke-width: 2.5; }
+@media (max-width: 600px) {
+  .lp2 .lp-svg .lp-cellt { font-size: 13px; }
+  .lp2 .lp-svg .lp-slicet, .lp2 .lp-svg .lp-mean-t, .lp2 .lp-svg .lp-mid-t, .lp2 .lp-svg .lp-fence-t { font-size: 14px; }
+  .lp-tbl { font-size: .82rem; }
+  .lp-tbl th, .lp-tbl td { padding: 3px 3px; }
+}
+@media print { .lp-act { display: none; } }

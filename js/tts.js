@@ -12,7 +12,7 @@
   if (!('speechSynthesis' in window) || !TM) return;
   const synth = window.speechSynthesis;
   const READ = ['sec-obj', 'sec-warm', 'sec-concept', 'sec-ex', 'sec-sum'];
-  const SKIP_SEL = 'script,style,button,input,textarea,select,svg,canvas,[hidden],.katex-html,.sr-only,.num,.ic,.tts-sec-btn,.btn,.chart-fig svg,.answer-row,.play,.drill,.hl-hint';
+  const SKIP_SEL = 'script,style,button,input,textarea,select,svg,canvas,[hidden],.katex-html,.sr-only,.num,.ic,.tts-sec-btn,.btn,.chart-fig svg,.answer-row,.play,.drill,.lp2,.hl-hint';
   let list = [], idx = 0, chunkList = [], ci = 0, state = 'stop', token = 0, rate = S ? S.get('ttsRate', 0.95) : 0.95, voice = null, bar = null;
   const root = () => document.getElementById('lesson-root');
 
