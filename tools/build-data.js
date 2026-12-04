@@ -10,7 +10,7 @@ fs.writeFileSync(path.join(dir, 'lessons.js'),
 console.log('สร้าง data/lessons.js เรียบร้อย (' + json.lessons.length + ' คาบ)');
 
 // แบบทดสอบก่อน/หลังเรียน → data/pretest*.js (สำรองสำหรับ file://)
-[['pretest', '__PRETEST__'], ['pretest-c4', '__PRETEST_C4__'], ['pretest-c5', '__PRETEST_C5__']].forEach(([name, global]) => {
+[['pretest', '__PRETEST__'], ['pretest-c1', '__PRETEST_C1__'], ['pretest-c2', '__PRETEST_C2__'], ['pretest-c4', '__PRETEST_C4__'], ['pretest-c5', '__PRETEST_C5__']].forEach(([name, global]) => {
   const pre = JSON.parse(fs.readFileSync(path.join(dir, name + '.json'), 'utf8'));
   fs.writeFileSync(path.join(dir, name + '.js'),
     '/* ไฟล์นี้สร้างอัตโนมัติจาก ' + name + '.json — อย่าแก้ตรงนี้ (รัน node tools/build-data.js) */\nwindow.' + global + ' = ' + JSON.stringify(pre) + ';\n');

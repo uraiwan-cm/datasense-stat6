@@ -388,13 +388,15 @@
   }
 
   /* ---------- ชุดแบบทดสอบก่อน/หลังเรียน ----------
-     สถิติใช้ชนิด pre / post ตามเดิม ผลที่เก็บไว้แล้วจึงยังใช้ได้ · ภาคเรียนที่ 1 ใช้ pre4 / post4 / pre5 / post5 */
+     สถิติบทที่ 3 ใช้ชนิด pre / post ตามเดิม ผลที่เก็บไว้แล้วจึงยังใช้ได้ · บทอื่นต่อท้ายด้วยเลขบทภายใน เช่น pre1 / post4 */
   const TEST_SETS = [
     { key: 'c4', file: 'pretest-c4', global: '__PRETEST_C4__', pre: 'pre4', post: 'post4', term: 1, label: 'ภาคเรียนที่ 1 บทที่ 1', name: 'ลำดับและอนุกรม', periods: 20 },
     { key: 'c5', file: 'pretest-c5', global: '__PRETEST_C5__', pre: 'pre5', post: 'post5', term: 1, label: 'ภาคเรียนที่ 1 บทที่ 2', name: 'แคลคูลัสเบื้องต้น', periods: 40 },
+    { key: 'c1', file: 'pretest-c1', global: '__PRETEST_C1__', pre: 'pre1', post: 'post1', term: 2, label: 'ภาคเรียนที่ 2 บทที่ 1', name: 'ความหมายของสถิติและข้อมูล', periods: 6 },
+    { key: 'c2', file: 'pretest-c2', global: '__PRETEST_C2__', pre: 'pre2', post: 'post2', term: 2, label: 'ภาคเรียนที่ 2 บทที่ 2', name: 'ข้อมูลเชิงคุณภาพ', periods: 4 },
     { key: 'c3', file: 'pretest', global: '__PRETEST__', pre: 'pre', post: 'post', term: 2, label: 'ภาคเรียนที่ 2 บทที่ 3', name: 'สถิติเชิงปริมาณ', periods: 14 }
   ];
-  const testSet = (key) => TEST_SETS.find((s) => s.key === key) || TEST_SETS[2];
+  const testSet = (key) => TEST_SETS.find((s) => s.key === key) || TEST_SETS.find((s) => s.key === 'c3');   // ลิงก์เดิมที่ไม่ระบุชุด = บทที่ 3
   const loadTest = (set) => fetch(BASE + 'data/' + set.file + '.json').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .catch(() => loadScript(BASE + 'data/' + set.file + '.js').then(() => { if (!window[set.global]) throw new Error('ไม่พบข้อมูลแบบทดสอบ'); return window[set.global]; }));
 

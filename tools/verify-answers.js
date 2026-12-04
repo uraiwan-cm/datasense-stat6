@@ -304,7 +304,7 @@ data.lessons.forEach((L) => {
 }
 
 /* ---------- แบบทดสอบก่อน/หลังเรียน (data/pretest*.json) ---------- */
-['pretest', 'pretest-c4', 'pretest-c5'].forEach((name) => {
+['pretest', 'pretest-c1', 'pretest-c2', 'pretest-c4', 'pretest-c5'].forEach((name) => {
   const pre = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', name + '.json'), 'utf8'));
   console.log('แบบทดสอบก่อน/หลังเรียน (' + name + ')');
   const built = fs.readFileSync(path.join(__dirname, '..', 'data', name + '.js'), 'utf8');

@@ -12,7 +12,7 @@
   function facts() {
     const prog = DS.Progress.all(), dr = S.get('drills', { stats: {}, lessons: {} }), tests = S.get('tests', []), tools = S.get('tools', {});
     const nos = Object.keys(prog).filter((k) => Number(k) > 0);
-    const f = { done: 0, done1: 0, done2: 0, done3: 0, done4: 0, done5: 0, pre1: false, t1Pre: 0, t1Post: 0, gain4: null, gain5: null, practice: 0, quizPts: 0, perfect: false, seconds: 0, drillOk: (dr.stats && dr.stats.correct) || 0, bestStreak: (dr.stats && dr.stats.best) || 0, maxLevel: 1, tools: Object.keys(tools).length, pre: false, post: false, gain: null, cls: !!(S.get('classdata', null) || S.get('clsDone', false)), detective: 0, eagle: false };
+    const f = { done: 0, done1: 0, done2: 0, done3: 0, done4: 0, done5: 0, pre1: false, t1Pre: 0, t1Post: 0, gain4: null, gain5: null, s2Pre: 0, s2Post: 0, gain1: null, gain2: null, practice: 0, quizPts: 0, perfect: false, seconds: 0, drillOk: (dr.stats && dr.stats.correct) || 0, bestStreak: (dr.stats && dr.stats.best) || 0, maxLevel: 1, tools: Object.keys(tools).length, pre: false, post: false, gain: null, cls: !!(S.get('classdata', null) || S.get('clsDone', false)), detective: 0, eagle: false };
     nos.forEach((k) => {
       const p = prog[k];
       if (p.done) { f.done++; const n = Number(k); if (n <= 14) f.done3++; else if (n >= 101 && n <= 106) f.done1++; else if (n >= 201 && n <= 204) f.done2++; else if (n >= 401 && n <= 420) f.done4++; else if (n >= 501 && n <= 540) f.done5++; }   // รหัสคาบ: สถิติ = 101–106, 201–204, 1–14 · เทอม 1 = 401–420, 501–540
@@ -31,13 +31,19 @@
       if (b) f.t1Post++;
       if (a && b && a.score < a.total) f['gain' + c] = (b.score - a.score) / (a.total - a.score);
     });
+    ['1', '2'].forEach((c) => {                                  // แบบทดสอบภาคเรียนที่ 2 บทที่ 1 และ 2
+      const a = tests.filter((t) => t.mode === 'pre' + c).pop(), b = tests.filter((t) => t.mode === 'post' + c).pop();
+      if (a) f.s2Pre++;
+      if (b) f.s2Post++;
+      if (a && b && a.score < a.total) f['gain' + c] = (b.score - a.score) / (a.total - a.score);
+    });
     f.survey = S.get('surveys', []).length > 0;
     const dt = S.get('detective', {}), dk = Object.keys(dt).filter((k) => dt[k].trick && dt[k].num);
     f.detective = dk.length; f.eagle = dk.length >= 5 && dk.every((k) => dt[k].first);
     f.acts = Object.values(S.get('acts', {})).reduce((t, v) => t + (Number(v) || 0), 0);   // คะแนนจากการกระทำอื่น ๆ ทั้งหมด (ดู act ด้านล่าง)
     return f;
   }
-  function xp(f) { f = f || facts(); return f.practice * 10 + f.drillOk * 5 + f.quizPts * 3 + f.done * 30 + (f.pre ? 20 : 0) + (f.post ? 30 : 0) + (f.t1Pre || 0) * 20 + (f.t1Post || 0) * 30 + (f.survey ? 10 : 0) + (f.cls ? 15 : 0) + f.tools * 5 + f.detective * 10 + (f.acts || 0); }
+  function xp(f) { f = f || facts(); return f.practice * 10 + f.drillOk * 5 + f.quizPts * 3 + f.done * 30 + (f.pre ? 20 : 0) + (f.post ? 30 : 0) + (f.t1Pre || 0) * 20 + (f.t1Post || 0) * 30 + (f.s2Pre || 0) * 20 + (f.s2Post || 0) * 30 + (f.survey ? 10 : 0) + (f.cls ? 15 : 0) + f.tools * 5 + f.detective * 10 + (f.acts || 0); }
   function level(x) {
     let i = 0; LEVELS.forEach((l, k) => { if (x >= l[0]) i = k; });
     const cur = LEVELS[i], nxt = LEVELS[i + 1];
@@ -104,8 +110,8 @@
     ['streak5', '⚡', 'สายฟ้า', 'ตอบฝึกเพิ่มถูกติดกัน 5 ข้อ', (f) => f.bestStreak >= 5],
     ['level3', '🚀', 'ก้าวขึ้นอีกขั้น', 'ฝึกเพิ่มถึงระดับท้าทายในคาบใดคาบหนึ่ง', (f) => f.maxLevel >= 3],
     ['tools', '🧰', 'นักสำรวจเครื่องมือ', 'ลองใช้เครื่องมือช่วยคิดครบ 4 อย่าง', (f) => f.tools >= 4],
-    ['pre', '📝', 'เริ่มต้นดี', 'ทำแบบทดสอบก่อนเรียนสถิติ (ภาคเรียนที่ 2)', (f) => f.pre],
-    ['gain', '📈', 'พัฒนาการเด่น', 'แบบทดสอบสถิติ N-gain ตั้งแต่ 0.30', (f) => f.gain != null && f.gain >= 0.3],
+    ['pre', '📝', 'เริ่มต้นดี', 'ทำแบบทดสอบก่อนเรียนสถิติ (ภาคเรียนที่ 2)', (f) => f.pre || f.s2Pre > 0],
+    ['gain', '📈', 'พัฒนาการเด่น', 'แบบทดสอบสถิติบทใดบทหนึ่ง N-gain ตั้งแต่ 0.30', (f) => [f.gain, f.gain1, f.gain2].some((g) => g != null && g >= 0.3)],
     ['mydata', '📋', 'นักเก็บข้อมูล', 'ส่งข้อมูลของตัวเองให้ห้อง', (f) => f.cls],
     ['det1', '🕵️', 'นักสืบฝึกหัด', 'ไขคดีนักสืบข้อมูลสำเร็จ 1 คดี', (f) => f.detective >= 1],
     ['det5', '🔎', 'นักสืบเต็มตัว', 'ไขคดีนักสืบข้อมูลครบ 5 คดี', (f) => f.detective >= 5],
