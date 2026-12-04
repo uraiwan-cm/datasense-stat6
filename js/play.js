@@ -9,6 +9,7 @@
    - combo / far / joint : ทฤษฎีบทลิมิต · ลิมิตที่อนันต์ · หา k ให้ต่อเนื่อง
    - pair / parts        : กราฟคู่กับอนุพันธ์ · วิธีคิดกฎผลคูณ ผลหาร ลูกโซ่ และค่าสูงสุด
    - family / split      : ปฏิยานุพันธ์ F(x) + C · สมบัติต่อช่วงของปริพันธ์
+   - pairs / duel / race / annuity : จับคู่หัวท้าย · เทียบสองแบบ · ดอกเบี้ย · ค่ารายงวด
    ปรับค่าได้ด้วยแถบเลื่อน ปุ่ม − + หรือแตะลากบนกราฟ · ไม่ใช้ไลบรารีภายนอก ไม่เก็บและไม่ส่งข้อมูลใด ๆ
    ถ้าจะเพิ่ม/ย้ายกราฟ ให้แก้ตาราง LESSONS แล้วรัน node tools/verify-play.js
    ========================================================== */
@@ -59,6 +60,24 @@
 
   /* ---------- 1) ลำดับ และ 2) อนุกรม ---------- */
   const partial = (term, n) => { let s = 0; for (let k = 1; k <= n; k++) s += term(k); return s; };
+  function notes(p, n, v) {
+    const out = [];
+    if (p.watch && n > 1) {
+      const now = p.term(n), before = p.term(n - 1);
+      if (p.watch !== 'ratio') out.push('ผลต่างจากพจน์ก่อน = <b>' + fmt(now - before, 6) + '</b>');
+      if (p.watch !== 'diff') out.push('อัตราส่วนกับพจน์ก่อน = <b>' + fmt(now / before, 6) + '</b>');
+    }
+    if (p.note) out.push(p.note(n));
+    if (p.last && n === p.last) out.push('🏁 นี่คือ<b>พจน์สุดท้าย</b> ลำดับนี้มี ' + n + ' พจน์');
+    else if (p.last) out.push('ยังเหลืออีก ' + (p.last - n) + ' พจน์');
+    if (p.endless) out.push('ยังมีพจน์ถัดไปเสมอ');
+    if (p.closed) out.push('ใช้สมบัติ ' + p.how + ' ได้ <b class="lp-c2">' + fmt(p.closed(n), 6) + '</b>');
+    if (p.ratio !== undefined) {
+      const first = p.term(1), next = p.ratio * p.term(n);
+      out.push('คูณ S ด้วย r แล้วลบ S พจน์ตรงกลางหักล้างกัน<br>rS − S = ' + fmt(next, 4) + ' − ' + fmt(first, 4) + '<br>S = ' + fmt(next - first, 4) + ' ÷ (' + fmt(p.ratio, 4) + ' − 1) = <b class="lp-c2">' + fmt((next - first) / (p.ratio - 1), 6) + '</b>');
+    }
+    return out.map((s) => '<br>' + s).join('');
+  }
   function discrete(isSeries) {
     return {
       values: (p) => range(1, p.maxN || 30, 1),
@@ -68,7 +87,7 @@
       draw(p, n, mode, uid) {
         const v = []; for (let k = 1; k <= n; k++) v.push(this.valueAt(p, k));
         const maxN = p.maxN || 30;
-        let lo = p.y ? p.y[0] : Math.min(0, Math.min.apply(null, v)), hi = p.y ? p.y[1] : Math.max(1, Math.max.apply(null, v)) * 1.1;
+        let lo = p.y ? p.y[0] : Math.min(0, Math.min.apply(null, v) * 1.15), hi = p.y ? p.y[1] : Math.max(1, Math.max.apply(null, v)) * 1.1;
         const g = frame(0, maxN + 1, lo, hi, uid, { intX: true, xStep: maxN > 40 ? 10 : maxN > 15 ? 5 : 1 });
         let s = '';
         if (p.L !== null) s += g.line(0, p.L, maxN + 1, p.L, 'seq-limit') + g.text(W - PR - 4, g.Y(p.L) - 6, 'เส้นประ y = ' + p.Ltext, 'seq-limit-t', 'end');
@@ -84,7 +103,7 @@
         const head = isSeries
           ? 'บวก <b>' + n + '</b> พจน์ · พจน์ล่าสุด ' + fmt(p.term(n), 6) + ' · ผลบวกย่อย S<sub>' + n + '</sub> = <b>' + fmt(v, 6) + '</b>'
           : 'พจน์ที่ <b>' + n + '</b> คือ a<sub>' + n + '</sub> = <b>' + fmt(v, 6) + '</b>';
-        return head + (p.L !== null ? '<br>ห่างจาก ' + p.Ltext + ' อยู่ ' + fmt(Math.abs(v - p.L), 6) : '');
+        return head + (p.L !== null ? '<br>ห่างจาก ' + p.Ltext + ' อยู่ ' + fmt(Math.abs(v - p.L), 6) : '') + notes(p, n, v);
       },
       fromX: (p, px) => (px - PL) / (W - PL - PR) * ((p.maxN || 30) + 1)
     };
@@ -385,7 +404,93 @@
     pick: (list, v) => nearest(list, v)
   };
 
-  const KINDS = { seq: discrete(false), series: discrete(true), limit, secant, tangent, area, combo, far, joint, pair, parts, family, split };
+  /* ---------- 14) จับคู่หัวท้ายของอนุกรมเลขคณิต ---------- */
+  // ใส่จุลภาคคั่นหลักพัน
+  const money = (v, dp) => { const p = fmt(v, dp === undefined ? 2 : dp).split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.'); };
+  const stepX = (n) => n > 40 ? 10 : n > 15 ? 5 : 1;
+  const pairs = {
+    values: (p) => range(2, p.maxN, 1),
+    start: (p) => nearest(pairs.values(p), p.at),
+    control: 'จำนวนพจน์ n',
+    modes: [['both', 'ต่อด้วยอนุกรมกลับลำดับ'], ['one', 'ดูเฉพาะพจน์']],
+    term: (p, k) => p.a1 + (k - 1) * p.d,
+    sum(p, n) { return partial((k) => this.term(p, k), n); },
+    draw(p, n, mode, uid) {
+      const first = this.term(p, 1), last = this.term(p, n);
+      const hi = (mode === 'both' ? first + last : Math.max(first, last)) * 1.15;
+      const g = frame(0, n + 1, 0, hi, uid, { intX: true, xStep: stepX(n) });
+      let s = '';
+      for (let k = 1; k <= n; k++) {
+        const y = this.term(p, k);
+        s += g.rect(k - 0.4, k + 0.4, 0, y, 'lp-bar');
+        if (mode === 'both') s += g.rect(k - 0.4, k + 0.4, y, y + this.term(p, n + 1 - k), 'lp-bar now');
+      }
+      if (mode === 'both') s += g.line(0, first + last, n + 1, first + last, 'seq-limit');
+      return g.base + g.clip(s);
+    },
+    read(p, n, mode) {
+      const first = this.term(p, 1), last = this.term(p, n), S = this.sum(p, n);
+      const head = 'n = <b>' + n + '</b> · พจน์แรก ' + fmt(first) + ' · พจน์ที่ n คือ ' + fmt(last) + '<br>';
+      if (mode !== 'both') return head + 'S<sub>n</sub> = <b class="lp-c2">' + money(S) + '</b>';
+      return head + 'ทุกแท่งสูงเท่ากัน ' + fmt(first) + ' + ' + fmt(last) + ' = ' + fmt(first + last) + ' มี ' + n + ' แท่ง<br>2S<sub>n</sub> = ' + n + ' × ' + fmt(first + last) + ' จึงได้ S<sub>n</sub> = <b class="lp-c2">' + money(S) + '</b>';
+    },
+    fromX: null
+  };
+
+  /* ---------- 15) เทียบสองแบบ ---------- */
+  function versus(hasModes) {
+    return {
+      values: (p) => range(1, p.maxN, 1),
+      start: () => 2,
+      control: 'จำนวนงวด n',
+      modes: hasModes ? [['sum', 'ยอดสะสม'], ['term', 'ค่าของแต่ละงวด']] : undefined,
+      value(p, i, n, mode) { return mode === 'sum' ? partial(p.two[i][1], n) : p.two[i][1](n); },
+      draw(p, n, mode, uid) {
+        const v = [0, 1].map((i) => range(1, n, 1).map((k) => this.value(p, i, k, mode)));
+        const g = frame(0, p.maxN + 1, 0, Math.max.apply(null, v[0].concat(v[1])) * 1.12, uid, { intX: true, xStep: stepX(p.maxN) });
+        let s = '';
+        v.forEach((list, i) => {
+          s += '<path class="lp-line' + (i ? ' second' : '') + '" d="' + list.map((y, j) => (j ? 'L' : 'M') + g.X(j + 1).toFixed(2) + ' ' + g.Y(y).toFixed(2)).join('') + '"/>';
+          list.forEach((y, j) => { s += g.dot(j + 1, y, i ? 'lp-dot second' : 'lp-dot', j + 1 === n ? 7 : 3.5); });
+        });
+        return g.base + g.clip(s);
+      },
+      read(p, n, mode) {
+        const a = this.value(p, 0, n, mode), b = this.value(p, 1, n, mode);
+        const line = (i, v) => '<span class="lp-key k' + i + '"></span>' + p.two[i][0] + ' = <b>' + money(v) + '</b>';
+        return (p.unit || 'งวดที่') + ' <b>' + n + '</b>' + (mode === 'sum' ? ' (รวมตั้งแต่งวดแรก)' : '') + '<br>' + line(0, a) + '<br>' + line(1, b) + '<br>' +
+          (Math.abs(a - b) < 0.005 ? 'สองแบบได้<b>เท่ากัน</b>' : p.two[a > b ? 0 : 1][0] + ' มากกว่าอยู่ ' + money(Math.abs(a - b)));
+      },
+      fromX: null
+    };
+  }
+
+  /* ---------- 16) ค่ารายงวด ---------- */
+  const annuity = {
+    values: (p) => range(1, p.maxN, 1),
+    start: (p) => nearest(annuity.values(p), p.at),
+    control: 'จำนวนงวด n',
+    modes: [['fv', 'มูลค่าอนาคต'], ['pv', 'มูลค่าปัจจุบัน']],
+    piece: (p, k, n, mode) => mode === 'pv' ? p.R * Math.pow(1 + p.i, -k) : p.R * Math.pow(1 + p.i, n - k),
+    total(p, n, mode) { return partial((k) => this.piece(p, k, n, mode), n); },
+    formula: (p, n, mode) => mode === 'pv' ? p.R * (1 - Math.pow(1 + p.i, -n)) / p.i : p.R * (Math.pow(1 + p.i, n) - 1) / p.i,
+    draw(p, n, mode, uid) {
+      const top = mode === 'pv' ? p.R : p.R * Math.pow(1 + p.i, p.maxN - 1);
+      const g = frame(0, p.maxN + 1, 0, top * 1.15, uid, { intX: true, xStep: stepX(p.maxN) });
+      let s = '';
+      for (let k = 1; k <= n; k++) s += g.rect(k - 0.4, k + 0.4, 0, this.piece(p, k, n, mode), 'lp-bar' + (k === 1 ? ' now' : ''));
+      return g.base + g.clip(s + g.line(0, p.R, p.maxN + 1, p.R, 'seq-limit'));
+    },
+    read(p, n, mode) {
+      const one = this.piece(p, 1, n, mode);
+      return 'จ่ายงวดละ ' + money(p.R) + ' บาท ดอกเบี้ย ' + fmt(p.i * 100) + '% ต่องวด · <b>' + n + '</b> งวด<br>' +
+        (mode === 'pv' ? 'เงินงวดที่ 1 คิดเป็นเงินวันนี้ ' : 'เงินงวดที่ 1 เติบโตเป็น ') + money(one) + ' บาท (แท่งสีชมพู)<br>' +
+        (mode === 'pv' ? 'มูลค่าปัจจุบันรวม' : 'มูลค่าอนาคตรวม') + ' = <b class="lp-c2">' + money(this.total(p, n, mode)) + '</b> บาท';
+    },
+    fromX: null
+  };
+
+  const KINDS = { seq: discrete(false), series: discrete(true), limit, secant, tangent, area, combo, far, joint, pair, parts, family, split, pairs, duel: versus(true), race: versus(false), annuity };
 
   /* ---------- ตัวอย่างที่ใช้ซ้ำ ---------- */
   const sq = (x) => x * x;
@@ -569,6 +674,80 @@
       { name: 'v(t) = 2t บน [0, 6]', f: (t) => 2 * t, F: (t) => t * t, a: 0, b: 6, c: [0, 8], at: 2, x: [-0.3, 8.4], y: [-1, 18], think: 'เลื่อน c เลย b ไป ผลรวมยังเท่าเดิมไหม', answer: 'ยังเท่ากับ 36 เพราะ ∫ จาก c ถึง b กลายเป็นค่าลบพอดีกับส่วนที่เกินมา' },
       { name: 'y = 2x + 1 บน [1, 3]', f: (x) => 2 * x + 1, F: (x) => x * x + x, a: 1, b: 3, c: [-1, 4], at: 2, x: [-1.4, 4.4], y: [-2, 10], think: 'ตั้ง c = a แล้วปริพันธ์ช่วงแรกเป็นเท่าใด', answer: 'เป็น 0 เพราะขอบล่างและขอบบนเท่ากัน และอีกช่วงเท่ากับ 10' },
       { name: 'y = x − 1 บน [0, 3]', f: (x) => x - 1, F: (x) => x * x / 2 - x, a: 0, b: 3, c: [0, 4], at: 1, x: [-0.3, 4.4], y: [-1.5, 3.5], think: 'ตั้ง c = 1 สองช่วงมีเครื่องหมายอย่างไร', answer: 'ช่วงแรก −0.5 (ใต้แกน) ช่วงหลัง 2 รวมเป็น 1.5' }
+    ] },
+    401: { kind: 'seq', title: 'แทน n ทีละค่า ได้พจน์ทีละพจน์', presets: [
+      { name: 'aₙ = 3n − 1', term: (n) => 3 * n - 1, L: null, maxN: 10, think: 'พจน์ที่ 4 คือเท่าใด ลองแทนในใจก่อน', answer: 'a₄ = 3(4) − 1 = 11 พจน์แรก ๆ คือ 2, 5, 8, 11' },
+      { name: 'aₙ = (−1)ⁿ/n', term: (n) => Math.pow(-1, n) / n, L: null, maxN: 10, y: [-1.2, 0.8], think: 'เครื่องหมายของพจน์เปลี่ยนอย่างไร', answer: 'n คี่ได้ค่าลบ n คู่ได้ค่าบวก เช่น −1, ½, −⅓, ¼' },
+      { name: 'a₁ = 2, aₙ₊₁ = 2aₙ + 1', term: (n) => 3 * Math.pow(2, n - 1) - 1, L: null, maxN: 8, note: (n) => n === 1 ? 'พจน์แรกกำหนดให้เป็น 2' : 'ได้จากพจน์ก่อนหน้า: 2 × ' + fmt(3 * Math.pow(2, n - 2) - 1) + ' + 1', think: 'หา a₅ โดยคำนวณต่อจากพจน์ก่อนหน้า', answer: 'a₂ = 5, a₃ = 11, a₄ = 23, a₅ = 47' },
+      { name: 'ค่าจอดรถรวม n ชั่วโมง', term: (n) => 20 + 10 * (n - 1), L: null, maxN: 10, think: 'จอดครบ 6 ชั่วโมงจ่ายเท่าใด', answer: '20 + 10(5) = 70 บาท' }
+    ] },
+    402: { kind: 'seq', title: 'ดูผลต่างและอัตราส่วน แล้วเดากฎ', presets: [
+      { name: '5, 8, 11, 14, …', term: (n) => 3 * n + 2, L: null, maxN: 20, watch: 'both', think: 'สิ่งใดคงที่ ผลต่างหรืออัตราส่วน', answer: 'ผลต่างคงที่ 3 จึงได้ aₙ = 3n + 2 และ a₂₀ = 62' },
+      { name: '2, 4, 8, 16, …', term: (n) => Math.pow(2, n), L: null, maxN: 10, watch: 'both', think: 'สิ่งใดคงที่ ผลต่างหรืออัตราส่วน', answer: 'อัตราส่วนคงที่ 2 จึงได้ aₙ = 2ⁿ' },
+      { name: '1, −4, 9, −16, …', term: (n) => Math.pow(-1, n + 1) * n * n, L: null, maxN: 10, think: 'ถ้าไม่ดูเครื่องหมาย ตัวเลขเป็นแบบรูปใด', answer: 'เป็นกำลังสอง และพจน์แรกเป็นบวก จึงได้ aₙ = (−1)ⁿ⁺¹n²' },
+      { name: '1, 3, 6, 10, …', term: (n) => n * (n + 1) / 2, L: null, maxN: 12, watch: 'diff', think: 'ผลต่างเพิ่มขึ้นแบบใด', answer: 'ผลต่างคือ 2, 3, 4, … กฎคือ n(n + 1)/2 และ a₁₂ = 78' }
+    ] },
+    403: { kind: 'seq', title: 'ผลต่างร่วมคงที่ จุดเรียงเป็นเส้นตรง', presets: [
+      { name: '3, 7, 11, 15, …', term: (n) => 3 + 4 * (n - 1), L: null, maxN: 20, watch: 'diff', think: 'พจน์ที่ 15 คือเท่าใด', answer: 'a₁₅ = 3 + 14(4) = 59' },
+      { name: 'a₄ = 14 และ a₉ = 34', term: (n) => 2 + 4 * (n - 1), L: null, maxN: 20, watch: 'diff', think: 'จากพจน์ที่ 4 ถึง 9 เพิ่มกี่ครั้ง ครั้งละเท่าใด', answer: 'เพิ่ม 5 ครั้งรวม 20 จึงได้ d = 4, a₁ = 2 และ a₂₀ = 78' },
+      { name: '40, 34, 28, …', term: (n) => 40 - 6 * (n - 1), L: null, maxN: 15, watch: 'diff', think: 'd ติดลบ กราฟเป็นอย่างไร พจน์แรกที่ติดลบคือพจน์ใด', answer: 'จุดเรียงเป็นเส้นตรงลง พจน์แรกที่ติดลบคือ a₈ = −2' },
+      { name: 'ออมเงิน 500 เพิ่มเดือนละ 150', term: (n) => 500 + 150 * (n - 1), L: null, maxN: 18, watch: 'diff', think: 'เดือนใดยอดออมเกิน 2,000 บาทเป็นครั้งแรก', answer: 'เดือนที่ 11 ได้ 2,000 พอดี เดือนที่ 12 ได้ 2,150 จึงเกินครั้งแรก' }
+    ] },
+    404: { kind: 'seq', title: 'อัตราส่วนร่วม: คูณซ้ำแล้วโตหรือหด', presets: [
+      { name: '3, 6, 12, 24, …', term: (n) => 3 * Math.pow(2, n - 1), L: null, maxN: 8, watch: 'ratio', think: 'พจน์ที่ 7 คือเท่าใด', answer: 'a₇ = 3 × 2⁶ = 192' },
+      { name: '81, −27, 9, −3, …', term: (n) => 81 * Math.pow(-1 / 3, n - 1), L: null, maxN: 8, watch: 'ratio', think: 'r ติดลบ ทำให้จุดเป็นอย่างไร พจน์ที่ 6 คือเท่าใด', answer: 'จุดสลับบนล่างและเข้าใกล้ 0 โดย a₆ = −⅓' },
+      { name: '64, 32, 16, …', term: (n) => 64 * Math.pow(0.5, n - 1), L: null, maxN: 10, watch: 'ratio', think: 'พจน์จะเป็น 0 ได้ไหม', answer: 'ไม่ได้ คูณ ½ ซ้ำ ๆ ค่าเล็กลงแต่ยังเป็นบวก' },
+      { name: 'แบคทีเรียหลัง n ชั่วโมง', term: (n) => 100 * Math.pow(2, n), L: null, maxN: 9, watch: 'ratio', think: 'กี่ชั่วโมงจึงเกิน 10,000 ตัว', answer: '6 ชั่วโมงได้ 6,400 ตัว 7 ชั่วโมงได้ 12,800 ตัว จึงต้องใช้ 7 ชั่วโมง' }
+    ] },
+    405: { kind: 'seq', title: 'ลำดับจำกัดหยุดที่พจน์สุดท้าย', presets: [
+      { name: 'จำนวนคู่บวกที่น้อยกว่า 20', term: (n) => 2 * n, L: null, maxN: 9, last: 9, think: 'เลื่อนไปจนสุด มีกี่พจน์', answer: 'มี 9 พจน์ คือ 2 ถึง 18 จึงเป็นลำดับจำกัด' },
+      { name: 'aₙ = 1/n ทุกจำนวนเต็มบวก n', term: (n) => 1 / n, L: null, maxN: 30, y: [-0.1, 1.2], endless: true, think: 'ค่าเล็กลงเรื่อย ๆ แปลว่ามีพจน์สุดท้ายหรือไม่', answer: 'ไม่มี เป็นลำดับอนันต์ กราฟแสดงได้เพียงบางพจน์' },
+      { name: 'aₙ = 3n − 2, n = 1 ถึง 6', term: (n) => 3 * n - 2, L: null, maxN: 6, last: 6, think: 'พจน์สุดท้ายคือเท่าใด', answer: 'a₆ = 16 มีทั้งหมด 6 พจน์' },
+      { name: 'ผ่อนโทรศัพท์ 12 งวด', term: (n) => 1500 - 50 * (n - 1), L: null, maxN: 12, last: 12, think: 'งวดสุดท้ายจ่ายเท่าใด', answer: '1,500 − 11(50) = 950 บาท' }
+    ] },
+    409: { kind: 'series', title: 'ขยายซิกมาทีละพจน์ เทียบกับสูตร', presets: [
+      { name: 'Σ (2k + 1)', term: (k) => 2 * k + 1, L: null, maxN: 10, closed: (n) => n * (n + 1) + n, how: '2Σk + Σ1', think: 'หาค่าเมื่อ k วิ่งจาก 1 ถึง 5', answer: '3 + 5 + 7 + 9 + 11 = 35' },
+      { name: 'Σ 3k', term: (k) => 3 * k, L: null, maxN: 12, closed: (n) => 3 * n * (n + 1) / 2, how: '3Σk', think: '3 + 6 + … + 30 มีกี่พจน์ และรวมได้เท่าใด', answer: 'มี 10 พจน์ รวม 3 × 55 = 165' },
+      { name: 'Σ (k² − 2k)', term: (k) => k * k - 2 * k, L: null, maxN: 12, closed: (n) => n * (n + 1) * (2 * n + 1) / 6 - n * (n + 1), how: 'Σk² − 2Σk', think: 'พจน์แรกติดลบ ผลบวกสะสมเป็นอย่างไรในช่วงต้น', answer: 'ติดลบก่อนแล้วจึงเพิ่ม เมื่อ n = 10 ได้ 385 − 110 = 275' },
+      { name: 'ยอดขายชานม Σ (15 + 5k)', term: (k) => 15 + 5 * k, L: null, maxN: 10, closed: (n) => 15 * n + 5 * n * (n + 1) / 2, how: 'Σ15 + 5Σk', think: 'ยอดขายรวม 7 วันแรกเป็นเท่าใด', answer: '105 + 140 = 245 แก้ว' }
+    ] },
+    410: { kind: 'pairs', title: 'จับคู่หัวท้าย ทุกคู่เท่ากัน', presets: [
+      { name: '3 + 7 + 11 + …', a1: 3, d: 4, maxN: 15, at: 6, think: 'เลื่อนจนพจน์ที่ n เป็น 43 แล้วผลบวกเป็นเท่าใด', answer: 'n = 11 ได้ S = 11 × 46 ÷ 2 = 253' },
+      { name: 'a₁ = 5, d = 3', a1: 5, d: 3, maxN: 12, at: 6, think: 'ผลบวก 6 พจน์เป็นเท่าใด', answer: '5 + 8 + 11 + 14 + 17 + 20 = 75' },
+      { name: 'ที่นั่งโรงละคร', a1: 12, d: 2, maxN: 12, at: 8, think: '8 แถวมีที่นั่งรวมกี่ที่', answer: 'S = 8 × (12 + 26) ÷ 2 = 152 ที่' }
+    ] },
+    411: { kind: 'pairs', title: 'ที่มาของสูตร Sₙ = n(a₁ + aₙ)/2', presets: [
+      { name: '3 + 7 + 11 + …', a1: 3, d: 4, maxN: 20, at: 10, think: 'หา S₁₀ จากภาพแท่งสองชั้น', answer: 'S₁₀ = 10 × (3 + 39) ÷ 2 = 210' },
+      { name: '5 + 9 + 13 + … + 101', a1: 5, d: 4, maxN: 25, at: 12, think: 'พจน์ 101 คือพจน์ที่เท่าใด', answer: 'พจน์ที่ 25 และ S₂₅ = 25 × 106 ÷ 2 = 1,325' },
+      { name: 'ซ้อมวิ่ง 2 กม. เพิ่มวันละ 0.5', a1: 2, d: 0.5, maxN: 30, at: 10, think: 'ครบ 30 วันวิ่งรวมกี่กิโลเมตร', answer: 'S₃₀ = 30 × (2 + 16.5) ÷ 2 = 277.5 กิโลเมตร' },
+      { name: 'a₁ = 2, d = 3', a1: 2, d: 3, maxN: 15, at: 5, think: 'n เท่าใดจึงได้ผลบวก 155', answer: 'n = 10 และพจน์ที่ 10 คือ 29' }
+    ] },
+    412: { kind: 'series', title: 'บวกอนุกรมเรขาคณิตทีละพจน์', presets: [
+      { name: '2 + 6 + 18 + …', term: (n) => 2 * Math.pow(3, n - 1), L: null, maxN: 8, watch: 'ratio', think: 'ผลบวก 4 พจน์และ 5 พจน์ต่างกันมากแค่ไหน', answer: 'S₄ = 80 และ S₅ = 242 เพิ่มขึ้นถึง 162' },
+      { name: 'a₁ = 3, r = −2', term: (n) => 3 * Math.pow(-2, n - 1), L: null, maxN: 8, watch: 'ratio', think: 'ผลบวก 5 พจน์เป็นเท่าใด', answer: '3 − 6 + 12 − 24 + 48 = 33' },
+      { name: 'ข่าวลือบอกต่อคนละ 3', term: (n) => Math.pow(3, n - 1), L: null, maxN: 8, watch: 'ratio', think: 'สิ้นวันที่ 5 มีคนรู้ข่าวสะสมกี่คน', answer: 'วันที่ 5 มีคนใหม่ 81 คน สะสม 121 คน' }
+    ] },
+    413: { kind: 'series', title: 'คูณ r แล้วลบ พจน์กลางหักล้างกัน', presets: [
+      { name: '1 + 2 + 4 + …', term: (n) => Math.pow(2, n - 1), L: null, maxN: 10, ratio: 2, think: 'หา S₈ จากบรรทัด rS − S', answer: 'S₈ = 2⁸ − 1 = 255' },
+      { name: '3 + 6 + 12 + …', term: (n) => 3 * Math.pow(2, n - 1), L: null, maxN: 10, ratio: 2, think: 'ผลบวก 6 พจน์เป็นเท่าใด', answer: 'S₆ = 3(2⁶ − 1) = 189' },
+      { name: '81 − 27 + 9 − …', term: (n) => 81 * Math.pow(-1 / 3, n - 1), L: null, maxN: 8, ratio: -1 / 3, think: 'r ติดลบ ผลบวกย่อยเป็นอย่างไร', answer: 'แกว่งแคบลง โดย S₆ = 182/3 ≈ 60.6667' },
+      { name: 'ออมเหรียญเป็น 2 เท่าทุกวัน', term: (n) => Math.pow(2, n - 1), L: null, maxN: 14, ratio: 2, think: '10 วันแรกออมรวมกี่เหรียญ', answer: '1,023 เหรียญ และต้องออม 20 วันแรกจึงรวมเกิน 1,000,000 เหรียญ' }
+    ] },
+    416: { kind: 'duel', title: 'เพิ่มครั้งละเท่ากัน หรือเพิ่มเป็นเท่า', presets: [
+      { name: 'แผนออม ก กับ ข', unit: 'วันที่', two: [['แผน ก (+100 ต่อวัน)', (n) => 100 * n], ['แผน ข (×2 ต่อวัน)', (n) => Math.pow(2, n - 1)]], maxN: 15, think: 'วันที่ 12 และวันที่ 15 แผนใดรวมได้มากกว่า', answer: 'ครบ 12 วัน แผน ก 7,800 มากกว่า 4,095 แต่ครบ 15 วัน แผน ข 32,767 มากกว่า 12,000' },
+      { name: 'ออมเพิ่มเดือนละ 200 กับออมคงที่', unit: 'เดือนที่', two: [['เริ่ม 1,000 เพิ่มเดือนละ 200', (n) => 1000 + 200 * (n - 1)], ['เดือนละ 2,000 คงที่', () => 2000]], maxN: 18, think: 'เดือนใดยอดสะสมของสองแบบเท่ากัน', answer: 'เดือนที่ 11 ทั้งสองแบบสะสมได้ 22,000 บาท' },
+      { name: 'ขึ้นเงินเดือน 1,000 หรือ 5%', unit: 'ปีที่', two: [['เพิ่มปีละ 1 พันบาท (พันบาท)', (n) => 15 + (n - 1)], ['เพิ่มปีละ 5% (พันบาท)', (n) => 15 * Math.pow(1.05, n - 1)]], maxN: 25, think: 'เริ่ม 15 พันบาท เทียบเงินเดือนรายปีและยอดรวม แบบ 5% แซงเมื่อใด', answer: 'เงินเดือนของปีที่ 14 แบบ 5% เริ่มมากกว่า ส่วนยอดรับสะสมแซงในปีที่ 19' }
+    ] },
+    417: { kind: 'race', title: 'ดอกเบี้ยเชิงเดี่ยวกับทบต้น', presets: [
+      { name: '10,000 บาท ปีละ 5%', unit: 'สิ้นปีที่', two: [['เชิงเดี่ยว', (n) => 10000 * (1 + 0.05 * n)], ['ทบต้น', (n) => 10000 * Math.pow(1.05, n)]], maxN: 20, think: 'สิ้นปีที่ 3 ต่างกันเท่าใด', answer: '11,576.25 − 11,500 = 76.25 บาท และยิ่งนานยิ่งต่างกันมาก' },
+      { name: '20,000 บาท 6% ทบทุกครึ่งปี', unit: 'ครึ่งปีที่', two: [['เชิงเดี่ยว', (n) => 20000 * (1 + 0.03 * n)], ['ทบต้น', (n) => 20000 * Math.pow(1.03, n)]], maxN: 12, think: '2 ปีคือกี่งวด และได้เงินรวมเท่าใด', answer: '4 งวด เงินรวมแบบทบต้นประมาณ 22,510.18 บาท' },
+      { name: '100 บาท ปีละ 8%', unit: 'สิ้นปีที่', two: [['เชิงเดี่ยว', (n) => 100 * (1 + 0.08 * n)], ['ทบต้น', (n) => 100 * Math.pow(1.08, n)]], maxN: 20, think: 'แต่ละแบบใช้กี่ปีจึงได้อย่างน้อย 200 บาท', answer: 'ทบต้นใช้ 10 ปี ส่วนเชิงเดี่ยวใช้ 13 ปี' }
+    ] },
+    418: { kind: 'annuity', title: 'เงินแต่ละงวดมีมูลค่าไม่เท่ากัน', presets: [
+      { name: 'ฝากเดือนละ 1,000 ที่ 1%', R: 1000, i: 0.01, maxN: 12, at: 3, think: 'สิ้นเดือนที่ 3 มีเงินสะสมเท่าใด', answer: '1,020.10 + 1,010 + 1,000 = 3,030.10 บาท' },
+      { name: 'ฝากปีละ 10,000 ที่ 5%', R: 10000, i: 0.05, maxN: 10, at: 4, think: 'สิ้นปีที่ 4 มีเงินสะสมเท่าใด', answer: 'ประมาณ 43,101.25 บาท' },
+      { name: 'ผ่อนเดือนละ 2,000 ที่ 1%', R: 2000, i: 0.01, maxN: 12, at: 6, think: 'เลือกมูลค่าปัจจุบัน แล้วดูค่าที่ 6 งวด', answer: 'ประมาณ 11,590.95 บาท น้อยกว่า 12,000 เพราะเงินในอนาคตมีค่าวันนี้น้อยกว่า' },
+      { name: 'เป้าหมาย 100,000 ใน 5 ปี', R: 18462.71, i: 0.04, maxN: 8, at: 3, think: 'ครบ 5 งวดมูลค่าอนาคตเป็นเท่าใด', answer: 'ประมาณ 100,000 บาท จึงต้องฝากปีละประมาณ 18,462.71 บาท' }
     ] }
   };
 

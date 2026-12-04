@@ -33,6 +33,8 @@
 .func-curve.func-c3 { stroke: var(--pink); }
 .lp-dot.second { fill: var(--pie-2); stroke-width: 2.5; }
 .lp-dot.third { fill: var(--pink); stroke-width: 2.5; }
+.lp-line { fill: none; stroke: var(--pie-1); stroke-width: 2; }
+.lp-line.second { stroke: var(--pie-2); }
 .lp-fam { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: .45; }
 .lp-rect.part2 { fill: var(--pink); stroke: var(--pink); }
 .lp-key { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 50%; background: var(--pie-1); }
