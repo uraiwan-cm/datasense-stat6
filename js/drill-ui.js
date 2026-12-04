@@ -12,7 +12,14 @@
     mean: 'ค่าเฉลี่ย', wmean: 'ถ่วงน้ำหนัก', gmean: 'ค่าเฉลี่ย (ตาราง)', median: 'มัธยฐาน', gmedian: 'มัธยฐาน (ตาราง)', range: 'พิสัย', iqr: 'IQR',
     sdpop: 'σ ประชากร', sds: 's ตัวอย่าง', gvar: 'σ² (ตาราง)', cv: 'C.V.', cvCmp: 'เทียบ C.V.', meanAdd: 'ผลของค่าผิดปกติ', pct: 'ร้อยละเปลี่ยนแปลง'
   };
-  const toNumber = (s) => { const t = s.replace(/[๐-๙]/g, (d) => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d))).replace(/[,\s%]/g, ''); return t === '' ? NaN : Number(t); };
+  Object.assign(NAMES, D && D.NAMES);   // ชื่อชนิดโจทย์ของภาคเรียนที่ 1 อยู่ใน drills.js
+  // รับเลขไทย เครื่องหมายลบแบบยาว และเศษส่วน เช่น -3/4
+  const toNumber = (s) => {
+    const t = s.replace(/[๐-๙]/g, (d) => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d))).replace(/[−–]/g, '-').replace(/[,\s%]/g, '');
+    const f = t.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+    if (f) return Number(f[2]) ? Number(f[1]) / Number(f[2]) : NaN;
+    return t === '' ? NaN : Number(t);
+  };
 
   const load = () => { const d = S.get('drills', null) || {}; d.stats = d.stats || { correct: 0, total: 0, best: 0, cur: 0 }; d.lessons = d.lessons || {}; return d; };
 
@@ -42,7 +49,8 @@
           types.map((t) => '<button type="button" class="chip-btn" data-kind="' + t + '" aria-pressed="' + (kind === t) + '">' + esc(NAMES[t] || t) + '</button>').join('') + '</div>' : '') + '</div>' +
         (note ? '<div class="drill-note" role="status">' + note + '</div>' : '') +
         '<div class="q">' + qHtml() + '</div>' +
-        '<div class="answer-row"><input type="text" inputmode="decimal" autocomplete="off" id="drill-in" aria-label="คำตอบ" ' + (answered ? 'disabled' : '') + '>' + (cur.unit ? '<span>' + esc(cur.unit) + '</span>' : '') + '</div>' +
+        // แป้นตัวเลขของ iPhone ไม่มีเครื่องหมายลบและ / จึงใช้แป้นปกติเมื่อคำตอบอาจติดลบหรือเป็นเศษส่วน
+        '<div class="answer-row"><input type="text" inputmode="' + (no >= 401 || curType === 'pct' ? 'text' : 'decimal') + '" autocomplete="off" id="drill-in" aria-label="คำตอบ" ' + (answered ? 'disabled' : '') + '>' + (cur.unit ? '<span>' + esc(cur.unit) + '</span>' : '') + '</div>' +
         '<div class="btn-row"><button class="btn btn-primary btn-sm" type="button" id="drill-check" ' + (answered ? 'hidden' : '') + '>ตรวจคำตอบ</button>' +
         '<button class="btn btn-ghost btn-sm" type="button" id="drill-skip" ' + (answered ? 'hidden' : '') + '>ข้ามข้อนี้</button>' +
         '<button class="btn btn-primary btn-sm" type="button" id="drill-next" hidden>ข้อต่อไป ➜</button></div>' +
@@ -54,7 +62,7 @@
       $('drill-skip').addEventListener('click', () => { note = ''; nextQ(); });
       $('drill-next').addEventListener('click', () => { nextQ(); });
       inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!answered) check(); else nextQ(); } });
-      DS.observeReveal(root);
+      DS.renderMath(root); DS.observeReveal(root);
     }
     const $ = (id) => root.querySelector('#' + id);
     function check() {
@@ -79,6 +87,7 @@
       $('drill-check').hidden = true; $('drill-skip').hidden = true; $('drill-next').hidden = false; $('drill-next').focus();
       fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
       fb.innerHTML = (ok ? '🎉 ถูกต้อง!' + (ls.streak > 1 ? '<span class="streak">🔥 ติดกัน ' + ls.streak + ' ข้อ</span>' : '') : '🤔 ยังไม่ใช่ คำตอบที่ถูกคือ <b>' + esc(S2(cur.answer)) + '</b>') + '<br><b>วิธีคิด:</b> ' + esc(cur.solution) + (note ? '<br>' + note : '');
+      DS.renderMath(fb);
       if (ok && ls.correct === 3) DS.confetti(fb);
       if (window.Tracker) window.Tracker.event(no);
     }

@@ -344,7 +344,9 @@ data.lessons.forEach((L) => {
   console.log('โจทย์ฝึกเพิ่ม (สุ่ม)');
   const SEEDS = 120;
   let bad = 0;
-  Drills.TYPES.forEach((type) => {
+  // ชนิดของภาคเรียนที่ 1 (calc.op = 't1') ตรวจแยกด้วย tools/verify-drills-t1.js
+  const statTypes = Drills.TYPES.filter((t) => Drills.make(t, 1, 1).calc.op !== 't1');
+  statTypes.forEach((type) => {
     for (let lv = 1; lv <= 3; lv++) {
       for (let k = 1; k <= SEEDS; k++) {
         const o = Drills.make(type, lv, k * 7919 + lv * 31);
@@ -370,7 +372,7 @@ data.lessons.forEach((L) => {
   });
   // ทุกคาบที่อ้างถึงต้องมีชนิดโจทย์ที่มีจริง
   Object.keys(Drills.BY_LESSON).forEach((no) => Drills.BY_LESSON[no].forEach((t) => { if (Drills.TYPES.includes(t)) ok(); else fail('คาบ ' + no + ': ไม่มีชนิดโจทย์ ' + t); }));
-  console.log('  สุ่มแล้ว ' + Drills.TYPES.length + ' ชนิด × 3 ระดับ × ' + SEEDS + ' ชุด');
+  console.log('  สุ่มแล้ว ' + statTypes.length + ' ชนิด × 3 ระดับ × ' + SEEDS + ' ชุด');
 }
 
 /* ---------- เฉลยครูในใบกิจกรรมคาบ 13 (js/worksheet.js คำนวณสดด้วย Stats) เทียบกับโค้ดตรวจอีกชุด ---------- */

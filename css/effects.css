@@ -149,7 +149,12 @@ body[data-page="home"] main { overflow-x: clip; }   /* แถบข้อคว�
 .drill-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .lvl-pills { display: flex; gap: 6px; } .lvl-pills span { padding: 2px 12px; border-radius: 999px; font-size: .85rem; border: 2px solid var(--border); color: var(--muted); }
 .lvl-pills span.on { background: var(--grad); color: #fff; border-color: transparent; font-weight: 600; }
-.drill .q { font-size: 1.02rem; margin: 6px 0 10px; overflow-wrap: anywhere; }
+.drill .q { font-size: 1.02rem; margin: 6px 0 10px; overflow-wrap: anywhere; overflow-x: auto; overflow-y: hidden; padding: 4px 0; line-height: 2; }
+.drill .q small { color: var(--muted); } .drill .feedback { overflow-x: auto; line-height: 2; }
+.drill .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.drill .chip-btn { border: 2px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .92rem; cursor: pointer; min-height: 40px; }
+.drill .chip-btn:hover { border-color: var(--pink); }
+.drill .chip-btn[aria-pressed="true"] { background: var(--grad); color: #fff; border-color: transparent; }
 .drill .mini-tbl { margin-top: 8px; } .drill .mini-tbl .data-table { font-size: .9rem; }
 .drill-stat { font-size: .9rem; color: var(--muted); margin-top: 10px; }
 .drill-note { background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 8px 12px; font-size: .93rem; margin-bottom: 10px; }

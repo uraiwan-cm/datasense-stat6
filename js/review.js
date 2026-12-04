@@ -14,7 +14,8 @@
     mean: 'ค่าเฉลี่ย', wmean: 'ถ่วงน้ำหนัก', gmean: 'ค่าเฉลี่ย (ตาราง)', median: 'มัธยฐาน', gmedian: 'มัธยฐาน (ตาราง)', range: 'พิสัย', iqr: 'IQR',
     sdpop: 'σ ประชากร', sds: 's ตัวอย่าง', gvar: 'σ² (ตาราง)', cv: 'C.V.', cvCmp: 'เทียบ C.V.', meanAdd: 'ผลของค่าผิดปกติ', pct: 'ร้อยละเปลี่ยนแปลง'
   };
-  const toNumber = (s) => { const t = s.replace(/[๐-๙]/g, (d) => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d))).replace(/[,\s%]/g, ''); return t === '' ? NaN : Number(t); };
+  Object.assign(NAMES, window.Drills && window.Drills.NAMES);   // ชนิดโจทย์ฝึกสุ่มของภาคเรียนที่ 1
+  const toNumber =(s) => { const t = s.replace(/[๐-๙]/g, (d) => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d))).replace(/[,\s%]/g, ''); return t === '' ? NaN : Number(t); };
   function fill(text, item) {
     text = String(text).replace(/\{\{table\}\}/g, () => C.freqTable(item.table, item.tableCols));
     return text.replace(/\{\{data(?::(\w+))?\}\}/g, (m, key) => {
