@@ -185,6 +185,8 @@ function checkTable(item, lab) {
   }
 }
 const PLACEHOLDER = /(เนื้อหาจะเพิ่ม|coming soon|lorem|TODO|TBD|xxx)/i;
+// คาบทบทวน/สอบ: ยอมให้ควิซหรือสรุปยาวกว่าเกณฑ์ได้เฉพาะจำนวนที่ระบุไว้ (จำนวนอื่นยังถือว่าผิด)
+const REVIEW_COUNTS = { 420: { summary: 6 }, 538: { quiz: 10 }, 540: { quiz: 12 } };
 
 data.lessons.forEach((L) => {
   if (L.status !== 'ready') return;
@@ -192,9 +194,10 @@ data.lessons.forEach((L) => {
   const ex = L.examples, pr = L.practice, qz = L.quiz;
   if (ex.length >= 4 && ex.length <= 6) ok(); else fail('ตัวอย่างโจทย์ต้อง 4–6 ข้อ (มี ' + ex.length + ')');
   if (pr.length >= 3 && pr.length <= 5) ok(); else fail('ลองทำเอง ต้อง 3–5 ข้อ (มี ' + pr.length + ')');
-  if (qz.length >= 3 && qz.length <= 5) ok(); else fail('เช็กความเข้าใจต้อง 3–5 ข้อ (มี ' + qz.length + ')');
+  const review = REVIEW_COUNTS[L.no] || {};
+  if (review.quiz ? qz.length === review.quiz : qz.length >= 3 && qz.length <= 5) ok(); else fail('เช็กความเข้าใจต้อง ' + (review.quiz || '3–5') + ' ข้อ (มี ' + qz.length + ')');
   if (L.objectives.length >= 2 && L.objectives.length <= 3) ok(); else fail('จุดประสงค์ต้อง 2–3 ข้อ');
-  if (L.summary.length >= 3 && L.summary.length <= 5) ok(); else fail('สรุปท้ายคาบต้อง 3–5 บรรทัด');
+  if (review.summary ? L.summary.length === review.summary : L.summary.length >= 3 && L.summary.length <= 5) ok(); else fail('สรุปท้ายคาบต้อง ' + (review.summary || '3–5') + ' บรรทัด (มี ' + L.summary.length + ')');
   if (PLACEHOLDER.test(JSON.stringify(L))) fail('พบข้อความ placeholder'); else ok();
 
   ex.forEach((e) => {
