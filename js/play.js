@@ -6,6 +6,9 @@
    - secant  : ลด h ให้เส้นตัดกลายเป็นเส้นสัมผัส
    - tangent : เลื่อนจุดบนกราฟ ดูความชันของเส้นสัมผัส
    - area    : เพิ่มจำนวนสี่เหลี่ยม ดูพื้นที่ใต้กราฟและระหว่างกราฟ
+   - combo / far / joint : ทฤษฎีบทลิมิต · ลิมิตที่อนันต์ · หา k ให้ต่อเนื่อง
+   - pair / parts        : กราฟคู่กับอนุพันธ์ · วิธีคิดกฎผลคูณ ผลหาร ลูกโซ่ และค่าสูงสุด
+   - family / split      : ปฏิยานุพันธ์ F(x) + C · สมบัติต่อช่วงของปริพันธ์
    ปรับค่าได้ด้วยแถบเลื่อน ปุ่ม − + หรือแตะลากบนกราฟ · ไม่ใช้ไลบรารีภายนอก ไม่เก็บและไม่ส่งข้อมูลใด ๆ
    ถ้าจะเพิ่ม/ย้ายกราฟ ให้แก้ตาราง LESSONS แล้วรัน node tools/verify-play.js
    ========================================================== */
@@ -200,7 +203,189 @@
     fromX: null
   };
 
-  const KINDS = { seq: discrete(false), series: discrete(true), limit, secant, tangent, area };
+  /* ---------- ตัวช่วยของกราฟชุดที่สอง ---------- */
+  const plus = (v) => v < 0 ? ' ' + MINUS + ' ' + fmt(-v) : ' + ' + fmt(v);
+  const par = (v) => v < 0 ? '(' + fmt(v) + ')' : fmt(v);
+  const same = (a, b) => Math.abs(a - b) < 1e-9;
+  const xAt = (p, px) => p.x[0] + (px - PL) / (W - PL - PR) * (p.x[1] - p.x[0]);
+  const from = (p) => p.from === undefined ? p.x[0] : p.from;
+  // ช่วงแกนตั้งจากค่าที่ต้องแสดง เผื่อขอบ 15%
+  const fitY = (vals) => { const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = Math.max(0.5, (hi - lo) * 0.15); return [lo - pad, hi + pad]; };
+
+  /* ---------- 7) ทฤษฎีบทลิมิต: รวมสองฟังก์ชัน ---------- */
+  const OPS = { add: { sign: '+', go: (u, v) => u + v }, sub: { sign: MINUS, go: (u, v) => u - v }, mul: { sign: '×', go: (u, v) => u * v }, div: { sign: '÷', go: (u, v) => u / v } };
+  const combo = {
+    values: () => GAPS.slice(1),
+    start: () => 0,
+    control: 'ระยะห่างของ x จากจุด a (เลื่อนไปขวาเพื่อเข้าใกล้)',
+    modes: [['add', 'f + g'], ['sub', 'f ' + MINUS + ' g'], ['mul', 'f × g'], ['div', 'f ÷ g']],
+    h: (p, mode, x) => OPS[mode].go(p.f(x), p.g(x)),
+    limitOf: (p, mode) => OPS[mode].go(p.L, p.M),
+    draw(p, d, mode, uid) {
+      const lo = p.a - 0.6, hi = p.a + 0.6, vals = [];
+      for (let i = 0; i <= 60; i++) vals.push(this.h(p, mode, lo + (hi - lo) * i / 60));
+      const y = fitY(vals), g = frame(lo, hi, y[0], y[1], uid), L = this.limitOf(p, mode), h = (x) => this.h(p, mode, x);
+      let s = g.curve(h, lo, hi) + g.line(lo, L, hi, L, 'seq-limit') + g.line(p.a, y[0], p.a, y[1], 'func-guide');
+      s += g.dot(p.a - d, h(p.a - d), 'lp-dot', 7) + g.dot(p.a + d, h(p.a + d), 'lp-dot alt', 7);
+      return g.base + g.clip(s);
+    },
+    read(p, d, mode) {
+      const op = OPS[mode].sign;
+      const row = (cls, x) => '<span class="' + cls + '">x = ' + fmt(x, 3) + ' → f = ' + fmt(p.f(x)) + ', g = ' + fmt(p.g(x)) + ', f ' + op + ' g = <b>' + fmt(this.h(p, mode, x)) + '</b></span>';
+      return row('lp-c1', p.a - d) + '<br>' + row('lp-c2', p.a + d) + '<br>ทฤษฎีบท: L ' + op + ' M = ' + par(p.L) + ' ' + op + ' ' + par(p.M) + ' = <b>' + fmt(this.limitOf(p, mode)) + '</b> (เส้นประ)';
+    },
+    fromX: (p, px) => Math.abs(xAt({ x: [p.a - 0.6, p.a + 0.6] }, px) - p.a),
+    pick: (list, v) => nearest(list, v)
+  };
+
+  /* ---------- 8) ลิมิตที่อนันต์ และลิมิตอนันต์ ---------- */
+  const far = {
+    values: (p) => p.xs,
+    start: () => 0,
+    control: 'ค่า x (เลื่อนไปขวาเพื่อไปต่อ)',
+    draw(p, v, mode, uid) {
+      const vertical = p.L === null, x0 = vertical ? p.a - 0.1 : 0, x1 = vertical ? p.xs[0] + 0.2 : v * 1.15;
+      const y = vertical ? [0, Math.max(5, p.f(v) * 1.15)] : p.y;
+      const g = frame(x0, x1, y[0], y[1], uid), start = vertical ? p.a + 0.002 : p.from;
+      let d = '';
+      for (let i = 0; i <= 200; i++) { const x = start + (x1 - start) * Math.pow(i / 200, 2.5), v2 = Math.max(y[0] - (y[1] - y[0]), Math.min(y[1] * 2 - y[0], p.f(x))); d += (i ? 'L' : 'M') + g.X(x).toFixed(2) + ' ' + g.Y(v2).toFixed(2); }
+      let s = '<path class="func-curve" d="' + d + '"/>';
+      s += vertical ? g.line(p.a, y[0], p.a, y[1], 'seq-limit') : g.line(x0, p.L, x1, p.L, 'seq-limit');
+      return g.base + g.clip(s + g.dot(v, p.f(v), 'lp-dot alt', 7));
+    },
+    read(p, v) {
+      return 'x = <b>' + fmt(v, 4) + '</b> → f(x) = <b class="lp-c2">' + fmt(p.f(v), 6) + '</b><br>' +
+        (p.L === null ? 'ห่างจากเส้นประ x = ' + fmt(p.a) + ' อยู่ ' + fmt(v - p.a, 4) : 'ห่างจากเส้นประ y = ' + fmt(p.L) + ' อยู่ ' + fmt(Math.abs(p.f(v) - p.L), 6));
+    },
+    fromX: null
+  };
+
+  /* ---------- 9) หาค่าคงที่ k ให้ต่อเนื่อง ---------- */
+  const joint = {
+    values: (p) => range(p.k[0], p.k[1], p.step || 1),
+    start: () => 0,
+    control: 'ค่าคงที่ k',
+    draw(p, k, mode, uid) {
+      const g = frame(p.x[0], p.x[1], p.y[0], p.y[1], uid), L = p.left(p.a, k), R = p.right(p.a, k);
+      let s = g.curve((x) => p.left(x, k), p.x[0], p.a) + g.curve((x) => p.right(x, k), p.a, p.x[1], 'func-curve func-c2') + g.line(p.a, p.y[0], p.a, p.y[1], 'func-guide');
+      if (!same(L, R)) s += g.dot(p.a, L, 'func-pt-open', 5.6);
+      return g.base + g.clip(s + g.dot(p.a, R, 'func-pt-closed', 5.6));
+    },
+    read(p, k) {
+      const L = p.left(p.a, k), R = p.right(p.a, k);
+      return 'k = <b>' + fmt(k) + '</b> · ลิมิตซ้าย = <b>' + fmt(L) + '</b> · ลิมิตขวา = f(' + fmt(p.a) + ') = <b class="lp-c2">' + fmt(R) + '</b><br>' +
+        (same(L, R) ? '✅ สองท่อนต่อกันพอดี ฟังก์ชัน<b>ต่อเนื่อง</b>' : 'สองท่อนยังห่างกัน ' + fmt(Math.abs(L - R)) + ' จึง<b>ไม่ต่อเนื่อง</b>');
+    },
+    fromX: null
+  };
+
+  /* ---------- 10) ฟังก์ชันกับอนุพันธ์บนกราฟเดียวกัน ---------- */
+  const CURVE = ['func-curve', 'func-curve func-c2', 'func-curve func-c3'];
+  const PDOT = ['lp-dot', 'lp-dot second', 'lp-dot third'];
+  const pair = {
+    values: (p) => range(p.move[0], p.move[1], p.step || 0.25),
+    start: (p) => nearest(pair.values(p), p.at),
+    control: 'ตำแหน่งที่สังเกต',
+    draw(p, a, mode, uid) {
+      const g = frame(p.x[0], p.x[1], p.y[0], p.y[1], uid);
+      let s = g.line(a, p.y[0], a, p.y[1], 'func-guide');
+      p.curves.forEach((c, i) => { s += g.curve(c[1], from(p), p.x[1], CURVE[i]); });
+      const m = p.curves[1][1](a), y = p.curves[0][1](a);
+      s += g.line(p.x[0], y + m * (p.x[0] - a), p.x[1], y + m * (p.x[1] - a), 'lp-tan-ghost');
+      p.curves.forEach((c, i) => { s += g.dot(a, c[1](a), PDOT[i], 6.5); });
+      return g.base + g.clip(s);
+    },
+    read(p, a) {
+      return 'ที่ ' + (p.v || 'x') + ' = <b>' + fmt(a) + '</b><br>' + p.curves.map((c, i) => '<span class="lp-key k' + i + '"></span>' + c[0] + ' = <b>' + fmt(c[1](a)) + '</b>').join(' · ') +
+        '<br>เส้นประสีเทาคือเส้นสัมผัสของกราฟแรก ความชันเท่ากับค่าของกราฟที่สอง';
+    },
+    fromX: xAt,
+    pick: (list, v) => nearest(list, v)
+  };
+
+  /* ---------- 11) เส้นสัมผัสพร้อมวิธีคิดทีละส่วน ---------- */
+  const parts = {
+    values: (p) => range(p.move[0], p.move[1], p.step || 0.25),
+    start: (p) => nearest(parts.values(p), p.at),
+    control: 'ตำแหน่งที่สังเกต',
+    draw(p, a, mode, uid) {
+      const g = frame(p.x[0], p.x[1], p.y[0], p.y[1], uid), y = p.f(a), m = p.df(a);
+      const cls = p.best === undefined ? '' : Math.abs(m) < 1e-9 ? ' zero' : m > 0 ? ' up' : ' down';
+      return g.base + g.clip(g.curve(p.f, from(p), p.x[1]) + g.line(p.x[0], y + m * (p.x[0] - a), p.x[1], y + m * (p.x[1] - a), 'lp-tan' + cls) + g.dot(a, y, 'lp-dot alt', 8));
+    },
+    read: (p, a) => p.explain(a),
+    fromX: xAt,
+    pick: (list, v) => nearest(list, v)
+  };
+  // กฎผลคูณ / ผลหาร จาก u, u′, v, v′
+  function rule(op, u, du, v, dv, extra) {
+    const mul = op === 'mul';
+    const f = (x) => mul ? u(x) * v(x) : u(x) / v(x);
+    const df = (x) => mul ? du(x) * v(x) + u(x) * dv(x) : (du(x) * v(x) - u(x) * dv(x)) / (v(x) * v(x));
+    const explain = (x) => 'x = <b>' + fmt(x) + '</b> · u = ' + fmt(u(x)) + ', u′ = ' + fmt(du(x)) + ', v = ' + fmt(v(x)) + ', v′ = ' + fmt(dv(x)) + '<br>' +
+      (mul ? 'u′v + uv′ = ' + par(du(x)) + '·' + par(v(x)) + ' + ' + par(u(x)) + '·' + par(dv(x)) : '(u′v ' + MINUS + ' uv′)/v² = (' + par(du(x)) + '·' + par(v(x)) + ' ' + MINUS + ' ' + par(u(x)) + '·' + par(dv(x)) + ')/' + par(v(x)) + '²') +
+      ' = <b class="lp-c2">' + fmt(df(x)) + '</b><br>' + (mul ? 'u′·v′ = ' + fmt(du(x) * dv(x)) : 'u′/v′ = ' + fmt(du(x) / dv(x))) + ' (คิดแบบนี้ไม่ใช่กฎที่ถูกต้อง)';
+    return Object.assign({ f, df, explain }, extra);
+  }
+  // กฎลูกโซ่ จาก u = g(x) และ y = F(u)
+  function chain(u, du, F, dF, extra) {
+    const f = (x) => F(u(x)), df = (x) => dF(u(x)) * du(x);
+    const explain = (x) => 'x = <b>' + fmt(x) + '</b> · ข้างใน u = ' + fmt(u(x)) + ' · ข้างนอก y = ' + fmt(f(x)) + '<br>dy/du = ' + fmt(dF(u(x))) + ' · du/dx = ' + fmt(du(x)) + '<br>' +
+      'dy/dx = ' + par(dF(u(x))) + ' × ' + par(du(x)) + ' = <b class="lp-c2">' + fmt(df(x)) + '</b>';
+    return Object.assign({ f, df, explain }, extra);
+  }
+  // โจทย์ค่าสูงสุด
+  function optimum(f, df, say, extra) {
+    const explain = (x) => say(x) + ' <b>' + fmt(f(x)) + '</b><br>อัตราการเปลี่ยน (ความชัน) = <b class="lp-c2">' + fmt(df(x)) + '</b><br>' +
+      (Math.abs(df(x)) < 1e-9 ? '⛰️ ความชันเป็น 0 ตรงนี้ได้ค่า<b>มากที่สุด</b>' : df(x) > 0 ? 'ความชันเป็นบวก เพิ่ม x แล้วยังได้มากขึ้น ↗' : 'ความชันเป็นลบ เลยจุดสูงสุดมาแล้ว ↘');
+    return Object.assign({ f, df, explain }, extra);
+  }
+
+  /* ---------- 12) ครอบครัวปฏิยานุพันธ์ F(x) + C ---------- */
+  const family = {
+    values: (p) => range(p.C[0], p.C[1], p.step || 1),
+    start: (p) => nearest(family.values(p), 0),
+    control: 'ค่าคงที่ C',
+    draw(p, C, mode, uid) {
+      const g = frame(p.x[0], p.x[1], p.y[0], p.y[1], uid), at = p.at, y = p.F(at) + C, m = p.f(at);
+      let s = '';
+      family.values(p).forEach((k) => { if (k !== C) s += g.curve((x) => p.F(x) + k, from(p), p.x[1], 'lp-fam'); });
+      s += g.curve((x) => p.F(x) + C, from(p), p.x[1]) + g.line(p.x[0], y + m * (p.x[0] - at), p.x[1], y + m * (p.x[1] - at), 'lp-tan-ghost') + g.dot(at, y, 'lp-dot alt', 6.5);
+      if (p.point) s += g.dot(p.point[0], p.point[1], 'func-pt-open', 8);
+      return g.base + g.clip(s);
+    },
+    read(p, C) {
+      let s = p.name2 + ' = ' + p.base + (C === 0 ? '' : plus(C)) + ' (C = <b>' + fmt(C) + '</b>)<br>ความชันที่ ' + (p.v || 'x') + ' = ' + fmt(p.at) + ' คือ <b class="lp-c2">' + fmt(p.f(p.at)) + '</b> ไม่ว่า C เป็นเท่าใด';
+      if (!p.point) return s;
+      const got = p.F(p.point[0]) + C;
+      return s + '<br>ที่ ' + (p.v || 'x') + ' = ' + fmt(p.point[0]) + ' ได้ <b>' + fmt(got) + '</b> ต้องการ ' + fmt(p.point[1]) + (same(got, p.point[1]) ? ' ✅ ผ่านจุดแล้ว' : ' ยังไม่ผ่านวงกลม');
+    },
+    fromX: null
+  };
+
+  /* ---------- 13) สมบัติต่อช่วงของปริพันธ์จำกัดเขต ---------- */
+  const split = {
+    values: (p) => range(p.c[0], p.c[1], p.step || 0.5),
+    start: (p) => nearest(split.values(p), p.at),
+    control: 'ตำแหน่งจุดแบ่ง c',
+    integral: (p, s, t) => p.F(t) - p.F(s),
+    draw(p, c, mode, uid) {
+      const g = frame(p.x[0], p.x[1], p.y[0], p.y[1], uid);
+      const fill = (s, t, cls) => { const lo = Math.min(s, t), w = Math.abs(t - s) / 60; let o = ''; if (!w) return o; for (let i = 0; i < 60; i++) { const x = lo + i * w; o += g.rect(x, x + w, 0, p.f(x + w / 2), cls); } return o; };
+      let s = fill(p.a, c, 'lp-rect thin') + fill(c, p.b, 'lp-rect thin part2') + g.curve(p.f, p.x[0], p.x[1]);
+      [[p.a, 'a'], [p.b, 'b'], [c, 'c']].forEach((q) => { s += g.line(q[0], p.y[0], q[0], p.y[1], 'func-guide') + g.text(g.X(q[0]) + (g.X(q[0]) < PL + 30 ? 5 : -5), H - PB - (q[1] === 'c' ? 20 : 6), q[1], 'func-pt-t', g.X(q[0]) < PL + 30 ? 'start' : 'end'); });
+      return g.base + g.clip(s + g.dot(c, p.f(c), 'lp-dot alt', 7));
+    },
+    read(p, c) {
+      const one = this.integral(p, p.a, c), two = this.integral(p, c, p.b);
+      return 'a = ' + fmt(p.a) + ' · c = <b>' + fmt(c) + '</b> · b = ' + fmt(p.b) + '<br>∫<sub>a</sub><sup>c</sup> = <b>' + fmt(one) + '</b> · ∫<sub>c</sub><sup>b</sup> = <b class="lp-c2">' + fmt(two) + '</b><br>' +
+        'รวมกัน ' + par(one) + plus(two) + ' = <b>' + fmt(one + two) + '</b> = ∫<sub>a</sub><sup>b</sup>';
+    },
+    fromX: xAt,
+    pick: (list, v) => nearest(list, v)
+  };
+
+  const KINDS = { seq: discrete(false), series: discrete(true), limit, secant, tangent, area, combo, far, joint, pair, parts, family, split };
 
   /* ---------- ตัวอย่างที่ใช้ซ้ำ ---------- */
   const sq = (x) => x * x;
@@ -296,6 +481,94 @@
     530: { kind: 'area', title: 'พื้นที่ระหว่างเส้นโค้งสองเส้น', presets: [
       { name: 'y = x กับ y = x² บน [0, 1]', f: (x) => x, g: sq, a: 0, b: 1, exact: 1 / 6, x: [-0.3, 1.4], y: [-0.2, 1.4], think: 'สี่เหลี่ยมแต่ละรูปสูงเท่ากับอะไร', answer: 'สูง = เส้นบน − เส้นล่าง ได้พื้นที่ ∫ (x − x²) dx = 1/6' },
       { name: 'y = x + 2 กับ y = x² บน [−1, 2]', f: (x) => x + 2, g: sq, a: -1, b: 2, exact: 4.5, x: [-1.8, 2.7], y: [-0.5, 5], think: 'ขอบเขต −1 และ 2 มาจากไหน', answer: 'มาจากจุดตัด x² = x + 2 พื้นที่ = 4.5 ตารางหน่วย' }
+    ] },
+    503: { kind: 'limit', title: 'แทนค่าได้หรือไม่ เทียบกับค่าที่เข้าใกล้', presets: [
+      { name: 'x² + 3x − 1 ที่ a = 2', a: 2, left: (x) => x * x + 3 * x - 1, right: (x) => x * x + 3 * x - 1, fa: 9, x: [0.5, 3.5], y: [-1, 22], think: 'ลองแทน x = 2 ในใจ แล้วดูว่าสองข้างเข้าใกล้ค่านั้นไหม', answer: 'f(2) = 9 และสองข้างเข้าใกล้ 9 พหุนามจึงหาลิมิตด้วยการแทนค่าได้' },
+      { name: '(2x + 1)/(x − 3) ที่ a = 5', a: 5, left: (x) => (2 * x + 1) / (x - 3), right: (x) => (2 * x + 1) / (x - 3), fa: 5.5, x: [3.6, 6.4], y: [0, 12], think: 'ตัวส่วนที่ x = 5 เป็นศูนย์หรือไม่', answer: 'ตัวส่วนเป็น 2 ไม่เป็นศูนย์ แทนค่าได้ 11/2 = 5.5' },
+      { name: '(x² − 4)/(x − 2) ที่ a = 2', a: 2, left: (x) => x + 2, right: (x) => x + 2, orig: (x) => (x * x - 4) / (x - 2), fa: null, x: [0.5, 3.5], y: [0, 6], think: 'แทน x = 2 แล้วได้อะไร และสองข้างเข้าใกล้อะไร', answer: 'แทนค่าได้รูป 0/0 ซึ่งยังสรุปไม่ได้ แต่สองข้างเข้าใกล้ 4 จึงต้องจัดรูปก่อน' }
+    ] },
+    504: { kind: 'combo', title: 'ลิมิตของผลบวก ผลต่าง ผลคูณ และผลหาร', presets: [
+      { name: 'f = x + 2, g = x − 3 ที่ a = 1', a: 1, f: (x) => x + 2, g: (x) => x - 3, L: 3, M: -2, think: 'เลือกวิธีรวม แล้วเดาลิมิตจาก L = 3 และ M = −2', answer: 'f + g → 1, f − g → 5, f × g → −6, f ÷ g → −1.5 ตรงกับการนำ L และ M มาคิดกัน' },
+      { name: 'f = 3x, g = x + 1 ที่ a = 2', a: 2, f: (x) => 3 * x, g: (x) => x + 1, L: 6, M: 3, think: 'ผลหารใช้ทฤษฎีบทได้เพราะอะไร', answer: 'เพราะ M = 3 ไม่เป็นศูนย์ ผลหารจึงมีลิมิต 6 ÷ 3 = 2' },
+      { name: 'f = x² + 2, g = 3x − 1 ที่ a = 1', a: 1, f: (x) => x * x + 2, g: (x) => 3 * x - 1, L: 3, M: 2, think: 'ลิมิตของ f × g ต้องกระจายก่อนไหม', answer: 'ไม่ต้อง ใช้ L × M = 3 × 2 = 6 ได้เลย' }
+    ] },
+    505: { kind: 'limit', title: 'รูป 0/0: กราฟมีรูตรงไหน', presets: [
+      { name: '(x² − 9)/(x − 3) ที่ a = 3', a: 3, left: (x) => x + 3, right: (x) => x + 3, orig: (x) => (x * x - 9) / (x - 3), fa: null, x: [1.5, 4.5], y: [2, 9], think: 'กราฟนี้เหมือนเส้นตรงเส้นใด', answer: 'ตัด (x − 3) ได้ x + 3 จึงเป็นเส้นตรงที่มีรูที่ x = 3 ลิมิตเท่ากับ 6' },
+      { name: '(x² − 5x + 6)/(x − 2) ที่ a = 2', a: 2, left: (x) => x - 3, right: (x) => x - 3, orig: (x) => (x * x - 5 * x + 6) / (x - 2), fa: null, x: [0.5, 3.5], y: [-3, 1], think: 'แยกตัวประกอบเศษได้อย่างไร', answer: '(x − 2)(x − 3) ตัด (x − 2) เหลือ x − 3 ลิมิตเท่ากับ −1' },
+      { name: '(x² + x − 6)/(x² − 4) ที่ a = 2', a: 2, left: (x) => (x + 3) / (x + 2), right: (x) => (x + 3) / (x + 2), orig: (x) => (x * x + x - 6) / (x * x - 4), fa: null, x: [0.5, 3.5], y: [0.9, 1.6], think: 'ตัวประกอบร่วมของเศษและส่วนคืออะไร', answer: 'ตัด (x − 2) เหลือ (x + 3)/(x + 2) ลิมิตเท่ากับ 5/4 = 1.25' }
+    ] },
+    506: { kind: 'limit', title: 'สังยุคและผลต่างกำลังสาม', presets: [
+      { name: '(√x − 2)/(x − 4) ที่ a = 4', a: 4, left: (x) => 1 / (Math.sqrt(x) + 2), right: (x) => 1 / (Math.sqrt(x) + 2), orig: (x) => (Math.sqrt(x) - 2) / (x - 4), fa: null, x: [2.5, 5.5], y: [0.18, 0.32], think: 'สองข้างบีบเข้าหาเศษส่วนใด', answer: 'คูณสังยุคแล้วเหลือ 1/(√x + 2) ลิมิตเท่ากับ 1/4' },
+      { name: '(√(x + 9) − 3)/x ที่ a = 0', a: 0, left: (x) => 1 / (Math.sqrt(x + 9) + 3), right: (x) => 1 / (Math.sqrt(x + 9) + 3), orig: (x) => (Math.sqrt(x + 9) - 3) / x, fa: null, x: [-1.5, 1.5], y: [0.1, 0.22], think: 'แทน x = 0 ได้ 0/0 แล้วค่าที่เข้าใกล้คือเท่าใด', answer: 'เหลือ 1/(√(x + 9) + 3) ลิมิตเท่ากับ 1/6 ≈ 0.1667' },
+      { name: '(x³ − 8)/(x² − 4) ที่ a = 2', a: 2, left: (x) => (x * x + 2 * x + 4) / (x + 2), right: (x) => (x * x + 2 * x + 4) / (x + 2), orig: (x) => (x * x * x - 8) / (x * x - 4), fa: null, x: [0.5, 3.5], y: [1, 5], think: 'x³ − 8 แยกตัวประกอบได้อย่างไร', answer: 'ตัด (x − 2) เหลือ (x² + 2x + 4)/(x + 2) ลิมิตเท่ากับ 3' }
+    ] },
+    508: { kind: 'far', title: 'ไปให้ไกล แล้วดูเส้นกำกับ', presets: [
+      { name: '(3x + 2)/(x − 1) เมื่อ x → ∞', f: (x) => (3 * x + 2) / (x - 1), L: 3, from: 1.6, y: [0, 9], xs: [2, 5, 10, 20, 50, 100, 1000], think: 'เมื่อ x โตมาก กราฟเข้าใกล้เส้นใด', answer: 'เข้าใกล้ y = 3 ซึ่งเป็นอัตราส่วนสัมประสิทธิ์นำ 3/1' },
+      { name: '(x + 1)/(x² + 1) เมื่อ x → ∞', f: (x) => (x + 1) / (x * x + 1), L: 0, from: 0, y: [0, 1.4], xs: [2, 5, 10, 20, 50, 100, 1000], think: 'ดีกรีเศษน้อยกว่าส่วน จะเกิดอะไร', answer: 'ลิมิตเท่ากับ 0 เส้นกำกับแนวนอนคือแกน x' },
+      { name: 'ต้นทุนเฉลี่ย (500 + 30x)/x', f: (x) => (500 + 30 * x) / x, L: 30, from: 6, y: [0, 90], xs: [10, 20, 50, 100, 500, 1000, 10000], think: 'ผลิตมากขึ้นแล้วต้นทุนต่อชิ้นลดลงถึงศูนย์ไหม', answer: 'ไม่ถึง ต้นทุนเฉลี่ยเข้าใกล้ 30 บาทต่อชิ้น' },
+      { name: '1/(x − 2)² เมื่อ x → 2', f: (x) => 1 / ((x - 2) * (x - 2)), L: null, a: 2, xs: [3, 2.5, 2.2, 2.1, 2.05, 2.01], think: 'สังเกตตัวเลขบนแกนตั้งเมื่อ x เข้าใกล้ 2', answer: 'f(x) โตขึ้นไม่จำกัด ลิมิตเป็น ∞ (ไม่ใช่จำนวนจริง) และ x = 2 เป็นเส้นกำกับแนวดิ่ง' }
+    ] },
+    510: { kind: 'joint', title: 'เลื่อนค่า k ให้กราฟสองท่อนต่อกัน', presets: [
+      { name: '2x + k กับ x² − 1 ที่ x = 3', a: 3, left: (x, k) => 2 * x + k, right: (x) => x * x - 1, k: [-2, 6], k0: 2, x: [0, 5], y: [-4, 18], think: 'ต้องใช้ k เท่าใด สองท่อนจึงต่อกัน', answer: 'ตั้ง 6 + k = 8 ได้ k = 2' },
+      { name: 'x² + 1 กับ 3x + k ที่ x = 1', a: 1, left: (x) => x * x + 1, right: (x, k) => 3 * x + k, k: [-4, 3], k0: -1, x: [-1, 3], y: [-4, 13], think: 'ลองคำนวณก่อนเลื่อน', answer: 'ตั้ง 2 = 3 + k ได้ k = −1' },
+      { name: 'kx กับ x + 4 ที่ x = 2', a: 2, left: (x, k) => k * x, right: (x) => x + 4, k: [0, 5], step: 0.5, k0: 3, x: [0, 4], y: [-1, 12], think: 'k มีผลต่อความชันของท่อนซ้ายอย่างไร', answer: 'ตั้ง 2k = 6 ได้ k = 3' },
+      { name: 'ค่าโดยสาร: 35 กับ k + 8(d − 2)', a: 2, left: () => 35, right: (d, k) => k + 8 * (d - 2), k: [20, 50], step: 5, k0: 35, x: [0, 5], y: [0, 80], think: 'ค่าโดยสารจะไม่กระโดดที่ 2 กิโลเมตรเมื่อใด', answer: 'เมื่อ k = 35 ราคาที่ระยะ 2 กิโลเมตรจากสองสูตรเท่ากัน' }
+    ] },
+    514: { kind: 'secant', title: 'อนุพันธ์จากนิยาม: ลด h แล้วดูผลหารผลต่าง', presets: [
+      { name: 'f(x) = x² − 3x + 1 ที่ x = 4', f: (x) => x * x - 3 * x + 1, df: (x) => 2 * x - 3, a: 4, x: [0.5, 6.5], y: [-5, 24], think: 'ผลหารผลต่างเข้าใกล้เลขอะไรเมื่อ h → 0', answer: 'ผลหารผลต่าง = 5 + h เข้าใกล้ 5 จึงได้ f′(4) = 5' },
+      { name: 'f(x) = 5x − 3 ที่ x = 1', f: (x) => 5 * x - 3, df: () => 5, a: 1, x: [-1.5, 3.5], y: [-11, 16], think: 'เมื่อเปลี่ยน h ความชันเส้นตัดเปลี่ยนไหม', answer: 'เป็น 5 ทุกค่า h เพราะกราฟเป็นเส้นตรง จึงได้ f′(x) = 5' },
+      { name: 'A(r) = πr² ที่ r = 3', f: (r) => Math.PI * r * r, df: (r) => 2 * Math.PI * r, a: 3, x: [0, 6], y: [-10, 90], think: 'ค่าที่ได้เกี่ยวกับเส้นรอบวงอย่างไร', answer: 'เข้าใกล้ 6π ≈ 18.85 ซึ่งเท่ากับเส้นรอบวงของวงกลมรัศมี 3' }
+    ] },
+    515: { kind: 'pair', title: 'กราฟของฟังก์ชันกับกราฟของอนุพันธ์', presets: [
+      { name: 'y = x³', curves: [['y', (x) => x * x * x], ['y′ = 3x²', (x) => 3 * x * x]], move: [-2, 2], at: 1, x: [-2.5, 2.5], y: [-9, 13], think: 'ทำไมกราฟ y′ ไม่เคยอยู่ใต้แกน x', answer: 'y′ = 3x² ไม่ติดลบ เพราะ y = x³ ไม่เคยลดลง' },
+      { name: 's = −5t² + 20t + 3', v: 't', curves: [['s', (t) => -5 * t * t + 20 * t + 3], ['v = −10t + 20', (t) => -10 * t + 20]], move: [0, 4], at: 1, x: [-0.3, 4.4], y: [-25, 28], think: 'ความเร็วเป็นศูนย์เมื่อใด และลูกบอลอยู่ที่ไหน', answer: 'ที่ t = 2 ความเร็วเป็น 0 ลูกบอลอยู่จุดสูงสุด 23 เมตร' },
+      { name: 'y = 2√x', curves: [['y', (x) => 2 * Math.sqrt(x)], ['y′ = 1/√x', (x) => 1 / Math.sqrt(x)]], from: 0.01, move: [0.25, 4], at: 1, x: [0, 4.5], y: [-0.5, 4.5], think: 'เมื่อ x มากขึ้น ความชันเป็นอย่างไร', answer: 'ความชัน 1/√x ลดลงเรื่อย ๆ กราฟจึงค่อย ๆ ราบ แต่ยังเพิ่มอยู่' }
+    ] },
+    516: { kind: 'parts', title: 'กฎผลคูณและผลหาร ทีละส่วน', presets: [
+      rule('mul', (x) => x + 1, () => 1, (x) => x - 2, () => 1, { name: '(x + 1)(x − 2)', move: [-2, 3], at: 1, x: [-3, 4], y: [-4, 10], think: 'u′v + uv′ เท่ากับ u′·v′ หรือไม่', answer: 'ไม่เท่า u′v + uv′ = 2x − 1 ส่วน u′·v′ = 1 ตลอด' }),
+      rule('mul', (x) => 2 * x + 1, () => 2, (x) => x * x - 3, (x) => 2 * x, { name: '(2x + 1)(x² − 3)', move: [-2, 2], at: 1, x: [-2.5, 2.5], y: [-10, 16], think: 'หาค่าอนุพันธ์ที่ x = 1 ก่อนเลื่อนไปดู', answer: 'ที่ x = 1 ได้ 2·(−2) + 3·2 = 2' }),
+      rule('div', (x) => x * x + 1, (x) => 2 * x, (x) => x - 1, () => 1, { name: '(x² + 1)/(x − 1)', move: [1.5, 4.5], at: 2, x: [1.2, 5], y: [0, 14], think: 'จุดใดที่ความชันเปลี่ยนจากลบเป็นบวก', answer: 'ใกล้ x = 2.41 โดยที่ x = 2 ความชันเป็น −1 และที่ x = 3 ความชันเป็น 0.5' })
+    ] },
+    517: { kind: 'parts', title: 'กฎลูกโซ่: ข้างนอกคูณข้างใน', presets: [
+      chain((x) => 2 * x + 1, () => 2, (u) => u * u * u, (u) => 3 * u * u, { name: '(2x + 1)³', move: [-1.5, 1], at: 0.5, x: [-1.7, 1.3], y: [-10, 30], think: 'ถ้าลืมคูณ du/dx คำตอบจะผิดไปกี่เท่า', answer: 'ผิดไป 2 เท่า เพราะ du/dx = 2' }),
+      chain((x) => x * x + 1, (x) => 2 * x, (u) => u * u * u, (u) => 3 * u * u, { name: '(x² + 1)³', move: [-1.25, 1.25], at: 1, x: [-1.5, 1.5], y: [-12, 22], think: 'ที่ x = 0 ความชันเป็นเท่าใด เพราะส่วนใด', answer: 'เป็น 0 เพราะ du/dx = 2x เป็น 0' }),
+      chain((x) => 3 * x + 1, () => 3, Math.sqrt, (u) => 1 / (2 * Math.sqrt(u)), { name: '√(3x + 1)', move: [0, 5], at: 5, x: [0, 5.5], y: [-0.5, 5.5], think: 'หาความชันที่ x = 5', answer: 'u = 16 ได้ (1/8) × 3 = 0.375' })
+    ] },
+    518: { kind: 'pair', title: 'อนุพันธ์อันดับหนึ่งและอันดับสอง', presets: [
+      { name: 's = t³ − 6t² + 9t', v: 't', curves: [['s', (t) => t * t * t - 6 * t * t + 9 * t], ['v = s′', (t) => 3 * t * t - 12 * t + 9], ['a = s″', (t) => 6 * t - 12]], move: [0, 4], at: 1, x: [-0.3, 4.4], y: [-14, 14], think: 'ความเร่งเป็นศูนย์เมื่อใด ตอนนั้นความเร็วเป็นอย่างไร', answer: 'ที่ t = 2 ความเร่งเป็น 0 และความเร็วต่ำสุดคือ −3' },
+      { name: 'f(x) = x³', curves: [['f', (x) => x * x * x], ['f′', (x) => 3 * x * x], ['f″', (x) => 6 * x]], move: [-1.5, 1.5], at: 1, x: [-2, 2], y: [-10, 10], think: 'f″ ติดลบเมื่อใด กราฟ f โค้งแบบใด', answer: 'เมื่อ x < 0 กราฟ f โค้งคว่ำ และเมื่อ x > 0 โค้งหงาย' },
+      { name: 's = −5t² + 20t', v: 't', curves: [['s', (t) => -5 * t * t + 20 * t], ['v = s′', (t) => -10 * t + 20], ['a = s″', () => -10]], move: [0, 4], at: 1, x: [-0.3, 4.4], y: [-25, 25], think: 'ความเร่งเปลี่ยนตามเวลาหรือไม่', answer: 'ไม่เปลี่ยน เป็น −10 เมตรต่อวินาที² ตลอด' }
+    ] },
+    522: { kind: 'parts', title: 'ปรับขนาดหาค่ามากที่สุด', presets: [
+      optimum((x) => x * (20 - x), (x) => 20 - 2 * x, (x) => 'จำนวนคือ ' + fmt(x) + ' และ ' + fmt(20 - x) + ' · ผลคูณ =', { name: 'สองจำนวนรวมกันได้ 20', best: [10, 100], move: [0, 20], step: 1, at: 3, x: [-1, 21], y: [-10, 125], think: 'เลื่อนหา x ที่ทำให้ผลคูณมากที่สุด', answer: 'x = 10 ทั้งสองจำนวนคือ 10 ผลคูณ 100' }),
+      optimum((x) => x * (50 - x), (x) => 50 - 2 * x, (x) => 'กว้าง ' + fmt(x) + ' ม. ยาว ' + fmt(50 - x) + ' ม. · พื้นที่ (ตร.ม.) =', { name: 'รั้วรอบ 100 เมตร', best: [25, 625], move: [0, 50], step: 2.5, at: 10, x: [-2, 52], y: [-60, 760], think: 'รูปแบบใดได้พื้นที่มากที่สุด', answer: 'สี่เหลี่ยมจัตุรัสด้าน 25 เมตร พื้นที่ 625 ตารางเมตร' }),
+      optimum((x) => x * (12 - 2 * x) * (12 - 2 * x), (x) => (12 - 2 * x) * (12 - 6 * x), (x) => 'ตัดมุมด้าน ' + fmt(x) + ' ซม. ฐานด้าน ' + fmt(12 - 2 * x) + ' ซม. · ปริมาตร (ลบ.ซม.) =', { name: 'กล่องจากกระดาษด้าน 12 ซม.', best: [2, 128], move: [0, 6], at: 1, x: [-0.3, 6.3], y: [-15, 155], think: 'ความชันเป็นศูนย์สองที่ ที่ใดให้กล่องใหญ่ที่สุด', answer: 'x = 2 ได้ปริมาตร 128 ส่วน x = 6 ฐานหายไป ปริมาตรเป็น 0' }),
+      optimum((x) => x * (80 - 2 * x), (x) => 80 - 4 * x, (x) => 'ด้านตั้งฉากกำแพง ' + fmt(x) + ' ม. ด้านขนาน ' + fmt(80 - 2 * x) + ' ม. · พื้นที่ (ตร.ม.) =', { name: 'คอกติดกำแพง ลวด 80 เมตร', best: [20, 800], move: [0, 40], step: 2, at: 8, x: [-2, 42], y: [-80, 960], think: 'ด้านที่ขนานกำแพงควรยาวเป็นกี่เท่าของด้านตั้งฉาก', answer: 'x = 20 ด้านขนานยาว 40 เป็นสองเท่า พื้นที่ 800 ตารางเมตร' })
+    ] },
+    523: { kind: 'family', title: 'ปฏิยานุพันธ์มีหลายตัว ต่างกันที่ C', presets: [
+      { name: 'f(x) = 2x', name2: 'F(x)', base: 'x²', F: sq, f: (x) => 2 * x, C: [-5, 5], at: 1, x: [-3, 3], y: [-6, 15], think: 'เปลี่ยน C แล้วความชันที่ x = 1 เปลี่ยนไหม', answer: 'ไม่เปลี่ยน เป็น 2 เสมอ กราฟเพียงเลื่อนขึ้นลง' },
+      { name: 'f(x) = 4x³ + 2', name2: 'F(x)', base: 'x⁴ + 2x', F: (x) => x * x * x * x + 2 * x, f: (x) => 4 * x * x * x + 2, C: [-4, 4], at: 0.5, x: [-1.6, 1.4], y: [-8, 13], think: 'กราฟทั้งครอบครัวต่างกันอย่างไร', answer: 'รูปร่างเหมือนกัน ต่างกันเพียงตำแหน่งในแนวดิ่งตามค่า C' },
+      { name: 'F′(x) = 2x และ F(2) = 7', name2: 'F(x)', base: 'x²', F: sq, f: (x) => 2 * x, C: [-5, 5], at: 1, point: [2, 7], C0: 3, x: [-3, 3], y: [-6, 15], think: 'หา C ที่ทำให้กราฟผ่านวงกลม', answer: '4 + C = 7 ได้ C = 3 จึงได้ F(x) = x² + 3' }
+    ] },
+    524: { kind: 'family', title: 'ใช้เงื่อนไขเริ่มต้นหาค่า C', presets: [
+      { name: 'f(x) = x³ ผ่าน (2, 5)', name2: 'F(x)', base: 'x⁴/4', F: (x) => x * x * x * x / 4, f: (x) => x * x * x, C: [-3, 4], at: 1, point: [2, 5], C0: 1, x: [-2.6, 2.6], y: [-4, 17], think: 'F(2) ต้องเป็น 5 แล้ว C เป็นเท่าใด', answer: '4 + C = 5 ได้ C = 1' },
+      { name: 'v = 6t และ s(0) = 2', v: 't', name2: 's(t)', base: '3t²', F: (t) => 3 * t * t, f: (t) => 6 * t, C: [-2, 6], at: 1, point: [0, 2], C0: 2, x: [-0.3, 3], y: [-4, 35], think: 'C มีความหมายอย่างไรในโจทย์การเคลื่อนที่', answer: 'C คือตำแหน่งเริ่มต้น จึงได้ s(t) = 3t² + 2' },
+      { name: 'C′(x) = 6x + 10 และ C(0) = 100', name2: 'C(x)', base: '3x² + 10x', F: (x) => 3 * x * x + 10 * x, f: (x) => 6 * x + 10, C: [0, 200], step: 20, at: 5, point: [0, 100], C0: 100, x: [-0.5, 10], y: [-40, 620], think: 'C คงที่ตัวนี้คือต้นทุนอะไร', answer: 'ต้นทุนคงที่ 100 บาท จึงได้ C(x) = 3x² + 10x + 100' }
+    ] },
+    525: { kind: 'family', title: '∫ f(x) dx = F(x) + C', presets: [
+      { name: '∫ (4x³ + 2x) dx ผ่าน (1, 5)', name2: 'y', base: 'x⁴ + x²', F: (x) => x * x * x * x + x * x, f: (x) => 4 * x * x * x + 2 * x, C: [-3, 5], at: 1, point: [1, 5], C0: 3, x: [-1.8, 1.8], y: [-4, 21], think: 'เลือก C ให้กราฟผ่านวงกลม', answer: '2 + C = 5 ได้ C = 3' },
+      { name: '∫ (6t − 4) dt และ s(0) = 3', v: 't', name2: 's(t)', base: '3t² − 4t', F: (t) => 3 * t * t - 4 * t, f: (t) => 6 * t - 4, C: [-1, 6], at: 2, point: [0, 3], C0: 3, x: [-0.3, 3], y: [-4, 23], think: 'หา s(2) หลังจากได้ C แล้ว', answer: 'C = 3 จึงได้ s(2) = 12 − 8 + 3 = 7 เมตร' },
+      { name: '∫ (3x² − 2x + 5) dx ผ่าน (1, 7)', name2: 'y', base: 'x³ − x² + 5x', F: (x) => x * x * x - x * x + 5 * x, f: (x) => 3 * x * x - 2 * x + 5, C: [-3, 5], at: 1, point: [1, 7], C0: 2, x: [-1, 2.5], y: [-12, 34], think: 'F(1) ก่อนบวก C เป็นเท่าใด', answer: 'เป็น 5 ต้องบวก C = 2 จึงผ่าน (1, 7)' }
+    ] },
+    526: { kind: 'family', title: 'จากฟังก์ชันความชันสู่สมการเส้นโค้ง', presets: [
+      { name: 'ความชัน 3x² − 4x ผ่าน (1, 2)', name2: 'y', base: 'x³ − 2x²', F: (x) => x * x * x - 2 * x * x, f: (x) => 3 * x * x - 4 * x, C: [-2, 6], at: 2, point: [1, 2], C0: 3, x: [-1.5, 3], y: [-12, 17], think: 'หาเส้นโค้งเส้นเดียวที่ผ่านจุดที่กำหนด', answer: 'C = 3 ได้ y = x³ − 2x² + 3 และที่ x = 2 ได้ y = 3' },
+      { name: 'ความชัน 5x⁴ − 3x² + 2 ผ่าน (1, 4)', name2: 'y', base: 'x⁵ − x³ + 2x', F: (x) => Math.pow(x, 5) - x * x * x + 2 * x, f: (x) => 5 * Math.pow(x, 4) - 3 * x * x + 2, C: [-2, 5], at: 0.5, point: [1, 4], C0: 2, x: [-1.4, 1.4], y: [-9, 12], think: 'ตรวจคำตอบด้วยการหาอนุพันธ์ได้อย่างไร', answer: 'C = 2 และอนุพันธ์ของ x⁵ − x³ + 2x + 2 กลับเป็นฟังก์ชันความชันเดิม' },
+      { name: 'ความชัน 3√x − 4/x³ ผ่าน (1, 6)', name2: 'y', base: '2x√x + 2/x²', F: (x) => 2 * x * Math.sqrt(x) + 2 / (x * x), f: (x) => 3 * Math.sqrt(x) - 4 / (x * x * x), C: [-1, 5], at: 2, point: [1, 6], C0: 2, from: 0.5, x: [0.4, 3], y: [0, 22], think: 'เขียน 3√x และ 4/x³ เป็นเลขยกกำลังก่อนอย่างไร', answer: '3x^(1/2) − 4x^(−3) อินทิเกรตได้ 2x^(3/2) + 2x^(−2) + C และ C = 2' }
+    ] },
+    528: { kind: 'split', title: 'แบ่งช่วงแล้วรวมกัน ได้เท่าเดิมไหม', presets: [
+      { name: 'v(t) = 2t บน [0, 6]', f: (t) => 2 * t, F: (t) => t * t, a: 0, b: 6, c: [0, 8], at: 2, x: [-0.3, 8.4], y: [-1, 18], think: 'เลื่อน c เลย b ไป ผลรวมยังเท่าเดิมไหม', answer: 'ยังเท่ากับ 36 เพราะ ∫ จาก c ถึง b กลายเป็นค่าลบพอดีกับส่วนที่เกินมา' },
+      { name: 'y = 2x + 1 บน [1, 3]', f: (x) => 2 * x + 1, F: (x) => x * x + x, a: 1, b: 3, c: [-1, 4], at: 2, x: [-1.4, 4.4], y: [-2, 10], think: 'ตั้ง c = a แล้วปริพันธ์ช่วงแรกเป็นเท่าใด', answer: 'เป็น 0 เพราะขอบล่างและขอบบนเท่ากัน และอีกช่วงเท่ากับ 10' },
+      { name: 'y = x − 1 บน [0, 3]', f: (x) => x - 1, F: (x) => x * x / 2 - x, a: 0, b: 3, c: [0, 4], at: 1, x: [-0.3, 4.4], y: [-1.5, 3.5], think: 'ตั้ง c = 1 สองช่วงมีเครื่องหมายอย่างไร', answer: 'ช่วงแรก −0.5 (ใต้แกน) ช่วงหลัง 2 รวมเป็น 1.5' }
     ] }
   };
 

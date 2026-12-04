@@ -30,6 +30,14 @@
 .lp-rect { fill: var(--pie-1); fill-opacity: .35; stroke: var(--pie-1); stroke-width: 1; }
 .lp-rect.neg { fill: var(--pink); stroke: var(--pink); }
 .lp-rect.thin { stroke-width: 0; fill-opacity: .55; }
+.func-curve.func-c3 { stroke: var(--pink); }
+.lp-dot.second { fill: var(--pie-2); stroke-width: 2.5; }
+.lp-dot.third { fill: var(--pink); stroke-width: 2.5; }
+.lp-fam { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: .45; }
+.lp-rect.part2 { fill: var(--pink); stroke: var(--pink); }
+.lp-key { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 50%; background: var(--pie-1); }
+.lp-key.k1 { background: var(--pie-2); }
+.lp-key.k2 { background: var(--pink); }
 .lp-c1 { color: var(--text); }
 .lp-c2 { color: var(--pink-ink); }
 @media (max-width: 600px) {
