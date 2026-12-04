@@ -344,8 +344,8 @@ data.lessons.forEach((L) => {
   console.log('โจทย์ฝึกเพิ่ม (สุ่ม)');
   const SEEDS = 120;
   let bad = 0;
-  // ชนิดของภาคเรียนที่ 1 (calc.op = 't1') ตรวจแยกด้วย tools/verify-drills-t1.js
-  const statTypes = Drills.TYPES.filter((t) => Drills.make(t, 1, 1).calc.op !== 't1');
+  // ชนิดของภาคเรียนที่ 1 (calc.op = 't1') และภาคเรียนที่ 2 บทที่ 1–2 ('s2') ตรวจแยกด้วย tools/verify-drills-t1.js และ verify-drills-s2.js
+  const statTypes = Drills.TYPES.filter((t) => !['t1', 's2'].includes(Drills.make(t, 1, 1).calc.op));
   statTypes.forEach((type) => {
     for (let lv = 1; lv <= 3; lv++) {
       for (let k = 1; k <= SEEDS; k++) {

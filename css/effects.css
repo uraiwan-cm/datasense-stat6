@@ -156,6 +156,12 @@ body[data-page="home"] main { overflow-x: clip; }   /* แถบข้อคว�
 .drill .chip-btn:hover { border-color: var(--pink); }
 .drill .chip-btn[aria-pressed="true"] { background: var(--grad); color: #fff; border-color: transparent; }
 .drill .mini-tbl { margin-top: 8px; } .drill .mini-tbl .data-table { font-size: .9rem; }
+.drill-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 8px 0 12px; }
+.drill-opt { min-height: 48px; padding: 8px 12px; border-radius: 14px; border: 2px solid var(--border); background: var(--card); color: var(--text); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.drill-opt:hover:not(:disabled) { border-color: var(--pink); }
+.drill-opt:disabled { cursor: default; opacity: .6; }
+.drill-opt.right { opacity: 1; border-color: #059669; border-width: 3px; }
+.drill-opt.wrong { opacity: 1; border-color: #ea580c; border-style: dashed; }
 .drill-stat { font-size: .9rem; color: var(--muted); margin-top: 10px; }
 .drill-note { background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 8px 12px; font-size: .93rem; margin-bottom: 10px; }
 .feedback .streak { display: inline-block; margin-left: 6px; font-weight: 700; color: var(--pink-ink); }

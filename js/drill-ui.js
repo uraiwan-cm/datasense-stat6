@@ -50,23 +50,25 @@
         (note ? '<div class="drill-note" role="status">' + note + '</div>' : '') +
         '<div class="q">' + qHtml() + '</div>' +
         // แป้นตัวเลขของ iPhone ไม่มีเครื่องหมายลบและ / จึงใช้แป้นปกติเมื่อคำตอบอาจติดลบหรือเป็นเศษส่วน
-        '<div class="answer-row"><input type="text" inputmode="' + (no >= 401 || curType === 'pct' ? 'text' : 'decimal') + '" autocomplete="off" id="drill-in" aria-label="คำตอบ" ' + (answered ? 'disabled' : '') + '>' + (cur.unit ? '<span>' + esc(cur.unit) + '</span>' : '') + '</div>' +
-        '<div class="btn-row"><button class="btn btn-primary btn-sm" type="button" id="drill-check" ' + (answered ? 'hidden' : '') + '>ตรวจคำตอบ</button>' +
+        (cur.choices ? '<div class="drill-opts" role="group" aria-label="ตัวเลือก">' + cur.choices.map((c, i) => '<button type="button" class="drill-opt" data-opt="' + i + '">' + esc(c) + '</button>').join('') + '</div>' :
+        '<div class="answer-row"><input type="text" inputmode="' + (no >= 401 || curType === 'pct' ? 'text' : 'decimal') + '" autocomplete="off" id="drill-in" aria-label="คำตอบ" ' + (answered ? 'disabled' : '') + '>' + (cur.unit ? '<span>' + esc(cur.unit) + '</span>' : '') + '</div>') +
+        '<div class="btn-row"><button class="btn btn-primary btn-sm" type="button" id="drill-check" ' + (answered || cur.choices ? 'hidden' : '') + '>ตรวจคำตอบ</button>' +
         '<button class="btn btn-ghost btn-sm" type="button" id="drill-skip" ' + (answered ? 'hidden' : '') + '>ข้ามข้อนี้</button>' +
         '<button class="btn btn-primary btn-sm" type="button" id="drill-next" hidden>ข้อต่อไป ➜</button></div>' +
         '<div class="feedback" id="drill-fb" hidden role="status"></div>' +
         '<div class="drill-stat" id="drill-stat">' + statHtml() + '</div></div>';
       root.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => { kind = b.dataset.kind; note = ''; nextQ(); }));
       const inp = $('drill-in');
-      $('drill-check').addEventListener('click', check);
+      $('drill-check').addEventListener('click', () => check());
+      root.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => { if (!answered) check(Number(b.dataset.opt)); }));
       $('drill-skip').addEventListener('click', () => { note = ''; nextQ(); });
       $('drill-next').addEventListener('click', () => { nextQ(); });
-      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!answered) check(); else nextQ(); } });
+      if (inp) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!answered) check(); else nextQ(); } });
       DS.renderMath(root); DS.observeReveal(root);
     }
     const $ = (id) => root.querySelector('#' + id);
-    function check() {
-      const v = toNumber($('drill-in').value), fb = $('drill-fb');
+    function check(opt) {
+      const v = cur.choices ? opt : toNumber($('drill-in').value), fb = $('drill-fb');
       if (isNaN(v)) { fb.hidden = false; fb.className = 'feedback no'; fb.textContent = 'พิมพ์คำตอบเป็นตัวเลขก่อนนะ'; return; }
       const ok = Math.abs(v - cur.answer) <= cur.tol;
       answered = true; note = '';
@@ -83,15 +85,19 @@
       document.dispatchEvent(new CustomEvent('ds:answer', { detail: { kind: 'drill', ok } }));
       $('drill-stat').innerHTML = statHtml();
       root.querySelectorAll('.lvl-pills span').forEach((sp, i) => sp.classList.toggle('on', ls.level === i + 1));
-      const inp = $('drill-in'); inp.disabled = true;
+      if (cur.choices) root.querySelectorAll('[data-opt]').forEach((b, i) => {
+        b.disabled = true;
+        if (i === cur.answer) { b.classList.add('right'); b.textContent = '✅ ' + cur.choices[i]; } else if (i === v) { b.classList.add('wrong'); b.textContent = '❌ ' + cur.choices[i]; }
+      });
+      else $('drill-in').disabled = true;
       $('drill-check').hidden = true; $('drill-skip').hidden = true; $('drill-next').hidden = false; $('drill-next').focus();
       fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
-      fb.innerHTML = (ok ? '🎉 ถูกต้อง!' + (ls.streak > 1 ? '<span class="streak">🔥 ติดกัน ' + ls.streak + ' ข้อ</span>' : '') : '🤔 ยังไม่ใช่ คำตอบที่ถูกคือ <b>' + esc(S2(cur.answer)) + '</b>') + '<br><b>วิธีคิด:</b> ' + esc(cur.solution) + (note ? '<br>' + note : '');
+      fb.innerHTML = (ok ? '🎉 ถูกต้อง!' + (ls.streak > 1 ? '<span class="streak">🔥 ติดกัน ' + ls.streak + ' ข้อ</span>' : '') : '🤔 ยังไม่ใช่ คำตอบที่ถูกคือ <b>' + esc(cur.choices ? cur.choices[cur.answer] : S2(cur.answer)) + '</b>') + '<br><b>วิธีคิด:</b> ' + esc(cur.solution) + (note ? '<br>' + note : '');
       DS.renderMath(fb);
       if (ok && ls.correct === 3) DS.confetti(fb);
       if (window.Tracker) window.Tracker.event(no);
     }
-    const S2 = (a) => (window.Stats ? window.Stats.fmt(a, 2) : String(a)) + (cur.unit && cur.unit !== 'ค่า' ? ' ' + cur.unit : '');
+    const S2 = (a) => (window.Stats ? window.Stats.fmt(a, cur.tol > 0.0001 && cur.tol < 0.001 ? 3 : 2) : String(a)) + (cur.unit && cur.unit !== 'ค่า' ? ' ' + cur.unit : '');
     window.DrillUI = { current: () => cur };   // ใช้ทดสอบอัตโนมัติ
     nextQ();
   }
