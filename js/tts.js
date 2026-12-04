@@ -27,8 +27,9 @@
     }
     if (node.classList.contains('katex-display')) return ' ' + Array.from(node.childNodes).map(say).join('') + ' ';
     if (node.tagName === 'TABLE') {
-      const heads = Array.from(node.querySelectorAll('thead th')).map((t) => t.textContent.trim());
-      return ' ตาราง ' + Array.from(node.querySelectorAll('tbody tr')).map((tr) => Array.from(tr.children).map((td, k) => (heads[k] ? heads[k] + ' ' : '') + TM.plain(td.textContent.trim())).join(' , ') + ' . ').join(' ') + ' ';
+      const cell = (c) => say(c).replace(/\s+/g, ' ').replace(/( \.)+\s*$/, '').trim();   // ผ่าน say เพื่อให้สูตรในช่องตารางอ่านเป็นคำ
+      const heads = Array.from(node.querySelectorAll('thead th')).map(cell);
+      return ' ตาราง ' + Array.from(node.querySelectorAll('tbody tr')).map((tr) => Array.from(tr.children).map((td, k) => (heads[k] ? heads[k] + ' ' : '') + TM.plain(cell(td))).join(' , ') + ' . ').join(' ') + ' ';
     }
     if (node.tagName === 'FIGURE') { const cap = node.querySelector('figcaption'); return cap ? ' ภาพ ' + say(cap) + ' . ' : ''; }
     let t = Array.from(node.childNodes).map(say).join('');
