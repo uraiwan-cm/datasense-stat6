@@ -75,7 +75,9 @@ const TOPS = {
 };
 
 /* ตัวดำเนินการที่ใช้ทั้ง item (data/pairs/table) */
+const calcExpr = require('./calc-expr.js');
 const ITEM_OPS = {
+  expr: (it, a) => calcExpr(a),   // ลำดับ อนุกรม แคลคูลัส (ดู tools/calc-expr.js)
   var: (it) => { const m = OPS.mean(it.data); return sum(it.data.map((v) => (v - m) ** 2)) / it.data.length; },
   varS: (it) => { const m = OPS.mean(it.data); return sum(it.data.map((v) => (v - m) ** 2)) / (it.data.length - 1); },
   sd: (it) => Math.sqrt(ITEM_OPS.var(it)),
@@ -469,9 +471,19 @@ data.lessons.forEach((L) => {
 {
   let n = 0;
   const hasNum = (text, v) => (String(text).match(/\d+(\.\d+)?/g) || []).some((t) => Number(t) === v);
+  // คำใบ้ที่ไม่เขียนตัวเลขคำตอบตรง ๆ แต่เขียนการคำนวณขั้นสุดท้ายไว้ครบ (เช่น 15 ÷ 3) หรือเขียนคำตอบติดลบ
+  const spells = (text, ans) => {
+    const s = String(text).replace(/\\d?frac\{(-?[\d.]+)\}\{(-?[\d.]+)\}/g, '($1)/($2)').replace(/\\times|×|\\cdot/g, '*').replace(/\\div|÷/g, '/').replace(/−/g, '-');
+    if (ans < 0 && new RegExp('(=\\s*|\\$)-\\s?' + Math.abs(ans) + '(?![\\d.])\\s*(\\$|$)').test(s)) return true;
+    return (s.match(/(?<![a-zA-Z\d_^{.\\])[-(]*\d+(?:\.\d+)?\)?(?:\s*[-+*/]\s*\(?-?\d+(?:\.\d+)?\)?)+(?![\d.a-zA-Z_^{(\\])/g) || []).some((e) => {
+      try { return Math.abs(Function('return (' + e + ')')() - ans) < 1e-9; } catch (x) { return false; }   // วงเล็บไม่ครบ
+    });
+  };
   data.lessons.forEach((L) => {
     (L.practice || []).concat(L.quiz || []).forEach((it) => {
       if (!it.hints && !it.traps && !it.wrong) return;
+      const ans = it.choices ? Number(String(it.choices[it.correct]).replace(/\$/g, '')) : it.answer;
+      if (isFinite(ans)) { if ((it.hints || []).concat((it.traps || []).map((t) => t.msg)).some((t) => spells(t, ans))) fail(it.id + ' (คำใบ้): คำใบ้เขียนการคำนวณที่ได้คำตอบพอดี'); else ok(); }
       n++;
       const lab = it.id + ' (คำใบ้)', isChoice = !!it.choices;
       if (it.hints) {
