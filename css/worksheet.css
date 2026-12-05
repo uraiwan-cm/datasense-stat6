@@ -25,7 +25,8 @@
 .ws-grid-paper .ax-y { position: absolute; left: 4px; top: 3px; font-size: 8.5pt; background: #fff; padding: 0 3px; }
 .ws-grid-paper .ax-x { position: absolute; right: 4px; bottom: 3px; font-size: 8.5pt; background: #fff; padding: 0 3px; }
 .ws-lines { background-image: repeating-linear-gradient(transparent 0, transparent calc(9mm - 1px), #777 calc(9mm - 1px), #777 9mm); margin: 4px 0 8px; }
-.ws-page.key { border: 3px dashed #db2777; } .ws-page.key h2 { color: #be185d !important; }
+.ws-page.key { border: 3px dashed #db2777; text-align: left; font-size: 10.5pt; color: #111; margin-top: 0; } .ws-page.key h2 { color: #be185d !important; }
+.ws-page.key b { color: inherit; }   /* กันสไตล์ .key ของแผนภาพต้น–ใบใน style.css ทำให้ตัวหนาจาง/มองไม่เห็นในโหมดมืด */
 @media (max-width: 800px) { .ws-page { padding: 10px; min-height: 0; } .ws-data td { font-size: 8pt; padding: 1px; } .ws-table th, .ws-table td { font-size: 8.5pt; padding: 3px; } .ws-grid-paper { height: 60mm; } }
 @media print {
   @page { size: A4; margin: 0; }

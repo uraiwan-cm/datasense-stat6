@@ -1,0 +1,29 @@
+/* ใบงานทุกคาบ (worksheet.html) — เสริมจาก worksheet.css ให้เนื้อหาไหลต่อหลายหน้าได้ */
+.wa-f { display: block; margin: 8px 0 0; font-weight: 600; min-width: 0; }
+.wa-f select, .wa-f input { display: block; width: 100%; max-width: 100%; margin-top: 4px; min-height: 44px; }
+.wa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 12px; }
+.wa-setrow { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.wa-setrow .wa-f { width: 140px; }
+.ws-page.ws-flow { min-height: 297mm; }
+.ws-page .wa-name { margin-top: 4px; font-size: 13pt; }
+.wa-goal { font-size: 9.5pt; border: 1px solid #999; border-radius: 4px; padding: 4px 8px; margin: 6px 0; }
+.wa-goal ul { margin: 2px 0; padding-left: 18px; }
+.wq { display: flex; gap: 6px; margin: 10px 0; }
+.wq-n { flex: none; width: 7mm; font-weight: 700; text-align: right; }
+.wq-body { flex: 1; min-width: 0; }
+.wq-q { overflow-wrap: anywhere; }
+.wq-q .data-table, .wq-q .mini-tbl table { width: auto; min-width: 70mm; margin: 4px 0; font-size: 9.5pt; }
+.ws-page .data-table th, .ws-page .data-table td { border: 1px solid #777; padding: 2px 10px; }
+.ws-page .data-table th { background: #e8f0ff; }
+.wq-opts { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(75mm, 1fr)); gap: 2px 12px; }
+.wq-ans { margin: 6px 0 0; text-align: right; }
+.wq-sol { font-size: 9.5pt; color: #333 !important; }
+.ws-page .katex-display { margin: 4px 0; }
+@media screen and (max-width: 800px) { .ws-page.ws-flow { min-height: 0; } .wq-opts { grid-template-columns: 1fr; } .wq-q .data-table { min-width: 0; } .ws-flow .ws-meta td { display: block; overflow-wrap: anywhere; } .ws-flow .ws-meta td + td { border-top: 0; } }
+@media print {
+  @page { size: A4; margin: 12mm 14mm; }
+  .ws-page.ws-flow { width: auto; max-width: none; height: auto; min-height: 0; overflow: visible; padding: 0; }
+  .ws-page.ws-flow.key { break-before: page; page-break-before: always; }
+  .wq, .wa-goal, .ws-head { break-inside: avoid; page-break-inside: avoid; }
+  .page-hero, .pet, .music-btn, .fx-snow { display: none !important; }
+}

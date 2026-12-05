@@ -98,6 +98,10 @@
       if (window.Tracker) window.Tracker.event(no);
     }
     const S2 = (a) => (window.Stats ? window.Stats.fmt(a, cur.tol > 0.0001 && cur.tol < 0.001 ? 3 : 2) : String(a)) + (cur.unit && cur.unit !== 'ค่า' ? ' ' + cur.unit : '');
+    const print = document.createElement('p');
+    print.className = 'btn-row no-print';
+    print.innerHTML = '<a class="btn btn-ghost btn-sm" href="' + DS.BASE + 'worksheet.html?no=' + no + '">🖨️ พิมพ์ใบงานคาบนี้</a>';
+    root.after(print);
     window.DrillUI = { current: () => cur };   // ใช้ทดสอบอัตโนมัติ
     nextQ();
   }
