@@ -101,6 +101,9 @@
     const print = document.createElement('p');
     print.className = 'btn-row no-print';
     print.innerHTML = '<a class="btn btn-ghost btn-sm" href="' + DS.BASE + 'worksheet.html?no=' + no + '">🖨️ พิมพ์ใบงานคาบนี้</a>';
+    // คาบภาคเรียนที่ 1 มีเครื่องมือช่วยคิดของหัวข้อนั้น
+    const t1 = no >= 401 && no <= 418 ? 'sequence' : no >= 501 && no <= 510 ? 'limit' : no >= 511 && no <= 522 ? 'derivative' : no >= 523 && no <= 530 ? 'integral' : '';
+    if (t1) print.insertAdjacentHTML('beforeend', ' <a class="btn btn-ghost btn-sm" href="' + DS.BASE + 'tools/' + t1 + '.html">🧮 เปิดเครื่องมือช่วยคิดของหัวข้อนี้</a>');
     root.after(print);
     window.DrillUI = { current: () => cur };   // ใช้ทดสอบอัตโนมัติ
     nextQ();

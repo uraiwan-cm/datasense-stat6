@@ -1,0 +1,10 @@
+/* เครื่องมือช่วยคิดภาคเรียนที่ 1 (tools/sequence, limit, derivative, integral) — ใช้คู่กับ tools.css และ play.css */
+.mt-right { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.mt-tex { overflow-y: hidden; padding: 2px 0; }
+.mt-tex .katex-display { margin: .4em 0; }
+.tool-main .data-table caption { text-align: left; font-weight: 600; padding: 6px 0 2px; }
+.tool-main .step-list li { min-width: 0; }
+.tool-main .lp-svg .func-curve { fill: none; }
+.tool-main .stat-tile small { line-height: 1.4; }
+.tool-main .stat-tile b { overflow-wrap: anywhere; }
+.tool-main .stat-tile b small { display: inline; }

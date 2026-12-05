@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ปริพันธ์และพื้นที่ใต้กราฟ | เครื่องมือช่วยคิด | DataSense</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/transition.css">
+  <script src="../js/transition.js"></script>
+  <link rel="stylesheet" href="../css/effects.css">
+  <link rel="stylesheet" href="../css/tools.css">
+  <link rel="stylesheet" href="../css/play.css">
+  <link rel="stylesheet" href="../css/tools-t1.css">
+  <script>
+    try { var t = JSON.parse(localStorage.getItem('ds6.theme')); if (!t && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; document.documentElement.setAttribute('data-theme', t || 'light'); } catch (e) {}
+  </script>
+</head>
+<body data-page="tool" data-tool="integral" data-base="../">
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
+  <header id="site-header"></header>
+  <div class="page-hero"><div class="container">
+    <div class="crumbs"><a href="../index.html">หน้าแรก</a> › <a href="index.html">เครื่องมือช่วยคิด</a></div>
+    <h1>ปริพันธ์และพื้นที่ใต้กราฟ</h1><p>ใส่ฟังก์ชันกับช่วง [a, b] ดูปฏิยานุพันธ์ ค่าปริพันธ์ พื้นที่ และผลบวกของสี่เหลี่ยม</p>
+  </div></div>
+  <main id="main" class="tool-main"><div class="container"><div class="tool-wrap two">
+    <section class="panel no-print" aria-label="ใส่ข้อมูล">
+    <h2>ใส่ฟังก์ชันและช่วง</h2><label for="f">f(x) =</label><input id="f" type="text" value="x^2" autocomplete="off" spellcheck="false"><p class="hint">พิมพ์ x, ตัวเลข, + − * / ^, วงเล็บ, sqrt( ) และ abs( ) เช่น (x^2-4)/(x-2) · ตัวส่วนหลายพจน์ต้องใส่วงเล็บ</p><div class="row"><div><label for="a">ขีดจำกัดล่าง a</label><input id="a" type="text" value="0" autocomplete="off" spellcheck="false"></div><div><label for="b">ขีดจำกัดบน b</label><input id="b" type="text" value="3" autocomplete="off" spellcheck="false"></div></div><div class="slider-box"><label for="rects">จำนวนสี่เหลี่ยม: <span class="big-val" id="rects-val">8</span></label><input id="rects" type="range" min="2" max="100" step="1" value="8"></div><label>ความสูงของสี่เหลี่ยมวัดที่</label><div class="chips" role="group" aria-label="จุดวัดความสูง"><button class="chip-btn" type="button" data-at="left">ขอบซ้าย</button><button class="chip-btn" type="button" data-at="mid">กึ่งกลาง</button><button class="chip-btn" type="button" data-at="right">ขอบขวา</button></div><h3>ตัวอย่าง</h3><div class="chips"><button class="chip-btn" type="button" data-ex='{"f":"x^2","a":"0","b":"3"}'>x² บน [0, 3]</button><button class="chip-btn" type="button" data-ex='{"f":"x^2-4","a":"0","b":"3"}'>ตัดแกน x</button><button class="chip-btn" type="button" data-ex='{"f":"3x^2+2x+1","a":"1","b":"2"}'>พหุนาม</button><button class="chip-btn" type="button" data-ex='{"f":"sqrt(x)","a":"0","b":"4"}'>ราก</button><button class="chip-btn" type="button" data-ex='{"f":"1/x^2","a":"1","b":"4"}'>x⁻²</button></div>
+    </section>
+    <div class="mt-right"><section class="panel" aria-label="กราฟ"><h2>กราฟ</h2><div id="graph"></div></section>
+    <section class="panel" aria-live="polite"><h2>ผลลัพธ์</h2><div id="err" class="err" role="alert"></div><div id="out"></div></section></div>
+  </div></div></main>
+  <footer id="site-footer"></footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/sync.js"></script>
+  <script src="../js/tracker.js"></script>
+  <script src="../js/rewards.js"></script>
+  <script src="../js/mathx.js"></script>
+  <script src="../js/tools-t1.js"></script>
+</body>
+</html>
