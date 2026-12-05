@@ -193,5 +193,15 @@ for (const f of ['js/tools-t1.js', 'js/mathx.js']) {
   ok(!single, f + ' มีคำสั่ง TeX ที่ใช้ \\ ตัวเดียว: ' + (single || []).join(' '));
 }
 
+/* 9) ปุ่มเครื่องมือสถิติในหน้าคาบ ภาคเรียนที่ 2 บทที่ 3 */
+const drill = read('js/drill-ui.js');
+const table = (name) => new Function('return ' + new RegExp('const ' + name + ' = (\\{.*\\});').exec(drill)[1])();
+const t2 = table('T2_TOOLS'), names = table('T2_NAMES'), data = JSON.parse(read('data/lessons.json'));
+const ch3 = data.lessons.filter((l) => l.chapter === 3).map((l) => l.no);
+ok(ch3.length === 14 && ch3.every((no) => (t2[no] || []).length), 'ทุกคาบของบท 3 ต้องมีปุ่มเครื่องมือ');
+ok(Object.keys(t2).every((no) => ch3.includes(Number(no))), 'ปุ่มสถิติใช้เฉพาะคาบบท 3');
+Object.entries(t2).forEach(([no, list]) => list.forEach((t) => ok(!!names[t] && fs.existsSync(path.join(root, 'tools', t + '.html')) && new Set(list).size === list.length, 'คาบ ' + no + ' เครื่องมือ ' + t)));
+ch3.forEach((no) => ok(read('lessons/lesson-' + String(no).padStart(2, '0') + '.html').includes('drill-ui.js'), 'คาบ ' + no + ' ต้องโหลด drill-ui.js'));
+
 console.log('ตรวจ ' + count + ' รายการ, ผิด ' + fail);
 process.exit(fail ? 1 : 0);
