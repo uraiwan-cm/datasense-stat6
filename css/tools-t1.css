@@ -8,3 +8,10 @@
 .tool-main .stat-tile small { line-height: 1.4; }
 .tool-main .stat-tile b { overflow-wrap: anywhere; }
 .tool-main .stat-tile b small { display: inline; }
+/* เครื่องมือข้อมูลเชิงคุณภาพ (tools/category.html) */
+.cat-title { font-family: var(--font-head); font-weight: 700; text-align: center; margin: 6px 0; overflow-wrap: anywhere; }
+.cat-fig { margin: 8px 0; }
+.cat-fig .bar-svg, .cat-fig .pie-svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+.panel label.cat-check { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 4px 0; }
+.cat-check input { width: 20px; height: 20px; flex: none; }
+.tool-main .data-table tr th[scope="row"] { text-align: left; }

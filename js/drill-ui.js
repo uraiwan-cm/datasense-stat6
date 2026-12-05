@@ -101,9 +101,9 @@
     const print = document.createElement('p');
     print.className = 'btn-row no-print';
     print.innerHTML = '<a class="btn btn-ghost btn-sm" href="' + DS.BASE + 'worksheet.html?no=' + no + '">🖨️ พิมพ์ใบงานคาบนี้</a>';
-    // เครื่องมือสถิติของภาคเรียนที่ 2 บทที่ 3 (คาบ 1–14) เลือกให้ตรงหัวข้อ
-    const T2_NAMES = { graph: '📊 เครื่องสร้างกราฟ', calculator: '🧮 เครื่องคำนวณสถิติ', compare: '⚖️ เปรียบเทียบข้อมูลสองชุด', grouped: '🧱 ตารางแจกแจงความถี่', outlier: '🎚️ ตัวเลื่อนค่าผิดปกติ' };
-    const T2_TOOLS = { 1: ['graph'], 2: ['graph', 'grouped'], 3: ['graph', 'calculator'], 4: ['calculator', 'outlier'], 5: ['calculator', 'grouped'], 6: ['calculator', 'compare'], 7: ['calculator'], 8: ['grouped'], 9: ['calculator', 'compare'], 10: ['calculator', 'outlier'], 11: ['compare'], 12: ['graph', 'calculator'], 13: ['graph', 'calculator', 'compare'], 14: ['graph', 'compare'] };
+    // เครื่องมือสถิติของภาคเรียนที่ 2 บทที่ 2 (คาบ 201–204) และบทที่ 3 (คาบ 1–14) เลือกให้ตรงหัวข้อ
+    const T2_NAMES = { category: '🗂️ เครื่องมือข้อมูลเชิงคุณภาพ', graph: '📊 เครื่องสร้างกราฟ', calculator: '🧮 เครื่องคำนวณสถิติ', compare: '⚖️ เปรียบเทียบข้อมูลสองชุด', grouped: '🧱 ตารางแจกแจงความถี่', outlier: '🎚️ ตัวเลื่อนค่าผิดปกติ' };
+    const T2_TOOLS = { 201: ['category'], 202: ['category'], 203: ['category'], 204: ['category'], 1: ['graph'], 2: ['graph', 'grouped'], 3: ['graph', 'calculator'], 4: ['calculator', 'outlier'], 5: ['calculator', 'grouped'], 6: ['calculator', 'compare'], 7: ['calculator'], 8: ['grouped'], 9: ['calculator', 'compare'], 10: ['calculator', 'outlier'], 11: ['compare'], 12: ['graph', 'calculator'], 13: ['graph', 'calculator', 'compare'], 14: ['graph', 'compare'] };
     (T2_TOOLS[no] || []).forEach((t) => print.insertAdjacentHTML('beforeend', ' <a class="btn btn-ghost btn-sm" href="' + DS.BASE + 'tools/' + t + '.html">' + T2_NAMES[t] + '</a>'));
     // คาบภาคเรียนที่ 1 มีเครื่องมือช่วยคิดของหัวข้อนั้น
     const t1 = no >= 401 && no <= 418 ? 'sequence' : no >= 501 && no <= 510 ? 'limit' : no >= 511 && no <= 522 ? 'derivative' : no >= 523 && no <= 530 ? 'integral' : '';
