@@ -92,7 +92,9 @@
       else $('drill-in').disabled = true;
       $('drill-check').hidden = true; $('drill-skip').hidden = true; $('drill-next').hidden = false; $('drill-next').focus();
       fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
-      fb.innerHTML = (ok ? '🎉 ถูกต้อง!' + (ls.streak > 1 ? '<span class="streak">🔥 ติดกัน ' + ls.streak + ' ข้อ</span>' : '') : '🤔 ยังไม่ใช่ คำตอบที่ถูกคือ <b>' + esc(cur.choices ? cur.choices[cur.answer] : S2(cur.answer)) + '</b>') + '<br><b>วิธีคิด:</b> ' + esc(cur.solution) + (note ? '<br>' + note : '');
+      const src = window.SrcNum ? window.SrcNum.colorize([cur.q], [esc(cur.solution)], [cur.data || [], cur.pairs || []]) : null;
+      fb.innerHTML = (ok ? '🎉 ถูกต้อง!' + (ls.streak > 1 ? '<span class="streak">🔥 ติดกัน ' + ls.streak + ' ข้อ</span>' : '') : '🤔 ยังไม่ใช่ คำตอบที่ถูกคือ <b>' + esc(cur.choices ? cur.choices[cur.answer] : S2(cur.answer)) + '</b>') + '<br><b>วิธีคิด:</b> ' + (src && src.count ? src.solutions[0] + window.SrcNum.LEGEND : esc(cur.solution)) + (note ? '<br>' + note : '');
+      if (src && src.count) window.SrcNum.toggle(root.querySelector('.drill .q'), src.problems[0].replace('{{table}}', () => C.freqTable(cur.table, ['limit', 'f'])), true);
       DS.renderMath(fb);
       if (ok && ls.correct === 3) DS.confetti(fb);
       if (window.Tracker) window.Tracker.event(no);

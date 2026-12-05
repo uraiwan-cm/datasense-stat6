@@ -30,12 +30,18 @@
   }
   const pad = DS.pad;
 
+  const SRC = {};
   function missCard(item, kind, no, miss) {
     const isChoice = kind === 'quiz' || item.type === 'choice';
     const opts = isChoice ? '<fieldset class="opts">' + item.choices.map((c, k) => '<label class="opt"><input type="radio" name="' + item.id + '" value="' + k + '"><span>' + esc(c) + '</span></label>').join('') + '</fieldset>'
       : '<div class="answer-row"><input type="text" inputmode="decimal" autocomplete="off" aria-label="คำตอบ">' + (item.unit ? '<span>' + esc(item.unit) + '</span>' : '') + '</div>';
     const q = kind === 'quiz' ? esc(item.q) : fill(item.q, item);
-    const sol = kind === 'quiz' ? esc(item.explain) : item.solution;
+    let sol = kind === 'quiz' ? esc(item.explain) : item.solution;
+    const src = window.SrcNum ? window.SrcNum.colorize([kind === 'quiz' ? esc(item.q) : item.q], [sol], item.data) : null;
+    if (src && src.count) {
+      sol = src.solutions[0] + window.SrcNum.LEGEND;
+      SRC[item.id] = window.SrcNum.dataClass(kind === 'quiz' ? src.problems[0] : fill(src.problems[0], item), src.usedData);
+    }
     return '<div class="qa rv-card" data-id="' + item.id + '" data-kind="' + kind + '"><div class="rv-meta"><a href="lessons/lesson-' + pad(no) + '.html#' + (kind === 'quiz' ? 'sec-quiz' : 'sec-prac') + '">' + esc(DS.lessonName(DS.data, no)) + '</a> · ' +
       (kind === 'quiz' ? 'เช็กความเข้าใจ' : 'ลองทำเอง') + ' · ผิด ' + miss.n + ' ครั้ง</div><div class="q">' + q + '</div>' + opts +
       '<div class="btn-row"><button class="btn btn-primary btn-sm" type="button" data-a="chk">ตรวจคำตอบ</button><button class="sol-link" type="button" data-a="sol">ดูเฉลยวิธีคิด</button></div>' +
@@ -43,7 +49,7 @@
   }
   function wireCard(card, item, kind) {
     const fb = card.querySelector('.feedback'), show = (ok, m) => { fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no'); fb.innerHTML = m; };
-    card.querySelector('[data-a="sol"]').addEventListener('click', () => { const s = card.querySelector('[data-s]'); s.hidden = !s.hidden; });
+    card.querySelector('[data-a="sol"]').addEventListener('click', () => { const s = card.querySelector('[data-s]'); s.hidden = !s.hidden; if (SRC[item.id]) window.SrcNum.toggle(card.querySelector('.q'), SRC[item.id], !s.hidden); });
     const check = () => {
       let ok, given;
       if (kind === 'quiz' || item.type === 'choice') {

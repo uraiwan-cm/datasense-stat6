@@ -240,6 +240,15 @@
     }
   }
 
+  /* ---------- สีบอกที่มาของตัวเลข (js/srcnum.js) ---------- */
+  const SRC = {};   // โจทย์แบบระบายสีของแต่ละข้อ ใช้ตอนเปิดเฉลย
+  function bySource(id, problem, solutions, item, wrapQ) {
+    const S = window.SrcNum, r = S ? S.colorize([problem], solutions, item.data) : { problems: [problem], solutions: solutions, count: 0 };
+    if (r.count) SRC[id] = wrapQ(S.dataClass(fill(r.problems[0], item), r.usedData));
+    return { solutions: r.solutions, note: r.count ? S.LEGEND : '' };
+  }
+  const showSource = (id, el, on) => { if (SRC[id]) window.SrcNum.toggle(el, SRC[id], on); };
+
   /* ---------- ตัวอย่างโจทย์ ---------- */
   // ชุดคอลัมน์ของตารางที่มีแสดงอยู่แล้วในตัวอย่างข้อนั้น (ตารางของโจทย์ + ตารางประกอบขั้นตอน)
   function shownCols(ex) {
@@ -249,14 +258,15 @@
     return list;
   }
   function example(ex, i) {
+    const src = bySource(ex.id, ex.problem, ex.steps.map((s) => markText(s.body, s.hl)), ex, (h) => h);
     const steps = ex.steps.map((s, k) =>
-      '<li class="step"><span class="sn">ขั้นที่ ' + (k + 1) + '</span><div><p><b>' + esc(s.t) + '</b></p><p>' + fill(markText(s.body, s.hl), ex) + '</p>' +
+      '<li class="step"><span class="sn">ขั้นที่ ' + (k + 1) + '</span><div><p><b>' + esc(s.t) + '</b></p><p>' + fill(src.solutions[k], ex) + '</p>' +
       (s.visual ? visual(s.visual, ex) : '') + '<p class="why">💭 ทำไมต้องทำขั้นนี้: ' + s.why + '</p><button class="conf-btn no-print" type="button" aria-pressed="false" data-conf="' + ex.id + '|' + (k + 1) + '" data-title="' + esc(s.t) + '">🙋 ไม่เข้าใจขั้นนี้</button></div></li>').join('');
     return '<article class="ex"><div class="ex-head"><span class="lvl ' + ex.levelClass + '">' + esc(ex.level) + '</span><h3>ตัวอย่างที่ ' + (i + 1) + ' · ' + esc(ex.title) + '</h3></div>' +
       '<div class="ex-body"><p class="problem">' + fill(ex.problem, ex) + '</p>' +
       (ex.problemVisual ? visual(ex.problemVisual, ex) : '') + '<p style="color:var(--muted);font-size:.93rem;margin:6px 0">ลองคิดเองบนกระดาษก่อน แล้วค่อยกดดูวิธีทำ 😉</p>' +
       '<button class="btn btn-ghost btn-sm reveal-btn" type="button" aria-expanded="false" aria-controls="sol-' + ex.id + '">👀 ดูวิธีทำและเฉลย</button>' +
-      '<div class="solution" id="sol-' + ex.id + '" hidden>' + workTable(ex, [].concat(...ex.steps.map((s) => s.hl || [])), shownCols(ex)) + '<ol class="steps">' + steps + '</ol>' +
+      '<div class="solution" id="sol-' + ex.id + '" hidden>' + workTable(ex, [].concat(...ex.steps.map((s) => s.hl || [])), shownCols(ex)) + src.note + '<ol class="steps">' + steps + '</ol>' +
       '<div class="answer-box">✅ ตอบ: ' + esc(ex.answer) + '</div>' +
       '<div class="check-box">🔎 ตรวจสอบความสมเหตุสมผล: ' + ex.check + '</div>' +
       '<div class="callout warn"><span class="ic" aria-hidden="true">⚠️</span><div><b class="t">ข้อควรระวัง / ความเข้าใจคลาดเคลื่อนที่พบบ่อย</b>' + ex.pitfall + '</div></div></div></div></article>';
@@ -264,6 +274,8 @@
 
   /* ---------- ลองทำเอง ---------- */
   function practice(p, i) {
+    const qn = '<span class="qn">ข้อ ' + (i + 1) + '</span>';
+    const src = bySource(p.id, p.q, [markText(p.solution, p.solHl)], p, (h) => qn + h);
     let input;
     if (p.type === 'choice') {
       input = '<fieldset class="opts" aria-label="ตัวเลือกข้อ ' + (i + 1) + '">' + p.choices.map((c, k) =>
@@ -272,14 +284,14 @@
       input = '<div class="answer-row"><input type="text" inputmode="decimal" autocomplete="off" aria-label="คำตอบข้อ ' + (i + 1) + '" id="in-' + p.id + '">' +
         (p.unit ? '<span>' + esc(p.unit) + '</span>' : '') + '</div>';
     }
-    return '<div class="qa" data-practice="' + p.id + '"><div class="q"><span class="qn">ข้อ ' + (i + 1) + '</span>' + fill(p.q, p) + '</div>' +
+    return '<div class="qa" data-practice="' + p.id + '"><div class="q">' + qn + fill(p.q, p) + '</div>' +
       (p.problemVisual ? visual(p.problemVisual, p) : '') + input +
       '<div class="btn-row"><button class="btn btn-primary btn-sm" type="button" data-act="check">ตรวจคำตอบ</button>' +
       (p.hints ? '<button class="btn btn-ghost btn-sm" type="button" data-act="hint">💡 ขอคำใบ้</button>' : '') +
       '<button class="sol-link" type="button" data-act="sol" aria-expanded="false">ดูเฉลยวิธีคิด</button></div>' +
       (p.hints ? '<ol class="hint-list" aria-live="polite" hidden></ol>' : '') +
       '<div class="feedback" hidden role="status"></div><div class="callout tip" data-sol hidden><span class="ic" aria-hidden="true">📝</span><div><b class="t">เฉลย</b>' +
-      (p.solHl ? workTable(p, p.solHl, p.q.includes('{{table}}') ? [p.tableCols || ['limit', 'f']] : []) : '') + markText(p.solution, p.solHl) + '</div></div></div>';
+      (p.solHl ? workTable(p, p.solHl, p.q.includes('{{table}}') ? [p.tableCols || ['limit', 'f']] : []) : '') + src.solutions[0] + src.note + '</div></div></div>';
   }
   // จดข้อที่ทำผิดไว้ให้หน้า "ทบทวน" (review.html): ผิด → ค้างทบทวน, ตอบถูกภายหลัง → เคลียร์
   function logMiss(id, kind, no, ok) {
@@ -355,6 +367,7 @@
     document.querySelectorAll('.reveal-btn').forEach((b) => b.addEventListener('click', () => {
       const s = document.getElementById(b.getAttribute('aria-controls'));
       s.hidden = !s.hidden;
+      showSource(s.id.slice(4), s.closest('.ex-body').querySelector('.problem'), !s.hidden);
       b.setAttribute('aria-expanded', String(!s.hidden));
       b.textContent = s.hidden ? '👀 ดูวิธีทำและเฉลย' : '🙈 ซ่อนเฉลย';
     }));
@@ -425,7 +438,7 @@
         });
       }
       const sb = box.querySelector('[data-act="sol"]'), sv = box.querySelector('[data-sol]');
-      sb.addEventListener('click', () => { sv.hidden = !sv.hidden; if (!sv.hidden && window.Rewards && window.Rewards.act) window.Rewards.act('sol:' + p.id, 2); sb.setAttribute('aria-expanded', String(!sv.hidden)); sb.textContent = sv.hidden ? 'ดูเฉลยวิธีคิด' : 'ซ่อนเฉลย'; });
+      sb.addEventListener('click', () => { sv.hidden = !sv.hidden; showSource(p.id, box.querySelector('.q'), !sv.hidden); if (!sv.hidden && window.Rewards && window.Rewards.act) window.Rewards.act('sol:' + p.id, 2); sb.setAttribute('aria-expanded', String(!sv.hidden)); sb.textContent = sv.hidden ? 'ดูเฉลยวิธีคิด' : 'ซ่อนเฉลย'; });
       box.querySelector('input[type=text]') && box.querySelector('input[type=text]').addEventListener('keydown', (e) => { if (e.key === 'Enter') box.querySelector('[data-act="check"]').click(); });
     });
 
@@ -450,7 +463,11 @@
         });
         fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
         const note = !ok && DS.wrongNote ? DS.wrongNote(q, pick) : '';
-        fb.innerHTML = ok ? '🎉 ถูกต้อง! ' + esc(q.explain) : '❌ ยังไม่ถูก ลองเลือกใหม่ได้ <br>' + (note ? '🔍 ' + esc(note) : esc(q.explain));
+        // ระบายสีเฉพาะตอนตอบถูก ตอนผิดยังให้ลองใหม่จึงไม่บอกใบ้
+        const num = box.querySelector('.qn').outerHTML, c = ok && window.SrcNum ? window.SrcNum.colorize([esc(q.q)], [esc(q.explain)]) : null;
+        if (c && c.count) window.SrcNum.toggle(box.querySelector('.q'), num + c.problems[0], true);
+        else if (window.SrcNum && box.querySelector('.q').dataset.srcOn === '1') window.SrcNum.toggle(box.querySelector('.q'), '', false);
+        fb.innerHTML = ok ? '🎉 ถูกต้อง! ' + (c ? c.solutions[0] : esc(q.explain)) : '❌ ยังไม่ถูก ลองเลือกใหม่ได้ <br>' + (note ? '🔍 ' + esc(note) : esc(q.explain));
         DS.renderMath(fb);
         qScore();
         const all = fresh && Object.keys(first).length === L.quiz.length;   // เพิ่งตอบครบทุกข้อ
@@ -463,6 +480,7 @@
         box.querySelectorAll('input').forEach((i) => { i.checked = false; });
         box.querySelectorAll('.opt').forEach((o) => o.classList.remove('right', 'wrong'));
         box.querySelector('.feedback').hidden = true;
+        if (window.SrcNum && box.querySelector('.q').dataset.srcOn === '1') window.SrcNum.toggle(box.querySelector('.q'), '', false);
       });
       document.getElementById('quiz-score').textContent = '';
       document.getElementById('quiz-reset').hidden = true;

@@ -19,8 +19,8 @@
   const letterTh = (k) => 'กขคง'.charAt(k);
 
   /* ---------- แสดงโจทย์ ---------- */
-  function questionHtml(it) {
-    let q = esc(it.q);
+  function questionHtml(it, text) {
+    let q = text === undefined ? esc(it.q) : text;
     q = q.replace(/\{\{data(?::(\w+))?\}\}/g, (m, k) => '<b>' + (k ? it.data[k] : it.data).join(', ') + '</b>');
     q = q.replace(/\{\{table\}\}/g, () => '<div class="scroll-x">' + C.freqTable(it.table, ['limit', 'f']) + '</div>');
     return q;
@@ -131,11 +131,12 @@
       '<div class="row no-print" style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="r-csv" type="button">⬇️ ดาวน์โหลดผลของฉัน (CSV)</button>' +
       '<button class="btn btn-ghost btn-sm" id="r-again" type="button">ทำแบบทดสอบอีกครั้ง</button><a class="btn btn-primary btn-sm" href="index.html#path">ไปเรียนต่อ</a></div></div>';
     if (mode === 'post') {
-      h += '<h2 style="text-align:center;font-family:var(--font-head)">เฉลยและคำอธิบาย</h2>' + T.items.map((it, i) =>
+      const srcs = T.items.map((it) => (window.SrcNum ? window.SrcNum.colorize([esc(it.q)], [esc(it.explain)], it.data) : { problems: [esc(it.q)], solutions: [esc(it.explain)] }));
+      h += '<h2 style="text-align:center;font-family:var(--font-head)">เฉลยและคำอธิบาย</h2>' + (window.SrcNum ? window.SrcNum.LEGEND : '') + T.items.map((it, i) =>
         '<div class="q-card"><span class="q-no">ข้อ ' + (i + 1) + '</span> ' + (ans[i] === it.correct ? '<span class="pill ok">ถูก</span>' : '<span class="pill no">' + (ans[i] < 0 ? 'ไม่ได้ตอบ' : 'ผิด') + '</span>') +
-        '<div class="q-text">' + questionHtml(it) + '</div><div class="opts">' + it.choices.map((c, k) =>
+        '<div class="q-text">' + questionHtml(it, srcs[i].problems[0]) + '</div><div class="opts">' + it.choices.map((c, k) =>
           '<div class="opt ' + (k === it.correct ? 'right' : k === ans[i] ? 'wrong' : '') + '">' + letterTh(k) + '. ' + esc(c) + (k === it.correct ? ' ✓' : k === ans[i] ? ' ✗ (คำตอบของคุณ)' : '') + '</div>').join('') +
-        '</div><p class="hint"><b>อธิบาย:</b> ' + esc(it.explain) + '</p></div>').join('');
+        '</div><p class="hint"><b>อธิบาย:</b> ' + srcs[i].solutions[0] + '</p></div>').join('');
     } else {
       h += '<p class="hint" style="text-align:center">เฉลยของแบบทดสอบจะแสดงเมื่อทำ "แบบทดสอบหลังเรียน" เพื่อให้เห็นพัฒนาการที่แท้จริง</p>';
     }

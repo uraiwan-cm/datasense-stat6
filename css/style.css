@@ -439,3 +439,12 @@ table.stemleaf th { font-family: var(--font-head); font-size: .85rem; color: var
   .lesson-hero::after { opacity: .12; }
 }
 @media print { .site-header, .site-footer, .lesson-nav, .toast { display: none; } }
+
+/* สีบอกที่มาของตัวเลขในเฉลย (js/srcnum.js) */
+.srcn { color: var(--c); font-weight: 700; border-bottom: 2px solid var(--c); }
+.databox.srcdata .dv { color: #0891b2; font-weight: 700; }
+.src-note { font-size: .86rem; color: var(--muted); margin: 6px 0; }
+.wq-solq { color: var(--muted); font-size: .92em; margin-bottom: 2px; }
+[data-theme="dark"] .srcn { color: color-mix(in srgb, var(--c) 55%, #fff); border-color: var(--c); }
+[data-theme="dark"] .katex [style*="color"], [data-theme="dark"] .databox.srcdata .dv { filter: brightness(1.45); }
+@media print { .srcn { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

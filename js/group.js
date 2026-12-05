@@ -31,8 +31,17 @@
   const host = $('ws-root');
   let data = null, opt = null;
 
-  const table = (tb) => '<div class="scroll-x"><table class="ws-table gp-data"><tr>' + tb[0].map((c) => '<th>' + esc(c) + '</th>').join('') + '</tr>' +
-    tb.slice(1).map((r) => '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table></div>';
+  const table = (tb, ready) => { const f = ready ? (c) => c : esc; return '<div class="scroll-x"><table class="ws-table gp-data"><tr>' + tb[0].map((c) => '<th>' + f(c) + '</th>').join('') + '</tr>' +
+    tb.slice(1).map((r) => '<tr>' + r.map((c) => '<td>' + f(c) + '</td>').join('') + '</tr>').join('') + '</table></div>'; };
+
+  // หน้าแนวคำตอบ: สีเดียวกันทั้งใบ ตั้งแต่สถานการณ์ ตาราง คำถาม ถึงคำตอบ
+  function keySource(A) {
+    const s = esc(A.s), q = A.q.map((x) => esc(x[0])), a = A.q.map((x) => esc(x[1])), cells = A.tb ? [].concat(...A.tb).map((c) => esc(c)) : [];
+    const r = root.SrcNum ? root.SrcNum.colorize([s].concat(q, cells), a) : null;
+    if (!r || !r.count) return { note: '', s: s, q: q, a: a, tb: A.tb ? A.tb.map((row) => row.map((c) => esc(c))) : null };
+    let n = 1 + q.length;
+    return { note: root.SrcNum.LEGEND, s: r.problems[0], q: r.problems.slice(1, n), a: r.solutions, tb: A.tb ? A.tb.map((row) => row.map(() => r.problems[n++])) : null };
+  }
 
   function space(q) {
     const lines = q[2] || 3;
@@ -53,8 +62,10 @@
       A.q.map((q, i) => '<div class="wq gp-q"><div class="wq-n">' + (i + 1) + '.</div><div class="wq-body"><div class="wq-q">' + esc(q[0]) + '</div>' + space(q) + '</div></div>').join('') +
       '<div class="wq gp-q"><div class="wq-n">★</div><div class="wq-body"><div class="wq-q">สะท้อนคิด: กลุ่มติดตรงไหน และแก้ได้อย่างไร</div><div class="ws-lines" style="height:18mm"></div></div></div></section>';
     if (opt.key) {
-      h += '<section class="ws-page ws-flow key">' + head('สำหรับครู คาบที่ ' + L.period) + '<h2>🔑 แนวคำตอบ: ' + esc(A.t) + ' (ไม่แจกนักเรียน)</h2>' +
-        A.q.map((q, i) => '<div class="wq"><div class="wq-n">' + (i + 1) + '.</div><div class="wq-body">' + esc(q[1]) + '</div></div>').join('') +
+      const k = keySource(A);
+      h += '<section class="ws-page ws-flow key">' + head('สำหรับครู คาบที่ ' + L.period) + '<h2>🔑 แนวคำตอบ: ' + esc(A.t) + ' (ไม่แจกนักเรียน)</h2>' + k.note +
+        '<p><b>สถานการณ์</b> ' + k.s + '</p>' + (k.tb ? table(k.tb, true) : '') +
+        A.q.map((q, i) => '<div class="wq"><div class="wq-n">' + (i + 1) + '.</div><div class="wq-body"><div class="wq-solq">' + k.q[i] + '</div>' + k.a[i] + '</div></div>').join('') +
         (A.tip ? '<div class="wa-goal"><b>ข้อแนะนำสำหรับครู</b> ' + esc(A.tip) + '</div>' : '') +
         '<h3>เกณฑ์ประเมินกลุ่ม (10 คะแนน)</h3><div class="scroll-x"><table class="ws-table rub"><tr><th>ด้าน</th><th>ดี</th><th>พอใช้</th><th>ปรับปรุง</th></tr>' +
         RUBRIC.map((r) => '<tr>' + r.map((c) => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table></div>' +

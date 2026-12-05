@@ -53,6 +53,13 @@
 
   if (typeof module !== 'undefined' && module.exports) { module.exports = { pick, answerText, readOptions, seedOf, keyOf, LETTERS, COUNTS, LEVELS, SPACES, KEYS }; return; }
 
+  // เฉลยพร้อมวิธีคิด: ยกโจทย์มาด้วย ให้เห็นว่าเลขสีเดียวกันมาจากตรงไหน
+  function fullKey(c) {
+    const e = root.DS.esc, r = root.SrcNum ? root.SrcNum.colorize([c.q], [e(c.solution)], [c.data || [], c.pairs || []]) : null;
+    if (!r || !r.count) return '<div class="wq-sol">' + e(c.solution) + '</div>';
+    return '<div class="wq-sol"><div class="wq-solq">โจทย์: ' + r.problems[0].replace('{{table}}', '(ตารางในโจทย์)') + '</div>' + r.solutions[0] + '</div>';
+  }
+
   const DS = root.DS, D = root.Drills, S = root.Stats, C = root.Charts, esc = DS.esc;
   const $ = (id) => document.getElementById(id);
   const host = $('ws-root');
@@ -81,8 +88,9 @@
     h += '</section>';
     if (opt.key !== 'none') {
       h += '<section class="ws-page ws-flow key">' + head('เฉลยคาบที่ ' + L.period) + '<h2>🔑 เฉลยสำหรับครู (ไม่แจกนักเรียน)</h2>' +
+        (opt.key === 'full' && root.SrcNum ? root.SrcNum.LEGEND : '') +
         items.map((c, i) => '<div class="wq"><div class="wq-n">' + (i + 1) + '.</div><div class="wq-body"><b>' + esc(answerText(S, c)) + '</b>' +
-          (opt.key === 'full' ? '<div class="wq-sol">' + esc(c.solution) + '</div>' : '') + '</div></div>').join('') + '</section>';
+          (opt.key === 'full' ? fullKey(c) : '') + '</div></div>').join('') + '</section>';
     }
     $('ws-pages').innerHTML = h;
     $('wa-count').textContent = items.length < opt.n ? 'คาบนี้สร้างโจทย์ไม่ซ้ำได้ ' + items.length + ' ข้อ' : '';

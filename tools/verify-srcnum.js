@@ -1,0 +1,65 @@
+// ตรวจสีบอกที่มาของตัวเลข (js/srcnum.js): node tools/verify-srcnum.js
+'use strict';
+const path = require('path');
+const R = path.join(__dirname, '..');
+const N = require(R + '/js/srcnum.js');
+const D = require(R + '/js/drills.js');
+const L = require(R + '/data/lessons.json').lessons;
+let ok = 0, bad = 0;
+const check = (cond, msg) => { if (cond) ok++; else { bad++; if (bad < 25) console.log('✗', msg); } };
+
+// แปลงผลกลับเป็นรูปอ่านง่าย: เลขที่ระบายสีอยู่ใน [ ]
+const mark = (s) => s.replace(/<span class="srcn" style="--c:#\w+">([^<]*)<\/span>/g, '[$1]').replace(/\\textcolor\{#\w+\}\{((?:[^{}]|\{,\})*)\}/g, '[$1]');
+const one = (q, sol, data) => mark(N.colorize([q], [sol], data).solutions[0]);
+
+/* ---- กรณีตัวอย่าง ---- */
+const CASES = [
+  ['คะแนนเฉลี่ย 72 สอบ 5 วิชา', 'Σx = x̄ × N = 72 × 5 = 360', null, 'Σx = x̄ × N = [72] × [5] = 360'],
+  ['ข้อมูล 4 ค่า หา Q3', 'ตำแหน่ง = 3(N + 1)/4', null, 'ตำแหน่ง = 3(N + 1)/4'],             // ÷ 4 ของสูตรไม่ระบาย
+  ['เพิ่มจาก 20 เป็น 40 คน จาก 100 คน', '(40 − 20) ÷ 20 × 100', null, '([40] − [20]) ÷ [20] × 100'],
+  ['ข้อมูล {{data}}', '12 + 15 + 9 + 18 = 54', [12, 15, 9, 18], '[12] + [15] + [9] + [18] = 54'],
+  ['ได้ 2 คะแนน', '$\\dfrac{n}{2}(2a_1 + 3)$', null, '$\\dfrac{n}{2}(2a_1 + 3)$'],          // 2 ในสูตรไม่ระบาย
+  ['เลข 5 กับ 3', '2 + 3 = 5', null, '2 + [3] = 5'],                                        // ผลลัพธ์ไม่ระบาย
+  ['สูง 6 เมตร', 'ม.6 ขั้นที่ 6', null, 'ม.6 ขั้นที่ 6'],
+  ['$9x^{2} - 4x$', '$66 - 2 = 64$', null, '$66 - 2 = 64$'],                                 // เลขชี้กำลังไม่ใช่ที่มาของผลคำนวณ
+  ['$x^{5}$', '$5x^{5 - 1}$', null, '$[5]x^{[5] - 1}$'],
+  ['อนุกรม 6 + 12', 'พจน์สุดท้ายคือพจน์ที่ 6', null, 'พจน์สุดท้ายคือพจน์ที่ 6'],
+  ['พจน์ $a_4 = 14$ และ $a_9 = 34$', '$(9-4)d = 34 - 14$ ได้ $d = 4$', null, '$([9]-[4])d = [34] - [14]$ ได้ $d = 4$']
+];
+CASES.forEach(([q, s, data, want]) => check(one(q, s, data) === want, 'case: ' + s + ' → ' + one(q, s, data)));
+
+/* ---- ทุกข้อในบทเรียน โจทย์สุ่ม ใบกิจกรรม และแบบทดสอบ: ระบายสีแล้วเนื้อความต้องไม่เปลี่ยน ---- */
+const bare = (s) => s.replace(/<span class="srcn" style="--c:#\w+">([^<]*)<\/span>/g, '$1').replace(/\\textcolor\{#\w+\}\{((?:[^{}]|\{,\})*)\}/g, '$1').replace(/[{}]/g, '');
+const stat = {};
+function run(kind, id, problems, solutions, data) {
+  const r = N.colorize(problems, solutions, data);
+  const s = stat[kind] || (stat[kind] = { all: 0, colored: 0, numbers: 0 });
+  s.all++; if (r.count) s.colored++; s.numbers += r.count;
+  r.problems.forEach((p, i) => check(bare(p) === problems[i].replace(/[{}]/g, ''), kind + ' ' + id + ' โจทย์เพี้ยน'));
+  r.solutions.forEach((p, i) => check(bare(p) === solutions[i].replace(/[{}]/g, ''), kind + ' ' + id + ' เฉลยเพี้ยน'));
+  check(r.problems.concat(r.solutions).every((x) => !/\{\{<|\\textcolor\{#\w+\}\{[^}]*<span/.test(x)), kind + ' ' + id + ' ครอบซ้อน');
+  // มีสีในเฉลยต้องมีที่มาในโจทย์ (ข้อความหรือชุดข้อมูล)
+  if (r.count && !r.usedData) check(r.problems.some((p) => /srcn|textcolor/.test(p)), kind + ' ' + id + ' ไม่มีที่มาในโจทย์');
+}
+L.forEach((l) => {
+  l.examples.forEach((e) => run('ตัวอย่าง', e.id, [e.problem], e.steps.map((s) => s.body), e.data));
+  l.practice.forEach((p) => run('ลองทำเอง', p.id, [p.q], [p.solution], p.data));
+  l.quiz.forEach((q) => run('เช็กความเข้าใจ', q.id, [q.q], [q.explain], null));
+});
+Object.keys(D.BY_LESSON).forEach((no) => D.BY_LESSON[no].forEach((t) => {
+  for (let lv = 1; lv <= 3; lv++) for (let seed = 1; seed <= 15; seed++) {
+    const c = D.make(t, lv, seed * 977 + lv);
+    if (c) run('โจทย์สุ่ม', no + ' ' + t, [c.q], [String(c.solution)], [c.data || [], c.pairs || []]);
+  }
+}));
+['t1a', 't1b', 't1c', 't1d', 't2a', 't2b'].forEach((f) => {
+  const G = require(R + '/data/group-' + f + '.js');
+  Object.keys(G).forEach((no) => run('ใบกิจกรรม', no, [G[no].s].concat(G[no].q.map((q) => q[0])), G[no].q.map((q) => q[1]), null));
+});
+['pretest', 'pretest-c1', 'pretest-c2', 'pretest-c4', 'pretest-c5'].forEach((f) => {
+  require(R + '/data/' + f + '.json').items.forEach((it, i) => run('แบบทดสอบ', f + '#' + i, [it.q], [it.explain], it.data));
+});
+
+console.table(stat);
+console.log('ตรวจ ' + (ok + bad) + ' รายการ · ผ่าน ' + ok + ' · ผิด ' + bad);
+process.exit(bad ? 1 : 0);
