@@ -271,6 +271,11 @@ a.card, .card.hoverable { text-decoration: none; color: inherit; }
 .callout.tip { background: var(--tip-bg); border-left: 5px solid var(--blue); }
 .callout.warn { background: var(--warn-bg); border-left: 5px solid #f59e0b; color: var(--text); }
 .callout.think { background: var(--grad-soft); border: 1px dashed var(--pink); }
+/* จอมือถือ: เฉลยขยับไอคอนขึ้นบรรทัดบน ให้สูตรยาวมีที่เต็มกรอบ และเลื่อนในกรอบถ้ายังกว้างเกิน */
+@media (max-width: 520px) {
+  .qa .callout.tip { flex-wrap: wrap; gap: 4px; padding-left: 12px; padding-right: 12px; }
+  .qa .callout.tip > div { flex: 1 0 100%; overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; }
+}
 .callout b.t { display: block; font-family: var(--font-head); }
 /* สิ่งที่ตั้ง hidden ต้องซ่อนจริง แม้คลาสอย่าง .callout หรือ .btn จะกำหนด display ไว้ (ไม่เช่นนั้นเฉลยจะแสดงเองก่อนกด) */
 [hidden] { display: none !important; }

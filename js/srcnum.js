@@ -219,7 +219,9 @@
       if (!run && (t.result || (t.fval && !g.fvals.has(t.fval) && !(g.kinds.get(t.v) || new Map()).has('Q')))) return null;
       if (!run && t.role === 'pair' && !g.pairs.has(t.v)) return null;       // ค่า y ของจุดเป็นค่าที่คำนวณได้
       const small = Number.isInteger(t.v) && t.v <= 4;
-      if (!run && small && (t.den || (t.coef && !g.coefs.has(t.v + t.coef)))) return null;
+      // ค่าที่แทนในวงเล็บของตัวแปรที่โจทย์กำหนด เช่น (3) − 3 ในตัวส่วน นับว่านำมาใช้
+      const placed = t.role === 'call' && [...(g.kinds.get(t.v) || new Map()).keys()].some((k) => k[0] === 'P');
+      if (!run && small && !placed && (t.den || (t.coef && !g.coefs.has(t.v + t.coef)))) return null;
       if (fromIndex(t, g)) return { t: t, c: DATA, index: true };
       const key = run && g.data.has(t.v) ? null : sourceOf(t, g);
       if (key && !(indexOnly && indexOnly.has(t.v))) return { t: t, c: color.get(key) || DATA, key: key };
