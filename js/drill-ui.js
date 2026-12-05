@@ -101,6 +101,9 @@
     const print = document.createElement('p');
     print.className = 'btn-row no-print';
     print.innerHTML = '<a class="btn btn-ghost btn-sm" href="' + DS.BASE + 'worksheet.html?no=' + no + '">🖨️ พิมพ์ใบงานคาบนี้</a>';
+    // ใบกิจกรรมกลุ่ม: คาบเนื้อหาทุกคาบ (คาบ 13–14 ใช้ใบกิจกรรมเดิมที่ลิงก์อยู่ในบทเรียน)
+    const hasGroup = (no >= 101 && no <= 106) || (no >= 201 && no <= 204) || (no >= 1 && no <= 12) || (no >= 401 && no <= 418) || (no >= 501 && no <= 530);
+    if (hasGroup) print.insertAdjacentHTML('beforeend', ' <a class="btn btn-ghost btn-sm" href="' + DS.BASE + 'group.html?no=' + no + '">👥 ใบกิจกรรมกลุ่ม</a>');
     // เครื่องมือสถิติของภาคเรียนที่ 2 บทที่ 2 (คาบ 201–204) และบทที่ 3 (คาบ 1–14) เลือกให้ตรงหัวข้อ
     const T2_NAMES = { category: '🗂️ เครื่องมือข้อมูลเชิงคุณภาพ', graph: '📊 เครื่องสร้างกราฟ', calculator: '🧮 เครื่องคำนวณสถิติ', compare: '⚖️ เปรียบเทียบข้อมูลสองชุด', grouped: '🧱 ตารางแจกแจงความถี่', outlier: '🎚️ ตัวเลื่อนค่าผิดปกติ' };
     const T2_TOOLS = { 201: ['category'], 202: ['category'], 203: ['category'], 204: ['category'], 1: ['graph'], 2: ['graph', 'grouped'], 3: ['graph', 'calculator'], 4: ['calculator', 'outlier'], 5: ['calculator', 'grouped'], 6: ['calculator', 'compare'], 7: ['calculator'], 8: ['grouped'], 9: ['calculator', 'compare'], 10: ['calculator', 'outlier'], 11: ['compare'], 12: ['graph', 'calculator'], 13: ['graph', 'calculator', 'compare'], 14: ['graph', 'compare'] };
