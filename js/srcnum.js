@@ -60,7 +60,7 @@
       t.label = (/[A-Za-zΑ-ωก-ฮ]\.$/.test(before)) ||                      // ม.6 · พ.ศ.
         (/[A-Za-zΑ-ω]$/.test(before) && !cmd) ||                            // PM2 · x2
         /\\[dt]?frac$/.test(before) ||
-        /(?:ขั้น|ข้อ|คาบ|บท|ห้อง|ชุด)(?:ที่)?\s*$/.test(before);
+        /(?:ขั้น|ข้อ|คาบ|บท|ห้อง|ชุด)(?:ที่)?\s*$/.test(before) || /ม\.\s*\d\/$/.test(before);
       // ดัชนีหรือเลขชี้กำลังที่เป็นเลขตัวเดียว (มีเครื่องหมายลบนำได้)
       const sc = before.match(/([_^])(\{\s*[−-]?\s*)?$/);
       t.sub = /_\{?$/.test(before) && (/_$/.test(before) || after[0] === '}');
@@ -73,7 +73,7 @@
       // ผลลัพธ์: ตามหลัง = ที่ฝั่งซ้ายมีการคำนวณ
       const eq = s.slice(0, i).match(/(?:=|≈|\\approx)\s*(?:\$\s*)?[−-]?$/);
       if (eq) {
-        const lhs = s.slice(0, i - eq[0].length).split(/=|≈|\\approx|·|\\quad|,\s|จึง|ได้|ดังนั้น|<[^>]*>|\n/).pop();
+        const lhs = s.slice(0, i - eq[0].length).split(/=|≈|\\approx|\\to(?![a-z])|\\rightarrow|·|\\quad|,\s|จึง|ได้|ดังนั้น|<[^>]*>|\n/).pop();
         // เป็นสมการ (ฝั่งซ้ายมีตัวแปร) หรือยังคำนวณต่อ ไม่นับเป็นผลลัพธ์
         const plain = lhs.replace(/[_^]\{[^{}]*\}|[_^]\w/g, '');
         const goesOn = /^\s*(?:[+\-−×÷*\/(]|\\(?:times|cdot|div))/.test(after);
@@ -96,6 +96,13 @@
       t.starts = /(?:^|=|\$|\(|\{)\s*$/.test(before) && /^\s*[+−-]/.test(after);
       const mono = after.match(/^(?:\\,)?([A-Za-z])(?:\^\{?(\d+)\}?)?/);
       t.mono = t.coef && mono ? mono[1] + '^' + (mono[2] || 1) : '';
+      // ในสูตร "นิพจน์ \\to ค่า" คือค่าที่เข้าใกล้ ไม่ใช่เลขจากโจทย์ (x \\to a คือการกำหนดค่าตัวแปร · ลูกศรในข้อความไม่นับ)
+      const arrow = t.math && s.slice(0, i).match(/(?:\\to|\\rightarrow|\\Rightarrow)\s*[−-]?\s*$/);
+      if (arrow) {
+        const left = s.slice(0, i - arrow[0].length).split('$').pop();
+        const algebra = /[A-Za-z]|\\d?frac/.test(left.replace(/\\[a-zA-Z]+/g, (c) => (/frac/.test(c) ? c : ' ')));
+        if (algebra && !/(?:^|[^A-Za-z\\])[A-Za-z]\s*$/.test(left) && !/^\s*(?:[+\-−×÷*\/(^]|\\(?:times|cdot|div))/.test(after)) t.result = true;
+      }
       Object.assign(t, role(s, t));
       out.push(t);
     }
@@ -155,7 +162,17 @@
         if (!order.includes(key)) order.push(key);
       });
     });
-    return { order: order, kinds: kinds, data: data, coefs: coefs, subs: subs, pairs: pairs, signs: signs, monos: monos, fvals: fvals };
+    // f(−2) กับ x = −2 คือจุดเดียวกัน ให้เป็นต้นทางเดียว ระบายทั้งคู่ในโจทย์
+    const alias = new Map();
+    kinds.forEach((m, v) => {
+      const named = [...m.keys()].filter((k) => k[0] === 'P' && k !== 'P:');
+      if (!m.has('P:') || named.length !== 1) return;
+      alias.set(v + '|P:', v + '|' + named[0]);
+      m.delete('P:');
+      const at = order.indexOf(v + '|P:');
+      if (at >= 0) order.splice(at, 1);
+    });
+    return { alias: alias, order: order, kinds: kinds, data: data, coefs: coefs, subs: subs, pairs: pairs, signs: signs, monos: monos, fvals: fvals };
   }
 
   /* เลขในเฉลยตัวนี้มาจากต้นทางไหนของโจทย์ (null = ไม่มี หรือบอกไม่ได้แน่ชัด) */
@@ -251,7 +268,7 @@
         if (t.label || t.percent) return null;
         if (t.sub) return idx.has(t.v) ? { t: t, c: idxColor(t.v) } : null;
         if (within(runs, t.s)) return usedData && g.data.has(t.v) ? { t: t, c: DATA } : null;
-        const key = t.v + '|' + sourceKind(t);
+        const own = t.v + '|' + sourceKind(t), key = g.alias.get(own) || own;
         return used.has(key) ? { t: t, c: color.get(key) } : null;
       }).filter(Boolean);
       pros.push(wrap(p, picks));
