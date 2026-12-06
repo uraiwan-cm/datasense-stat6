@@ -374,3 +374,29 @@ html.presenting .au-note { display: none !important; }
   body[data-page="lesson"] .toc { flex-wrap: nowrap; overflow-x: auto; padding: 12px 0 6px; scrollbar-width: thin; }
   body[data-page="lesson"] .toc a { flex: none; min-height: 44px; }
 }
+
+/* ===== แบ่งคาบเป็น 4 ช่วง (js/lesson.js stages) ===== */
+.stages ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 18px 0 0; list-style: none; }
+.stages button { width: 100%; min-height: 64px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 16px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; cursor: pointer; position: relative; }
+.stages button:hover { border-color: var(--pink); }
+.stages .stg-ic { font-size: 1.35rem; line-height: 1.2; }
+.stages .stg-n { font-size: .7rem; color: var(--muted); }
+.stages .stg-t { font: 600 .85rem var(--font-head); line-height: 1.3; text-align: center; }
+.stages button.on { background: var(--grad); border-color: transparent; color: #fff; }
+.stages button.on .stg-n { color: rgba(255, 255, 255, .85); }
+.stages button.seen::after { content: "✓"; position: absolute; top: 4px; right: 8px; font-size: .75rem; color: #10b981; font-weight: 700; }
+.stg-hint { margin: 12px 0 0; color: var(--muted); }
+.stg-all-row { margin: 6px 0 0; text-align: right; }
+.stage-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 24px; }
+.stage-foot .btn { min-height: 48px; }
+.stage-foot .btn:only-child { margin-left: auto; }
+html:not(.presenting) #lesson-root.staged:not(.stg-all) [data-stage]:not(.stg-on) { display: none; }
+#lesson-root.stg-all .stages, #lesson-root.stg-all .stg-hint, #lesson-root.stg-all .stage-foot { display: none; }
+#lesson-root.stg-all .stg-all-row { margin-top: 14px; }
+html.presenting .stages, html.presenting .stg-hint, html.presenting .stg-all-row, html.presenting .stage-foot { display: none; }
+@media (max-width: 520px) { .stages .stg-t { font-size: .78rem; } .stage-foot .btn { flex: 1; padding-inline: 10px; } .stage-foot .btn:only-child { margin-left: 0; } }
+@media print {
+  #lesson-root.staged [data-stage]:not(.lesson-nav):not(.stage-foot) { display: block !important; }
+  #lesson-root.staged .lesson-nav[data-stage] { display: flex !important; }
+  .stages, .stg-hint, .stg-all-row, .stage-foot { display: none !important; }
+}

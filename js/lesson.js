@@ -342,15 +342,13 @@
     parts.push('<div class="lesson-nav reveal">' + navBtn(prev, -1) +
       '<button class="btn btn-primary done-btn" type="button" id="done-btn"></button>' + navBtn(next, 1) + '</div>');
 
-    const toc0 = [['sec-obj', 'จุดประสงค์'], ['sec-warm', 'ชวนคิด'], ['sec-concept', 'เนื้อหา'], ['sec-ex', 'ตัวอย่าง'], ['sec-prac', 'ลองทำเอง'], ['sec-drill', 'ฝึกเพิ่ม'], ['sec-sum', 'สรุป'], ['sec-quiz', 'เช็กความเข้าใจ']];
-    const toc = toc0.filter((t) => t[0] !== 'sec-drill' || (window.Drills && window.Drills.BY_LESSON[no]));
     const root = document.getElementById('lesson-root');
     document.title = DS.chLabel(data, L.chapter) + ' คาบที่ ' + L.period + ' ' + DS.plainTitle(L.title) + ' | ' + data.meta.siteName;
     root.innerHTML =
       '<div class="lesson-hero" data-emoji="' + L.emoji + '"><div class="container">' +
       '<div class="crumbs"><a href="../index.html">หน้าแรก</a> › <a href="../index.html?ch=' + L.chapter + '#path">' + DS.chLabel(data, L.chapter) + ' ' + esc(chapter.title) + '</a> › คาบที่ ' + L.period + '</div>' +
       '<span class="chip-no">' + DS.chLabel(data, L.chapter) + ' · คาบที่ ' + L.period + ' จาก ' + siblings.length + '</span><h1>' + DS.fmtTitle(L.title) + '</h1><p>' + esc(L.intro || L.goal) + '</p></div></div>' +
-      '<div class="container"><nav class="toc" aria-label="สารบัญบทเรียน">' + toc.map((t) => '<a href="#' + t[0] + '">' + t[1] + '</a>').join('') + '</nav>' +
+      '<div class="container"><div id="stages-host"></div>' +
       '<div class="lesson-body">' + parts.join('') + '</div></div>';
   }
 
@@ -528,6 +526,87 @@
     }
   }
 
+  /* ---------- แบ่งคาบเป็น 4 ช่วง ----------
+     ทุกส่วนยังอยู่ในหน้าเหมือนเดิม (โหมดนำเสนอ พิมพ์ ลิงก์ #sec-… ใช้ได้) แต่แสดงทีละช่วง
+     ปุ่ม "ดูทั้งหมดในหน้าเดียว" กลับไปแบบเดิม ตรวจด้วย node tools/verify-stages.js */
+  const STAGES = [
+    { icon: '🌱', name: 'เตรียมตัว', secs: ['sec-obj', 'sec-warm'], hint: 'อ่านเป้าหมายของคาบ แล้วลองคิดคำถามชวนคิดก่อน ยังไม่ต้องตอบถูกก็ได้' },
+    { icon: '📖', name: 'เรียนรู้', secs: ['sec-concept', 'sec-ex'], hint: 'อ่านเนื้อหา แล้วดูตัวอย่างทีละข้อ ลองคิดเองก่อนกดดูเฉลย' },
+    { icon: '✏️', name: 'ลงมือทำ', secs: ['sec-prac', 'sec-drill'], hint: 'ลองทำเองก่อน แล้วฝึกเพิ่มจากโจทย์สุ่มได้ไม่จำกัด' },
+    { icon: '🏁', name: 'สรุปและเช็ก', secs: ['sec-sum', 'sec-quiz'], hint: 'สรุปสิ่งที่ได้เรียน แล้วเช็กความเข้าใจ ก่อนกดว่าเรียนจบคาบ' }
+  ];
+  function stages() {
+    const host = document.getElementById('stages-host'), root = document.getElementById('lesson-root'), body = root && root.querySelector('.lesson-body');
+    if (!host || !body) return;
+    const S = DS.Store, seen = new Set();
+    const stageOf = (id) => STAGES.findIndex((s) => s.secs.includes(id));
+    STAGES.forEach((s, i) => s.secs.forEach((id) => { const el = document.getElementById(id); if (el) el.dataset.stage = i; }));
+    const nav = body.querySelector('.lesson-nav');
+    if (nav) nav.dataset.stage = STAGES.length - 1;
+    // ปุ่มย้อนกลับ/ไปต่อท้ายแต่ละช่วง (ช่วงสุดท้ายใช้ปุ่มของคาบเดิม)
+    STAGES.forEach((s, i) => {
+      if (i === STAGES.length - 1) return;
+      const last = s.secs.map((id) => document.getElementById(id)).filter(Boolean).pop();
+      if (!last) return;
+      const foot = document.createElement('div');
+      foot.className = 'stage-foot'; foot.dataset.stage = i;
+      foot.innerHTML = (i ? '<button class="btn btn-ghost" type="button" data-go="' + (i - 1) + '">← ' + STAGES[i - 1].name + '</button>' : '<span></span>') +
+        '<button class="btn btn-primary" type="button" data-go="' + (i + 1) + '">' + STAGES[i + 1].name + ' ' + STAGES[i + 1].icon + ' ➜</button>';
+      last.after(foot);
+    });
+    host.innerHTML = '<nav class="stages" aria-label="ขั้นตอนของคาบนี้"><ol>' + STAGES.map((s, i) =>
+      '<li><button type="button" data-go="' + i + '"><span class="stg-ic" aria-hidden="true">' + s.icon + '</span><span class="stg-n">ช่วงที่ ' + (i + 1) + '</span><span class="stg-t">' + s.name + '</span></button></li>').join('') + '</ol></nav>' +
+      '<p class="stg-hint" id="stg-hint" aria-live="polite"></p>' +
+      '<div class="stg-all-row"><button class="btn btn-ghost btn-sm" type="button" id="stg-all" aria-pressed="false"></button></div>';
+    root.classList.add('staged');
+    let cur = 0;
+    const paintAll = () => {
+      const all = root.classList.contains('stg-all'), b = document.getElementById('stg-all');
+      b.setAttribute('aria-pressed', String(all));
+      b.textContent = all ? '📑 แบ่งเป็น 4 ช่วง' : '📄 ดูทั้งหมดในหน้าเดียว';
+    };
+    const paint = () => {
+      body.querySelectorAll('[data-stage]').forEach((el) => el.classList.toggle('stg-on', Number(el.dataset.stage) === cur));
+      host.querySelectorAll('.stages button').forEach((b, i) => {
+        b.classList.toggle('on', i === cur); b.classList.toggle('seen', seen.has(i) && i !== cur);
+        if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      document.getElementById('stg-hint').textContent = 'ช่วงที่ ' + (cur + 1) + ' จาก ' + STAGES.length + ' · ' + STAGES[cur].hint;
+    };
+    function go(i, how) {
+      if (i < 0 || i >= STAGES.length) return;
+      seen.add(cur); cur = i; seen.add(i);
+      paint();
+      DS.observeReveal(root);
+      if (how === 'user') {
+        const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        host.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        const h2 = body.querySelector('[data-stage="' + i + '"] h2');
+        if (h2) { h2.tabIndex = -1; h2.focus({ preventScroll: true }); }
+      }
+    }
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-go]');
+      if (b && root.contains(b)) go(Number(b.dataset.go), 'user');
+    });
+    document.getElementById('stg-all').addEventListener('click', () => {
+      root.classList.toggle('stg-all'); S.set('lessonAll', root.classList.contains('stg-all')); paintAll();
+    });
+    // ลิงก์ตรงไปส่วนใดส่วนหนึ่ง เช่น จากหน้าทบทวนข้อที่เคยผิด (#sec-quiz)
+    const jump = () => {
+      const id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id), st = el ? stageOf(id) : -1;
+      if (st < 0) return;
+      go(st);
+      requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+    };
+    if (S.get('lessonAll', false)) root.classList.add('stg-all');
+    paintAll();
+    seen.add(0);
+    paint();
+    jump();
+    window.addEventListener('hashchange', jump);
+  }
+
   function wireBox() {
     const bin = document.getElementById('bx-in');
     if (!bin) return;
@@ -558,6 +637,7 @@
     wire(data, L);
     wireBox();
     DS.renderMath(document.getElementById('lesson-root'));
+    stages();
     DS.observeReveal(document.getElementById('lesson-root'));
   });
 })();
