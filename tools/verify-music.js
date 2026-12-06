@@ -14,5 +14,14 @@ const at = (s) => M.pick(D.upcoming(Date.parse(s + 'T00:00:00Z')), 7).key;
 [['2026-11-29', 'warm'], ['2026-12-14', 'garden'], ['2026-12-24', 'newyear'], ['2027-01-01', 'newyear'], ['2027-01-05', 'children'], ['2027-01-12', 'warm'],
  ['2027-02-10', 'love'], ['2027-03-14', 'pi'], ['2027-03-15', 'garden'], ['2027-04-15', 'songkran'], ['2027-08-06', 'warm']]
   .forEach((c) => ok(at(c[0]) === c[1], c[0] + ' ได้ ' + at(c[0]) + ' ควรเป็น ' + c[1]));
+// เพลงที่เป็นไฟล์: ต้องมีไฟล์จริง เป็น mp3 และมีตัวเลือก auto ตัวแรก
+const fs = require('fs'), path = require('path');
+ok(M.TRACKS[0].key === 'auto' && M.TRACKS.length === 3, 'ตัวเลือกเพลง: auto + 2 ไฟล์');
+M.TRACKS.slice(1).forEach((t) => {
+  const p = path.join(__dirname, '..', t.file);
+  ok(t.icon && t.name && fs.existsSync(p), t.key + ' ไม่มีไฟล์ ' + t.file);
+  if (fs.existsSync(p)) { const b = fs.readFileSync(p); ok(b.length > 100000 && b.length < 6000000, t.key + ' ขนาดไฟล์ ' + b.length); ok(b.slice(0, 3).toString() === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0), t.key + ' ไม่ใช่ไฟล์ mp3'); }
+});
+ok(new Set(M.TRACKS.map((t) => t.key)).size === 3, 'รหัสเพลงซ้ำ');
 console.log('ตรวจ ' + n + ' รายการ, ผิด ' + bad);
 process.exit(bad ? 1 : 0);

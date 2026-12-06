@@ -25,5 +25,5 @@
   .ws-page.ws-flow { width: auto; max-width: none; height: auto; min-height: 0; overflow: visible; padding: 0; }
   .ws-page.ws-flow.key { break-before: page; page-break-before: always; }
   .wq, .wa-goal, .ws-head { break-inside: avoid; page-break-inside: avoid; }
-  .page-hero, .pet, .music-btn, .fx-snow { display: none !important; }
+  .page-hero, .pet, .music-btn, .music-box, .fx-snow { display: none !important; }
 }
