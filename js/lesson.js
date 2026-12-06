@@ -321,7 +321,8 @@
     const prev = siblings[idx - 1], next = siblings[idx + 1];
     const chapter = DS.chapterInfo(data, L.chapter);
     const parts = [];
-    parts.push(sec('sec-obj', 1, 'จุดประสงค์การเรียนรู้', '<ul class="objectives">' + L.objectives.map((o) => '<li>' + esc(o) + '</li>').join('') + '</ul>'));
+    const opener = L.opener ? '<div class="opener"><b class="op-t"><span aria-hidden="true">🌍</span> สถานการณ์จริง</b><p>' + esc(L.opener.s) + '</p><p class="op-q">' + esc(L.opener.q) + '</p></div>' : '';
+    parts.push(sec('sec-obj', 1, 'จุดประสงค์การเรียนรู้', opener + '<ul class="objectives">' + L.objectives.map((o) => '<li>' + esc(o) + '</li>').join('') + '</ul>'));
     parts.push(sec('sec-warm', 2, 'ชวนคิดก่อนเรียน',
       '<div class="callout think"><span class="ic" aria-hidden="true">🤔</span><div><p>' + esc(L.warmup.text) + '</p>' +
       (L.warmup.data ? '<p><span class="databox">' + L.warmup.data.join(', ') + '</span></p>' : '') + '<ol>' + L.warmup.questions.map((q) => '<li>' + esc(q) + '</li>').join('') + '</ol></div></div>' +

@@ -400,3 +400,10 @@ html.presenting .stages, html.presenting .stg-hint, html.presenting .stg-all-row
   #lesson-root.staged .lesson-nav[data-stage] { display: flex !important; }
   .stages, .stg-hint, .stg-all-row, .stage-foot { display: none !important; }
 }
+
+/* ===== สถานการณ์จริงเปิดคาบ (js/lesson.js) ===== */
+.opener { margin: 0 0 18px; padding: 14px 18px; border-radius: 16px; background: var(--grad-soft); border: 1px solid var(--border); border-left: 5px solid var(--pink); }
+.opener .op-t { display: block; font: 600 .95rem var(--font-head); margin-bottom: 6px; }
+.opener p { margin: 0 0 6px; }
+.opener .op-q { margin: 8px 0 0; font-weight: 600; }
+html.presenting .opener { font-size: 1.1em; }
