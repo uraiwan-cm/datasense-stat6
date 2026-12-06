@@ -61,7 +61,9 @@
       t.label = (/[A-Za-zΑ-ωก-ฮ]\.$/.test(before)) ||                      // ม.6 · พ.ศ.
         (/[A-Za-zΑ-ω]$/.test(before) && !cmd) ||                            // PM2 · x2
         /\\[dt]?frac$/.test(before) ||
-        /(?:ขั้น|ข้อ|คาบ|บท|ห้อง|ชุด)(?:ที่)?\s*$/.test(before) || /ม\.\s*\d\/$/.test(before);
+        /(?:ขั้น|ข้อ|คาบ|บท|ห้อง|ชุด)(?:ที่)?\s*$/.test(before) || /ม\.\s*\d\/$/.test(before) ||
+        /ตัวที่\s*$/.test(before) ||                                          // ตัวที่ 7 = ลำดับของข้อมูล
+        (/ทศนิยม\s*$/.test(before) && /^\s*ตำแหน่ง/.test(after));             // ทศนิยม 2 ตำแหน่ง
       // ดัชนีหรือเลขชี้กำลังที่เป็นเลขตัวเดียว (มีเครื่องหมายลบนำได้)
       const sc = before.match(/([_^])(\{\s*[−-]?\s*)?$/);
       t.sub = /_\{?$/.test(before) && (/_$/.test(before) || after[0] === '}');
@@ -241,7 +243,7 @@
     return s;
   }
 
-  const flat = (d) => (!d ? [] : Array.isArray(d) ? [].concat(...d.map(flat)) : typeof d === 'object' ? flat(Object.values(d)) : [Number(d)].filter((x) => !isNaN(x)));
+  const flat = (d) => (d === null || d === undefined || d === '' ? [] : Array.isArray(d) ? [].concat(...d.map(flat)) : typeof d === 'object' ? flat(Object.values(d)) : [Number(d)].filter((x) => !isNaN(x)));
 
   /* problems: ข้อความโจทย์ (หนึ่งหรือหลายข้อความ) · solutions: ข้อความเฉลย · data: ชุดข้อมูลของข้อนั้น
      คืน { problems, solutions, usedData, count } */
