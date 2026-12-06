@@ -180,7 +180,7 @@
           '<p>เรียน' + esc(m.subject) + ' ' + termsOf(data).map((t) => t.title + ' ' + t.topic).join(' · ') + ' ทีละคาบ ด้วยตัวอย่างที่อธิบายขั้นตอนและเหตุผล มีแบบฝึกหัดให้ลองทำพร้อมเฉลยทันที และเครื่องมือให้ลองใส่ข้อมูลของตัวเอง เหมือนมีครูนั่งอยู่ข้าง ๆ</p></div>' +
         '<div><h4>ผู้จัดทำ</h4><ul><li>' + esc(m.teacher || 'ครูผู้สอนรายวิชาคณิตศาสตร์') + '</li>' +
           (m.school ? '<li>' + esc(m.school) + '</li>' : '') + (m.contact ? '<li>' + esc(m.contact) + '</li>' : '') + '</ul></div>' +
-        '<div><h4>ลิงก์</h4><ul><li><a href="' + BASE + 'index.html#path">บทเรียน</a></li><li><a href="' + BASE + 'index.html#faq">คำถามที่พบบ่อย</a></li><li><a href="' + BASE + 'tools/index.html">เครื่องมือช่วยคิด</a></li><li><a href="' + BASE + 'group.html">ใบกิจกรรมกลุ่ม</a></li><li><a href="' + BASE + 'classdata.html">ข้อมูลของห้องเรา</a></li><li><a href="' + BASE + 'leaderboard.html">ตารางคะแนนประจำสัปดาห์</a></li><li><a href="' + BASE + 'detective.html">ภารกิจนักสืบข้อมูล</a></li><li><a href="' + BASE + 'formula.html">สรุปสูตร</a></li><li><a href="' + BASE + 'worksheet.html">ใบงานพิมพ์ได้</a></li><li><a href="' + BASE + 'daily.html">ภารกิจประจำวัน</a></li><li><a href="' + BASE + 'review.html">ทบทวนข้อที่ผิดบ่อย</a></li><li><a href="' + BASE + 'assessment.html">ทดสอบ/ประเมิน</a></li><li><a href="' + BASE + 'teacher.html">สำหรับครู</a></li><li><a href="' + BASE + 'privacy.html">นโยบายความเป็นส่วนตัว</a></li></ul></div>' +
+        '<div><h4>ลิงก์</h4><ul><li><a href="' + BASE + 'index.html#path">บทเรียน</a></li><li><a href="' + BASE + 'index.html#faq">คำถามที่พบบ่อย</a></li><li><a href="' + BASE + 'tools/index.html">เครื่องมือช่วยคิด</a></li><li><a href="' + BASE + 'group.html">ใบกิจกรรมกลุ่ม</a></li><li><a href="' + BASE + 'classdata.html">ข้อมูลของห้องเรา</a></li><li><a href="' + BASE + 'leaderboard.html">ตารางคะแนนประจำสัปดาห์</a></li><li><a href="' + BASE + 'detective.html">ภารกิจนักสืบข้อมูล</a></li><li><a href="' + BASE + 'formula.html">สรุปสูตร</a></li><li><a href="' + BASE + 'worksheet.html">ใบงานพิมพ์ได้</a></li><li><a href="' + BASE + 'daily.html">ภารกิจประจำวัน</a></li><li><a href="' + BASE + 'week.html">สรุปประจำสัปดาห์</a></li><li><a href="' + BASE + 'review.html">ทบทวนข้อที่ผิดบ่อย</a></li><li><a href="' + BASE + 'assessment.html">ทดสอบ/ประเมิน</a></li><li><a href="' + BASE + 'teacher.html">สำหรับครู</a></li><li><a href="' + BASE + 'privacy.html">นโยบายความเป็นส่วนตัว</a></li></ul></div>' +
       '</div><small>© ' + new Date().getFullYear() + ' ' + esc(m.siteName) + ' — ใช้เพื่อการศึกษา</small></div>';
   }
 
@@ -414,6 +414,8 @@
       document.dispatchEvent(new CustomEvent('ds:ready', { detail: data }));
       // ปุ่มเพลงอยู่ทุกหน้า (หน้าแรกโหลดเองใน index.html) ยกเว้นหน้าของครู
       if (!window.DSMusic && document.body.dataset.page !== 'teacher' && !document.querySelector('script[src$="js/music.js"]')) loadScript(BASE + 'js/music.js').catch(() => {});
+      // จดข้อที่ตอบและคาบที่จบรายวัน ไว้ทำสรุปประจำสัปดาห์ (week.html)
+      if (!window.Week && document.body.dataset.page !== 'teacher' && !document.querySelector('script[src$="js/week.js"]')) loadScript(BASE + 'js/week.js').catch(() => {});
       observeReveal();
     }).catch((err) => {
       const host = document.querySelector('main') || document.body;

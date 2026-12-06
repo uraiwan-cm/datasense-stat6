@@ -90,7 +90,7 @@
   window.DSAvatar = { html: avatarHtml, picker: pickerHtml, wire: wirePicker, picked: pickedAvatar, random: randomAvatar, valid: (c) => !!parseAvatar(c), special: usesSpecial };
   // ข้อมูลของ "คน" (สลับตามผู้ใช้) — ค่าของเครื่อง เช่น โหมดมืด ไม่อยู่ในนี้
   const USER_KEYS = ['progress', 'drills', 'misses', 'confused', 'badges', 'goalDone', 'lastLevel', 'weekBase', 'board', 'boardSent',
-    'acts', 'classdata', 'clsDone', 'detective', 'surveys', 'tests', 'tools', 'student', 'uid', 'anonUid', 'lastLesson', 'daily'];
+    'acts', 'classdata', 'clsDone', 'detective', 'surveys', 'tests', 'tools', 'student', 'uid', 'anonUid', 'lastLesson', 'daily', 'weeklog', 'weekGoal'];
   const GATED = !!document.body.dataset.lesson || /\/(test|survey)\.html$/.test(location.pathname);
 
   const session = () => { const a = S.get('auth', null); return a && a.exp > Date.now() && S.get('owner', null) === a.uid ? a : null; };

@@ -77,6 +77,10 @@
     return { day: win.day, ids: win.ids || [], ok: same ? Object.assign({}, lose.ok, win.ok) : Object.assign({}, win.ok), days: days,
       best: Math.max(num(a.best), num(b.best), longest), seen: each(a.seen, b.seen, (x, y) => (String(y) > String(x) ? y : x)) };
   }
+  // สรุปรายสัปดาห์: รวมรายวัน เอาค่ามากสุดของจำนวนครั้ง และรวมรายการคาบที่จบ (ลำดับไม่มีผล รวมซ้ำได้)
+  const weeklog = (a, b) => each(a, b, (x, y) => ({ q: max(x.q, y.q), ok: Math.min(max(x.q, y.q), max(x.ok, y.ok)), done: Array.from(new Set([].concat(x.done || [], y.done || []))).sort((m, n) => m - n) }));
+  // เป้าหมายประจำสัปดาห์: ตั้งล่าสุดชนะ
+  const weekGoal = (a, b) => (!a || !b ? a || b : num(b.t) > num(a.t) ? b : a);
   function byId(a, b) {
     const m = new Map();
     [].concat(a || [], b || []).forEach((r) => { if (r && r.id && !m.has(r.id)) m.set(r.id, r); });
@@ -123,6 +127,8 @@
     set('board', board(a.board, b.board));
     set('daily', daily(a.daily, b.daily));
     set('weekBase', weekBase(a, b));
+    if (a.weeklog || b.weeklog) set('weeklog', weeklog(a.weeklog, b.weeklog));
+    set('weekGoal', weekGoal(a.weekGoal, b.weekGoal));
     if (a.clsDone || b.clsDone) set('clsDone', true);
     return out;
   }
@@ -134,7 +140,7 @@
   /* ================= ฝั่งเบราว์เซอร์ ================= */
   const DS = root.DS, S = DS.Store, CFG = root.DS_CONFIG || {};
   const TIME_ONLY_EVERY = 5 * 60000;
-  const PLAIN = ['acts', 'progress', 'drills', 'misses', 'badges', 'detective', 'tools', 'tests', 'lastLevel', 'board', 'weekBase', 'daily'];
+  const PLAIN = ['acts', 'progress', 'drills', 'misses', 'badges', 'detective', 'tools', 'tests', 'lastLevel', 'board', 'weekBase', 'daily', 'weeklog', 'weekGoal'];
   const session = () => (root.DSAuth && root.DSAuth.enabled ? root.DSAuth.session() : null);
   const capable = () => { const a = session(); return a && a.sync === 1 ? a : null; };
   const ss = {

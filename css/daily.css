@@ -36,3 +36,14 @@
 .rv-pill { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: var(--grad); color: #fff; font: 600 .78rem var(--font-head); vertical-align: middle; white-space: nowrap; }
 .rv-pill[hidden] { display: none; }
 .daily-strip.rv-strip { margin-top: -6px; }
+
+/* สรุปประจำสัปดาห์ (week.html) */
+.wk-head { margin-bottom: 16px; }
+.wk-head h2 { margin-top: 0; }
+.wk-days li.today { outline: 2px solid var(--accent, #7c5cff); outline-offset: 2px; border-radius: 12px; }
+.wk-note { margin: 10px 0; font-weight: 600; }
+.wk-goal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wk-goal .is-on { background: var(--grad); color: #fff; border-color: transparent; }
+.wk-tiles { margin: 16px 0; }
+.wk-tiles .stat-tile small { display: block; }
+.wk-badge { display: inline-block; margin: 2px 6px 2px 0; padding: 2px 12px; border-radius: 999px; border: 1px solid var(--border); }
