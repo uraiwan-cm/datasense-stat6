@@ -31,3 +31,8 @@
 .dy-week .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .dy-week li { position: relative; }
 .daily-strip .ds-text > b { display: block; }
+
+/* ข้อค้างทบทวน: ตัวเลขบนการ์ดทางเข้า (หน้าแรก) */
+.rv-pill { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: var(--grad); color: #fff; font: 600 .78rem var(--font-head); vertical-align: middle; white-space: nowrap; }
+.rv-pill[hidden] { display: none; }
+.daily-strip.rv-strip { margin-top: -6px; }

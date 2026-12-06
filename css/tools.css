@@ -169,3 +169,10 @@ table.lb .you { background: #2563eb; color: #fff; border-radius: 99px; padding: 
 .rv-sums { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
 .rv-sum h3 { font-size: 1.02rem; margin: 0 0 6px; } .rv-sum ul { margin: 0; padding-left: 1.1em; font-size: .93rem; }
 @media print { .rv-card, .rv-weak, #rv-left, .rv-sec:not(:last-child) { display: none !important; } .rv-sum { break-inside: avoid; box-shadow: none; border: 1px solid #999; } }
+
+/* ทบทวนทีละข้อ (review.html) */
+.rv-focus { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+#rv-focusbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#rv-focusbar[hidden], #rv-start[hidden] { display: none; }
+#rv-focusbar .rv-pos { color: var(--muted); margin-right: 6px; }
+.rv-card.rv-off { display: none !important; }

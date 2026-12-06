@@ -72,21 +72,39 @@
     card.querySelector('[data-a="chk"]').addEventListener('click', check);
     const t = card.querySelector('input[type=text]'); if (t) t.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
   }
+  /* ---------- โหมดทบทวนต่อเนื่อง: โชว์ทีละข้อ เคลียร์แล้วขึ้นข้อถัดไป ---------- */
+  const focus = { on: false, cur: 0, total: 0 };
+  function syncFocus() {
+    const cards = Array.from(document.querySelectorAll('.rv-card')), bar = document.getElementById('rv-focusbar');
+    if (!bar) return;
+    bar.hidden = !focus.on;
+    document.getElementById('rv-start').hidden = focus.on || cards.length < 2;
+    cards.forEach((c) => c.classList.remove('rv-off'));
+    if (!focus.on) return;
+    if (!cards.length) { focus.on = false; bar.hidden = true; return; }
+    focus.cur = focus.cur % cards.length;
+    cards.forEach((c, i) => c.classList.toggle('rv-off', i !== focus.cur));
+    const done = focus.total - cards.length;
+    bar.querySelector('.rv-pos').innerHTML = 'ทีละข้อ · เคลียร์แล้ว <b>' + done + '</b> จาก ' + focus.total + ' ข้อ';
+    bar.querySelector('[data-f="skip"]').hidden = cards.length < 2;
+  }
   function left() {
     const n = document.querySelectorAll('.rv-card').length, el = document.getElementById('rv-left');
     if (el) el.innerHTML = n ? 'เหลือ <b>' + n + '</b> ข้อที่ต้องทบทวน' : '🎉 เคลียร์ครบทุกข้อแล้ว เก่งมาก!';
+    syncFocus();
   }
 
   document.addEventListener('ds:ready', (e) => {
     const data = e.detail, ready = data.lessons.filter((l) => l.status === 'ready'), misses = S.get('misses', {});
-    const find = (id) => { for (const l of ready) { const p = (l.practice || []).find((x) => x.id === id); if (p) return { item: p, kind: 'practice', no: l.no }; const q = (l.quiz || []).find((x) => x.id === id); if (q) return { item: q, kind: 'quiz', no: l.no }; } return null; };
-    const open = Object.keys(misses).filter((id) => !misses[id].cleared).map((id) => Object.assign({ id }, find(id), { miss: misses[id] })).filter((x) => x.item)
-      .sort((a, b) => (b.miss.n - a.miss.n) || (b.miss.t || 0) - (a.miss.t || 0));
+    const open = window.Misses.open(data, misses);
     const types = (S.get('drills', {}) || {}).types || {};
     const weak = Object.keys(types).filter((k) => types[k].t >= 2 && types[k].c / types[k].t < 0.7).sort((a, b) => types[a].c / types[a].t - types[b].c / types[b].t);
 
     let html = '<section class="card rv-sec"><h2>📌 ข้อที่ควรทบทวน</h2>';
-    html += open.length ? '<p id="rv-left" aria-live="polite"></p>' + open.map((x) => missCard(x.item, x.kind, x.no, x.miss)).join('') :
+    html += open.length ? '<p id="rv-left" aria-live="polite"></p>' +
+      '<div class="rv-focus no-print"><button class="btn btn-primary btn-sm" type="button" id="rv-start"' + (open.length < 2 ? ' hidden' : '') + '>▶️ ทบทวนทีละข้อ</button>' +
+      '<div id="rv-focusbar" hidden><span class="rv-pos" aria-live="polite"></span><button class="btn btn-ghost btn-sm" type="button" data-f="skip">ข้ามไปข้อถัดไป</button><button class="btn btn-ghost btn-sm" type="button" data-f="all">แสดงทั้งหมด</button></div></div>' +
+      open.map((x) => missCard(x.item, x.kind, x.no, x.miss)).join('') :
       '<p class="rv-empty">ยังไม่มีข้อที่ต้องทบทวน 🎉 ข้อที่ตอบผิดในคาบเรียนจะมาอยู่ที่นี่ให้ลองใหม่ (ข้อมูลนี้เก็บไว้ในเครื่องที่ใช้เรียนเท่านั้น)</p>';
     html += '</section>';
     html += '<section class="card rv-sec"><h2>⚡ เรื่องที่ยังอ่อนในโจทย์ฝึกสุ่ม</h2>';
@@ -99,6 +117,12 @@
       ready.map((l) => '<article class="card rv-sum"><h3><a href="lessons/lesson-' + pad(l.no) + '.html">' + esc(DS.lessonName(data, l.no)) + '</a> ' + DS.fmtTitle(l.title) + '</h3><ul>' + l.summary.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul></article>').join('') + '</div></section>';
     root.innerHTML = html;
     open.forEach((x) => { const c = root.querySelector('.rv-card[data-id="' + x.id + '"]'); if (c) wireCard(c, x.item, x.kind); });
+    const start = document.getElementById('rv-start'), bar = document.getElementById('rv-focusbar');
+    if (start) {
+      start.addEventListener('click', () => { focus.on = true; focus.cur = 0; focus.total = document.querySelectorAll('.rv-card').length; syncFocus(); const c = document.querySelector('.rv-card:not(.rv-off)'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+      bar.querySelector('[data-f="skip"]').addEventListener('click', () => { focus.cur++; syncFocus(); });
+      bar.querySelector('[data-f="all"]').addEventListener('click', () => { focus.on = false; syncFocus(); });
+    }
     left();
     DS.renderMath(root); DS.observeReveal(root);
   });
