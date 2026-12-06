@@ -1,8 +1,8 @@
 /* ==========================================================
    pet.css — น้องจุด เพื่อนเรียนมุมจอ (js/pet.js)
    ========================================================== */
-.pet { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 95; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; transition: opacity .3s, translate .3s; }
-.pet[data-page="home"] { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }   /* อยู่เหนือปุ่มเพลง */
+.pet { position: fixed; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 95; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; transition: opacity .3s, translate .3s; }
+body:has(.tts-bar) .pet { bottom: calc(138px + env(safe-area-inset-bottom, 0px)); }   /* อยู่เหนือปุ่มเพลง (ปุ่มเพลงอยู่ทุกหน้า) */
 .pet.away { opacity: 0; translate: 0 20px; visibility: hidden; }
 .pet-body { position: relative; width: 74px; height: 68px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; animation: pet-float 3.2s ease-in-out infinite alternate; }
 .pet-body svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 6px rgba(30, 58, 138, .3)); }
@@ -34,8 +34,8 @@
 @keyframes pet-jump { 0%, 100% { translate: 0 0; rotate: 0deg; } 30% { translate: 0 -34px; rotate: -14deg; } 55% { translate: 0 0; } 75% { translate: 0 -16px; rotate: 10deg; } }
 
 @media (max-width: 640px) {
-  .pet { right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
-  .pet[data-page="home"] { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  .pet { right: 8px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  body:has(.tts-bar) .pet { bottom: calc(136px + env(safe-area-inset-bottom, 0px)); }
   .pet-body { width: 56px; height: 52px; }
   .pet-bubble { max-width: min(230px, calc(100vw - 24px)); font-size: .84rem; }
   .pet-bubble.menu { max-width: min(300px, calc(100vw - 24px)); }

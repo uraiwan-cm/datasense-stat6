@@ -1,0 +1,24 @@
+/* ==========================================================
+   music.css — ปุ่มเพลงและเมนูเลือกเพลงมุมขวาล่าง (js/music.js) ทุกหน้า
+   ========================================================== */
+.music-box { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 96; display: flex; align-items: center; gap: 8px; }
+.music-next { flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--pink); background: var(--card); color: var(--text); box-shadow: var(--shadow-hover); cursor: pointer; font-size: 1.1rem; }
+.music-btn { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 18px 6px 12px; border-radius: 999px; border: 2px solid var(--pink); background: var(--card); color: var(--text); box-shadow: var(--shadow-hover); cursor: pointer; text-align: left; line-height: 1.25; }
+.music-btn .m-ic { font-size: 1.4rem; min-width: 26px; text-align: center; color: var(--pink-ink); }
+.music-btn b { display: block; font: 600 .9rem var(--font-head); }
+.music-btn small { display: block; color: var(--muted); font-size: .75rem; }
+.music-menu { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(280px, calc(100vw - 28px)); padding: 8px; border-radius: 18px; border: 2px solid var(--pink); background: var(--card); color: var(--text); box-shadow: var(--shadow-hover); }
+.music-menu[hidden] { display: none; }
+.music-menu .mm-t { display: block; padding: 4px 10px 8px; font: 600 .9rem var(--font-head); }
+.mm-i { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.mm-i:hover { background: var(--grad-soft); }
+.mm-i.cur { background: var(--grad-soft); }
+.mm-ic { flex: none; font-size: 1.3rem; width: 28px; text-align: center; }
+.mm-n { flex: 1; min-width: 0; line-height: 1.3; }
+.mm-on { flex: none; font-size: .75rem; color: var(--muted); }
+body:has(.tts-bar) .music-box { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 640px) {
+  .music-btn { padding: 0; width: 52px; height: 52px; justify-content: center; }
+  .music-btn > span:last-child { display: none; }
+}
+@media print { .music-box { display: none; } }

@@ -1,7 +1,8 @@
 /* ==========================================================
    music.js — เพลงตามเทศกาล (หน้าแรก)
    - เพลงตามเทศกาล: ทำนองสั้นแต่งขึ้นสำหรับเว็บนี้ สร้างเสียงสดด้วย Web Audio ไม่มีไฟล์
-   - เพลงที่เป็นไฟล์ (assets/music): DataSense และ Focused Flow กดปุ่มข้างปุ่มเพลงเพื่อสลับ ไฟล์ยังไม่ถูกโหลดจนกว่าจะกดเล่น
+   - เพลงที่เป็นไฟล์ (assets/music): DataSense, Focused Flow, Grace in the Details · ปุ่ม 🎶 เปิดเมนูเลือกเพลง ไฟล์ยังไม่ถูกโหลดจนกว่าจะกดเล่น
+   - ปุ่มเพลงอยู่ทุกหน้า (js/app.js โหลดไฟล์นี้) เปิดอยู่แล้วเปลี่ยนหน้า จะเล่นต่อจากตำแหน่งเดิม (ถ้าเบราว์เซอร์ไม่ให้เล่นเอง จะเล่นต่อเมื่อแตะหน้าจอครั้งแรก)
    - ปิดเสียงไว้ก่อนเสมอ ผู้ใช้กดเปิดเอง
    - ถ้ามีเทศกาลภายใน 7 วัน (จาก js/days.js) ใช้เพลงเทศกาลนั้น ไม่มีก็ใช้เพลงประจำสวน
    โน้ต: ชื่อโน้ต+ช่วงเสียง:จำนวนจังหวะ  ( - = ตัวหยุด )
@@ -72,7 +73,8 @@
   const TRACKS = [
     { key: 'auto' },
     { key: 'datasense', icon: '🎵', name: 'เพลง DataSense', file: 'assets/music/datasense.mp3' },
-    { key: 'focus', icon: '🎧', name: 'Focused Flow', file: 'assets/music/focused-flow.mp3' }
+    { key: 'focus', icon: '🎧', name: 'Focused Flow', file: 'assets/music/focused-flow.mp3' },
+    { key: 'grace', icon: '🌿', name: 'Grace in the Details', file: 'assets/music/grace-in-the-details.mp3' }
   ];
 
   if (typeof module !== 'undefined' && module.exports) { module.exports = { SONGS, BY_DAY, TRACKS, parse, pick }; return; }
@@ -122,51 +124,78 @@
   }
 
   function init() {
-    const D = root.DSDays, S = root.DS.Store;
+    if (root.DSMusic) return;
+    const D = root.DSDays, S = root.DS.Store, BASE = root.DS.BASE || '';
+    if (!document.querySelector('link[href$="css/music.css"]')) {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = BASE + 'css/music.css';
+      document.head.appendChild(l);
+    }
     const chosen = D ? pick(D.upcoming(D.today()), D.AHEAD) : { key: 'garden', event: null };
     const auto = SONGS[chosen.key];
-    let idx = Math.max(0, TRACKS.findIndex((t) => t.key === S.get('musicTrack', 'auto'))), audio = null, wantOn = false;
-    const track = () => idx ? TRACKS[idx] : { key: 'auto', icon: auto.icon, name: auto.name };
+    let idx = Math.max(0, TRACKS.findIndex((t) => t.key === S.get('musicTrack', 'auto'))), audio = null;
+    const track = (i) => { const t = TRACKS[i === undefined ? idx : i]; return t.key === 'auto' ? { key: 'auto', icon: auto.icon, name: auto.name } : t; };
     const isOn = () => !!ctx || !!audio;
     const box = document.createElement('div');
     box.className = 'music-box';
     const btn = document.createElement('button');
     btn.type = 'button'; btn.id = 'music-btn'; btn.className = 'music-btn';
-    const nxt = document.createElement('button');
-    nxt.type = 'button'; nxt.id = 'music-next'; nxt.className = 'music-next';
+    const pick_ = document.createElement('button');
+    pick_.type = 'button'; pick_.id = 'music-pick'; pick_.className = 'music-next';
+    pick_.setAttribute('aria-haspopup', 'true'); pick_.setAttribute('aria-expanded', 'false'); pick_.setAttribute('aria-controls', 'music-menu');
+    pick_.setAttribute('aria-label', 'เลือกเพลง'); pick_.title = 'เลือกเพลง';
+    pick_.innerHTML = '<span aria-hidden="true">🎶</span>';
+    const menu = document.createElement('div');
+    menu.id = 'music-menu'; menu.className = 'music-menu'; menu.hidden = true;
+    menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'เลือกเพลง');
     function paint() {
       const on = isOn(), t = track();
       btn.setAttribute('aria-pressed', String(on));
       btn.setAttribute('aria-label', (on ? 'ปิดเพลง: ' : 'เปิดเพลง: ') + t.name);
       btn.innerHTML = '<span class="m-ic" aria-hidden="true">' + (on ? '⏸️' : t.icon) + '</span><span><b>' + (on ? 'ปิดเพลง' : 'เปิดเพลง') + '</b><small>' + t.name + '</small></span>';
-      const after = TRACKS[(idx + 1) % TRACKS.length];
-      const afterName = after.key === 'auto' ? auto.name : after.name;
-      nxt.setAttribute('aria-label', 'เปลี่ยนเพลง ถัดไปคือ ' + afterName);
-      nxt.title = 'เปลี่ยนเพลง: ' + afterName;
-      nxt.innerHTML = '<span aria-hidden="true">⏭️</span>';
+      menu.innerHTML = '<b class="mm-t">เลือกเพลง</b>' + TRACKS.map((_, k) => {
+        const x = track(k), cur = k === idx;
+        return '<button type="button" class="mm-i' + (cur ? ' cur' : '') + '" data-k="' + k + '"' + (cur ? ' aria-current="true"' : '') + '><span class="mm-ic" aria-hidden="true">' + x.icon + '</span><span class="mm-n">' + x.name + '</span>' +
+          (cur ? '<span class="mm-on">' + (on ? '▶ กำลังเล่น' : '✓ เลือกอยู่') + '</span>' : '') + '</button>';
+      }).join('');
     }
-    function begin() {
-      if (!idx) { if (!play(chosen.key)) { root.DS.toast('เบราว์เซอร์นี้เล่นเสียงไม่ได้'); return false; } return true; }
-      audio = new Audio(root.DS.BASE + TRACKS[idx].file);
-      audio.loop = true; audio.volume = 0.6;
-      const p = audio.play();
-      if (p && p.catch) p.catch(() => { audio = null; root.DS.toast('เล่นเพลงไม่ได้ ลองกดอีกครั้ง'); paint(); });
+    function savePos() {
+      if (audio && audio.currentTime > 0) { const p = S.get('musicPos', {}); p[TRACKS[idx].key] = Math.round(audio.currentTime * 10) / 10; S.set('musicPos', p); }
+    }
+    function begin(resume) {
+      if (!idx) { if (!play(chosen.key)) { root.DS.toast('เบราว์เซอร์นี้เล่นเสียงไม่ได้'); return false; } S.set('musicOn', true); return true; }
+      const a = new Audio(BASE + TRACKS[idx].file), pos = resume ? Number((S.get('musicPos', {}) || {})[TRACKS[idx].key]) || 0 : 0;
+      audio = a; a.loop = true; a.volume = 0.6;
+      if (pos) a.addEventListener('loadedmetadata', () => { if (isFinite(a.duration) && pos < a.duration - 1) a.currentTime = pos; }, { once: true });
+      let last = 0;
+      a.addEventListener('timeupdate', () => { if (a === audio && (a.currentTime - last > 2 || a.currentTime < last)) { last = a.currentTime; savePos(); } });
+      const p = a.play();
+      if (p && p.catch) p.catch(() => { if (audio === a) audio = null; paint(); if (!resume) root.DS.toast('เล่นเพลงไม่ได้ ลองกดอีกครั้ง'); });
+      S.set('musicOn', true);
       return true;
     }
     function end() {
+      savePos();
       stop();
-      if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); audio = null; }
+      if (audio) { const a = audio; audio = null; a.pause(); a.removeAttribute('src'); a.load(); }
     }
-    btn.addEventListener('click', () => { if (isOn()) end(); else begin(); paint(); });
-    nxt.addEventListener('click', () => {
-      const was = isOn();
-      end();
-      idx = (idx + 1) % TRACKS.length;
-      S.set('musicTrack', TRACKS[idx].key);
-      if (was) begin();
-      paint();
-      root.DS.toast('เพลง: ' + track().name);
+    const closeMenu = () => { menu.hidden = true; pick_.setAttribute('aria-expanded', 'false'); };
+    btn.addEventListener('click', () => { closeMenu(); if (isOn()) { end(); S.set('musicOn', false); } else begin(true); paint(); });
+    pick_.addEventListener('click', () => {
+      menu.hidden = !menu.hidden; pick_.setAttribute('aria-expanded', String(!menu.hidden));
+      if (!menu.hidden) { paint(); const c = menu.querySelector('.cur'); if (c) c.focus(); }
     });
+    menu.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-k]');
+      if (!b) return;
+      end();
+      idx = Number(b.dataset.k);
+      S.set('musicTrack', TRACKS[idx].key);
+      begin(false);
+      closeMenu(); paint(); pick_.focus();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); pick_.focus(); } });
+    document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !box.contains(e.target)) closeMenu(); });
     // สลับไปแท็บอื่น = พักเพลง กลับมาแล้วเล่นต่อ
     document.addEventListener('visibilitychange', () => {
       if (ctx) document.hidden ? ctx.suspend() : ctx.resume();
@@ -174,10 +203,25 @@
     });
     window.addEventListener('pagehide', () => { end(); paint(); });
     paint();
-    box.appendChild(nxt); box.appendChild(btn);
+    box.appendChild(menu); box.appendChild(pick_); box.appendChild(btn);
     document.body.appendChild(box);
     root.DSMusic = { key: chosen.key, state: () => ctx ? ctx.state : audio ? (audio.paused ? 'paused' : 'file') : 'off', count: () => played };
+
+    // เปิดอยู่ตอนอยู่หน้าก่อน: เล่นต่อ ถ้าเบราว์เซอร์ไม่ให้เล่นเอง จะเล่นต่อเมื่อแตะหน้าจอครั้งแรก
+    if (S.get('musicOn', false)) {
+      if (idx) begin(true);
+      if (!isOn() || idx === 0) {
+        const go = (e) => {
+          if (box.contains(e.target)) { off(); return; }
+          off();
+          if (S.get('musicOn', false) && !isOn()) { begin(true); paint(); }
+        };
+        const off = () => { document.removeEventListener('pointerdown', go, true); document.removeEventListener('keydown', go, true); };
+        document.addEventListener('pointerdown', go, true); document.addEventListener('keydown', go, true);
+      }
+      paint();
+    }
   }
 
-  document.addEventListener('ds:ready', init);
+  if (root.DS && root.DS.data) init(); else document.addEventListener('ds:ready', init);
 })(typeof window !== 'undefined' ? window : this);

@@ -412,6 +412,8 @@
       renderFooter(data);
       if (document.body.dataset.page === 'home') renderHome(data);
       document.dispatchEvent(new CustomEvent('ds:ready', { detail: data }));
+      // ปุ่มเพลงอยู่ทุกหน้า (หน้าแรกโหลดเองใน index.html) ยกเว้นหน้าของครู
+      if (!window.DSMusic && document.body.dataset.page !== 'teacher' && !document.querySelector('script[src$="js/music.js"]')) loadScript(BASE + 'js/music.js').catch(() => {});
       observeReveal();
     }).catch((err) => {
       const host = document.querySelector('main') || document.body;

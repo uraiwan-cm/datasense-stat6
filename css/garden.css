@@ -100,14 +100,5 @@ a.g-bed:hover, a.g-bed:focus-visible { background: rgba(255, 255, 255, .6); tran
 @keyframes g-deco { 50% { transform: translateY(-9px) rotate(10deg); } }
 @media (prefers-reduced-motion: reduce) { .d-deco { animation: none; } }
 
-/* ---------- ปุ่มเพลงตามเทศกาล (js/music.js) ---------- */
-.music-box { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 90; display: flex; align-items: center; gap: 8px; }
-.music-next { flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--pink); background: var(--card); color: var(--text); box-shadow: var(--shadow-hover); cursor: pointer; font-size: 1.1rem; }
-.music-btn { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 18px 6px 12px; border-radius: 999px; border: 2px solid var(--pink); background: var(--card); color: var(--text); box-shadow: var(--shadow-hover); cursor: pointer; text-align: left; line-height: 1.25; }
-.music-btn .m-ic { font-size: 1.4rem; min-width: 26px; text-align: center; color: var(--pink-ink); }
-.music-btn b { display: block; font: 600 .9rem var(--font-head); }
-.music-btn small { display: block; color: var(--muted); font-size: .75rem; }
-@media (max-width: 640px) { .music-btn { padding: 0; width: 52px; height: 52px; justify-content: center; } .music-btn > span:last-child { display: none; } }
-@media print { .music-box { display: none; } }
 .g-more { display: flex; margin: 10px auto 0; }
 .g-more[hidden] { display: none; }
