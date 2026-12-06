@@ -407,7 +407,7 @@
     loadData().then((data) => {
       window.DS.data = data;
       const here = data.lessons.find((l) => l.no === Number(document.body.dataset.lesson));
-      if (here) Store.set('chapter', here.chapter);
+      if (here) { Store.set('chapter', here.chapter); Store.set('lastLesson', here.no); }   // การ์ด "เรียนต่อ" หน้าแรก
       renderHeader(data);
       renderFooter(data);
       if (document.body.dataset.page === 'home') renderHome(data);

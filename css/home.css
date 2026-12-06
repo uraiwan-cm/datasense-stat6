@@ -82,3 +82,25 @@ body[data-page="home"] .me-section { padding: 28px 0 0; }
   .g-beds:has(li:nth-child(15)) { grid-template-columns: repeat(6, 1fr); gap: 2px; }
 }
 [data-theme="dark"] .hp-bar.now { fill: var(--pink); }
+
+/* การ์ด "เรียนต่อ" (js/continue.js) */
+.go-card { margin: 4px 0 18px; padding: 16px; border-radius: 22px; background: var(--card); border: 2px solid var(--pink); box-shadow: 0 14px 34px rgba(30, 58, 138, .18); max-width: 34em; }
+.hero p.go-kicker, .go-kicker { margin: 0 0 8px; font: 600 .95rem var(--font-head); color: var(--muted); }
+.go-lesson { display: flex; align-items: center; gap: 12px; }
+.go-emoji { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--grad-soft); font-size: 1.9rem; }
+.go-title { display: block; font: 700 1.15rem/1.45 var(--font-head); }
+.go-lesson small, .go-progress small, .go-lv small { display: block; color: var(--muted); font-size: .85rem; }
+.go-progress { margin-top: 10px; }
+.go-bar { display: block; height: 10px; border-radius: 999px; overflow: hidden; background: var(--bg); border: 1px solid var(--border); }
+.go-bar i { display: block; height: 100%; border-radius: 999px; background: var(--grad); }
+.go-card .go-btn { display: flex; justify-content: center; width: 100%; min-height: 54px; margin-top: 12px; font-size: 1.12rem; }
+.go-level { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: var(--text); text-decoration: none; }
+[data-theme="dark"] .go-level { color: var(--text); }
+.go-level > span:first-child { flex: none; font-size: 1.7rem; }
+.go-lv { flex: 1; min-width: 0; font-size: .95rem; }
+.go-lv > .go-bar { height: 8px; margin: 3px 0; }
+.go-other { display: inline-block; margin-top: 8px; padding: 8px 0; font-size: .95rem; }
+/* กล่องสมัคร/เข้าสู่ระบบ: เตี้ยลง สองปุ่มอยู่แถวเดียวกัน */
+.hero .au-hero { flex-wrap: nowrap; gap: 8px; margin: 14px 0 0; padding: 8px; border-width: 1px; max-width: 34em; }
+.hero .au-hero .btn { flex: 1 1 0; min-width: 0; justify-content: center; min-height: 44px; padding: 8px 10px; font-size: .95rem; }
+.hero .au-hero + .hero-cta { margin-top: 14px; }
