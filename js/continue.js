@@ -42,6 +42,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) { module.exports = { pick, started }; return; }
+  root.DSContinue = { pick };
 
   /* ================= ฝั่งเบราว์เซอร์ ================= */
   const DS = root.DS, S = DS.Store, esc = DS.esc;

@@ -1,0 +1,33 @@
+/* ==========================================================
+   daily.css — ภารกิจประจำวัน (หน้า daily.html และแถบบนหน้าแรก)
+   ========================================================== */
+.daily-strip { display: flex; align-items: center; gap: 12px; max-width: 34em; min-height: 64px; margin: -8px 0 18px; padding: 10px 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--border); color: var(--text); text-decoration: none; }
+[data-theme="dark"] a.daily-strip { color: var(--text); }
+.daily-strip .ds-ic { flex: none; font-size: 1.7rem; }
+.daily-strip .ds-text { flex: 1; min-width: 0; line-height: 1.5; }
+.daily-strip small { display: block; color: var(--muted); }
+.daily-strip .ds-go { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--grad); color: #fff; font: 600 .95rem var(--font-head); white-space: nowrap; }
+.daily-strip.is-done .ds-go { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+#dy-root { max-width: 760px; margin: 0 auto; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.dy-head { text-align: center; padding: 18px; }
+.dy-streak { font: 600 1.3rem var(--font-head); }
+.dy-streak small { font-size: .85rem; color: var(--muted); }
+.dy-week { display: flex; justify-content: center; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.dy-week li { flex: 1 1 0; max-width: 52px; padding: 6px 0; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); }
+.dy-week li span[aria-hidden] { display: block; min-height: 1.6em; font-size: 1.15rem; }
+.dy-week li small { color: var(--muted); }
+.dy-week li.on { background: var(--grad-soft); border-color: var(--pink); }
+.dy-week li.today { border-width: 2px; border-color: var(--pink); }
+.dy-count { margin: 12px 0 0; }
+.dy-dots i { display: inline-block; width: 14px; height: 14px; margin-right: 5px; border-radius: 50%; border: 2px solid var(--pink); vertical-align: -1px; }
+.dy-dots i.on { background: var(--pink); }
+.dy-card { margin: 0; }
+.dy-card.is-ok { border-color: #10b981; }
+.dy-end { text-align: center; padding: 22px; border: 2px solid var(--pink); }
+.dy-end h2 { margin-top: 0; font-family: var(--font-head); }
+.dy-end .btn-row { justify-content: center; }
+.dy-card .rv-meta { margin-bottom: 6px; font-size: .85rem; color: var(--muted); }
+.dy-week .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dy-week li { position: relative; }
+.daily-strip .ds-text > b { display: block; }

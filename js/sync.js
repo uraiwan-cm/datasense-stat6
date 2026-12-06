@@ -65,6 +65,18 @@
     if (x.num || y.num) o.num = true;
     return o;
   });
+  // ภารกิจประจำวัน: รวมวันที่ทำครบของทุกเครื่อง ส่วนชุดข้อของวันใช้วันล่าสุด (วันเดียวกันชุดเดียวกันรวมข้อที่ถูก)
+  function daily(a, b) {
+    if (!a || !b) return a || b;
+    const days = Array.from(new Set([].concat(a.days || [], b.days || []))).sort().slice(-400);
+    let run = 0, longest = 0, prev = 0;
+    days.forEach((d) => { const t = Date.parse(d + 'T00:00:00Z') / 86400000; run = t === prev + 1 ? run + 1 : 1; prev = t; longest = Math.max(longest, run); });
+    const key = (x) => [x.day || '', String(Object.keys(obj(x.ok)).length).padStart(3, '0'), (x.ids || []).join()].join('|');
+    const win = key(b) > key(a) ? b : a, lose = win === a ? b : a;
+    const same = a.day === b.day && (a.ids || []).join() === (b.ids || []).join();
+    return { day: win.day, ids: win.ids || [], ok: same ? Object.assign({}, lose.ok, win.ok) : Object.assign({}, win.ok), days: days,
+      best: Math.max(num(a.best), num(b.best), longest), seen: each(a.seen, b.seen, (x, y) => (String(y) > String(x) ? y : x)) };
+  }
   function byId(a, b) {
     const m = new Map();
     [].concat(a || [], b || []).forEach((r) => { if (r && r.id && !m.has(r.id)) m.set(r.id, r); });
@@ -109,6 +121,7 @@
     if (a.surveys || b.surveys) set('surveys', byId(a.surveys, b.surveys));
     if (a.lastLevel !== undefined || b.lastLevel !== undefined) set('lastLevel', max(a.lastLevel, b.lastLevel));
     set('board', board(a.board, b.board));
+    set('daily', daily(a.daily, b.daily));
     set('weekBase', weekBase(a, b));
     if (a.clsDone || b.clsDone) set('clsDone', true);
     return out;
@@ -121,7 +134,7 @@
   /* ================= ฝั่งเบราว์เซอร์ ================= */
   const DS = root.DS, S = DS.Store, CFG = root.DS_CONFIG || {};
   const TIME_ONLY_EVERY = 5 * 60000;
-  const PLAIN = ['acts', 'progress', 'drills', 'misses', 'badges', 'detective', 'tools', 'tests', 'lastLevel', 'board', 'weekBase'];
+  const PLAIN = ['acts', 'progress', 'drills', 'misses', 'badges', 'detective', 'tools', 'tests', 'lastLevel', 'board', 'weekBase', 'daily'];
   const session = () => (root.DSAuth && root.DSAuth.enabled ? root.DSAuth.session() : null);
   const capable = () => { const a = session(); return a && a.sync === 1 ? a : null; };
   const ss = {
