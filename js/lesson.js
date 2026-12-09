@@ -309,7 +309,7 @@
 
   /* ---------- เช็กความเข้าใจ ---------- */
   function quizItem(q, i) {
-    return '<div class="qa" data-quiz="' + q.id + '"><div class="q"><span class="qn">ข้อ ' + (i + 1) + '</span>' + esc(q.q) + '</div>' +
+    return '<div class="qa" data-quiz="' + q.id + '"><div class="q"><span class="qn">ข้อ ' + (i + 1) + '</span>' + DS.fmtQ(q.q) + '</div>' +
       '<fieldset class="opts" aria-label="ตัวเลือกข้อ ' + (i + 1) + '">' + q.choices.map((c, k) =>
         '<label class="opt"><input type="radio" name="' + q.id + '" value="' + k + '"><span>' + esc(c) + '</span></label>').join('') + '</fieldset>' +
       '<div class="feedback" hidden role="status"></div></div>';
@@ -463,7 +463,7 @@
         fb.hidden = false; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
         const note = !ok && DS.wrongNote ? DS.wrongNote(q, pick) : '';
         // ระบายสีเฉพาะตอนตอบถูก ตอนผิดยังให้ลองใหม่จึงไม่บอกใบ้
-        const num = box.querySelector('.qn').outerHTML, c = ok && window.SrcNum ? window.SrcNum.colorize([esc(q.q)], [esc(q.explain)]) : null;
+        const num = box.querySelector('.qn').outerHTML, c = ok && window.SrcNum ? window.SrcNum.colorize([DS.fmtQ(q.q)], [esc(q.explain)]) : null;
         if (c && c.count) window.SrcNum.toggle(box.querySelector('.q'), num + c.problems[0], true);
         else if (window.SrcNum && box.querySelector('.q').dataset.srcOn === '1') window.SrcNum.toggle(box.querySelector('.q'), '', false);
         fb.innerHTML = ok ? '🎉 ถูกต้อง! ' + (c ? c.solutions[0] : esc(q.explain)) : '❌ ยังไม่ถูก ลองเลือกใหม่ได้ <br>' + (note ? '🔍 ' + esc(note) : esc(q.explain));

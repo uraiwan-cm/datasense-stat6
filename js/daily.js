@@ -127,7 +127,7 @@
     const t = load(data), SRC = {};
     const cards = t.st.ids.map((id, i) => {
       const item = t.known.get(id), q = item.q, l = item.l, got = !!t.st.ok[id];
-      let text = esc(q.q), sol = esc(q.explain);
+      let text = DS.fmtQ(q.q), sol = esc(q.explain);
       const src = root.SrcNum ? root.SrcNum.colorize([text], [sol]) : null;
       if (src && src.count) { sol = src.solutions[0] + root.SrcNum.LEGEND; SRC[id] = src.problems[0]; }
       return '<div class="qa dy-card' + (got ? ' is-ok' : '') + '" data-id="' + id + '"><div class="rv-meta"><a href="' + DS.lessonUrl(l.no) + '#sec-quiz">' + esc(DS.lessonName(data, l.no)) + '</a></div>' +

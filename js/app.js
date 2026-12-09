@@ -66,6 +66,8 @@
 
   /* ---------- 2) ตัวช่วยทั่วไป ---------- */
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // โจทย์ "เช็กความเข้าใจ" ใช้ <b> เน้นคำได้ ส่วนอย่างอื่นแสดงเป็นตัวหนังสือ
+  const fmtQ = (s) => esc(s).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
   // ข้อความในข้อมูลเขียน *คำสำคัญ* เพื่อให้แสดงเป็นตัวเอียงไฮไลต์ชมพู
   const fmtTitle = (t) => esc(t).replace(/\*(.+?)\*/g, '<em class="hl">$1</em>');
   const plainTitle = (t) => t.replace(/\*/g, '');
@@ -180,7 +182,7 @@
           '<p>เรียน' + esc(m.subject) + ' ' + termsOf(data).map((t) => t.title + ' ' + t.topic).join(' · ') + ' ทีละคาบ ด้วยตัวอย่างที่อธิบายขั้นตอนและเหตุผล มีแบบฝึกหัดให้ลองทำพร้อมเฉลยทันที และเครื่องมือให้ลองใส่ข้อมูลของตัวเอง เหมือนมีครูนั่งอยู่ข้าง ๆ</p></div>' +
         '<div><h4>ผู้จัดทำ</h4><ul><li>' + esc(m.teacher || 'ครูผู้สอนรายวิชาคณิตศาสตร์') + '</li>' +
           (m.school ? '<li>' + esc(m.school) + '</li>' : '') + (m.contact ? '<li>' + esc(m.contact) + '</li>' : '') + '</ul></div>' +
-        '<div><h4>ลิงก์</h4><ul><li><a href="' + BASE + 'index.html#path">บทเรียน</a></li><li><a href="' + BASE + 'index.html#faq">คำถามที่พบบ่อย</a></li><li><a href="' + BASE + 'tools/index.html">เครื่องมือช่วยคิด</a></li><li><a href="' + BASE + 'group.html">ใบกิจกรรมกลุ่ม</a></li><li><a href="' + BASE + 'classdata.html">ข้อมูลของห้องเรา</a></li><li><a href="' + BASE + 'leaderboard.html">ตารางคะแนนประจำสัปดาห์</a></li><li><a href="' + BASE + 'detective.html">ภารกิจนักสืบข้อมูล</a></li><li><a href="' + BASE + 'formula.html">สรุปสูตร</a></li><li><a href="' + BASE + 'worksheet.html">ใบงานพิมพ์ได้</a></li><li><a href="' + BASE + 'daily.html">ภารกิจประจำวัน</a></li><li><a href="' + BASE + 'week.html">สรุปประจำสัปดาห์</a></li><li><a href="' + BASE + 'review.html">ทบทวนข้อที่ผิดบ่อย</a></li><li><a href="' + BASE + 'assessment.html">ทดสอบ/ประเมิน</a></li><li><a href="' + BASE + 'teacher.html">สำหรับครู</a></li><li><a href="' + BASE + 'privacy.html">นโยบายความเป็นส่วนตัว</a></li></ul></div>' +
+        '<div><h4>ลิงก์</h4><ul><li><a href="' + BASE + 'index.html#path">บทเรียน</a></li><li><a href="' + BASE + 'index.html#faq">คำถามที่พบบ่อย</a></li><li><a href="' + BASE + 'tools/index.html">เครื่องมือช่วยคิด</a></li><li><a href="' + BASE + 'group.html">ใบกิจกรรมกลุ่ม</a></li><li><a href="' + BASE + 'classdata.html">ข้อมูลของห้องเรา</a></li><li><a href="' + BASE + 'leaderboard.html">ตารางคะแนนประจำสัปดาห์</a></li><li><a href="' + BASE + 'detective.html">ภารกิจนักสืบข้อมูล</a></li><li><a href="' + BASE + 'formula.html">สรุปสูตร</a></li><li><a href="' + BASE + 'worksheet.html">ใบงานพิมพ์ได้</a></li><li><a href="' + BASE + 'daily.html">ภารกิจประจำวัน</a></li><li><a href="' + BASE + 'week.html">สรุปประจำสัปดาห์</a></li><li><a href="' + BASE + 'game.html">เกมผจญภัยปราบบอส</a></li><li><a href="' + BASE + 'review.html">ทบทวนข้อที่ผิดบ่อย</a></li><li><a href="' + BASE + 'assessment.html">ทดสอบ/ประเมิน</a></li><li><a href="' + BASE + 'teacher.html">สำหรับครู</a></li><li><a href="' + BASE + 'privacy.html">นโยบายความเป็นส่วนตัว</a></li></ul></div>' +
       '</div><small>© ' + new Date().getFullYear() + ' ' + esc(m.siteName) + ' — ใช้เพื่อการศึกษา</small></div>';
   }
 
@@ -400,7 +402,7 @@
   const loadTest = (set) => fetch(BASE + 'data/' + set.file + '.json').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .catch(() => loadScript(BASE + 'data/' + set.file + '.js').then(() => { if (!window[set.global]) throw new Error('ไม่พบข้อมูลแบบทดสอบ'); return window[set.global]; }));
 
-  window.DS = { TEST_SETS, testSet, loadTest, termOf, chNo, chLabel, termsOf, Store, Progress, lessonsOf, chapterInfo, lessonName, currentChapter, esc, fmtTitle, plainTitle, pad, lessonUrl, toast, loadData, observeReveal, renderMath, confetti, wrongNote, BASE };
+  window.DS = { fmtQ, TEST_SETS, testSet, loadTest, termOf, chNo, chLabel, termsOf, Store, Progress, lessonsOf, chapterInfo, lessonName, currentChapter, esc, fmtTitle, plainTitle, pad, lessonUrl, toast, loadData, observeReveal, renderMath, confetti, wrongNote, BASE };
   initTheme();
 
   document.addEventListener('DOMContentLoaded', () => {

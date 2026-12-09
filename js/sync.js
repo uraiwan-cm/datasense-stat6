@@ -129,6 +129,7 @@
     set('weekBase', weekBase(a, b));
     if (a.weeklog || b.weeklog) set('weeklog', weeklog(a.weeklog, b.weeklog));
     set('weekGoal', weekGoal(a.weekGoal, b.weekGoal));
+    if (a.game || b.game) set('game', each(a.game, b.game, max));   // ดาวดีที่สุดของแต่ละด่าน
     if (a.clsDone || b.clsDone) set('clsDone', true);
     return out;
   }
@@ -140,7 +141,7 @@
   /* ================= ฝั่งเบราว์เซอร์ ================= */
   const DS = root.DS, S = DS.Store, CFG = root.DS_CONFIG || {};
   const TIME_ONLY_EVERY = 5 * 60000;
-  const PLAIN = ['acts', 'progress', 'drills', 'misses', 'badges', 'detective', 'tools', 'tests', 'lastLevel', 'board', 'weekBase', 'daily', 'weeklog', 'weekGoal'];
+  const PLAIN = ['acts', 'progress', 'drills', 'misses', 'badges', 'detective', 'tools', 'tests', 'lastLevel', 'board', 'weekBase', 'daily', 'weeklog', 'weekGoal', 'game'];
   const session = () => (root.DSAuth && root.DSAuth.enabled ? root.DSAuth.session() : null);
   const capable = () => { const a = session(); return a && a.sync === 1 ? a : null; };
   const ss = {

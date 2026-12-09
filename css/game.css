@@ -1,0 +1,49 @@
+/* เกมผจญภัยปราบบอส (game.html) */
+#gm-root { scroll-margin-top: 80px; }
+.gm-how { color: var(--muted); }
+.gm-ch { margin-bottom: 14px; }
+.gm-ch summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+.gm-ch summary::-webkit-details-marker { display: none; }
+.gm-ch summary small { display: block; color: var(--muted); }
+.gm-face { font-size: 2rem; }
+.gm-boss, .gm-lesson, .gm-choice { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 14px; cursor: pointer; text-align: left; }
+.gm-boss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; margin: 14px 0 10px; padding: 14px 16px; border-width: 2px; }
+.gm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.gm-lesson { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; }
+.gm-lesson small { color: var(--muted); }
+.gm-lesson .gm-stars { margin-top: auto; }
+.gm-boss:hover, .gm-lesson:hover, .gm-choice:not([disabled]):hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, .15); }
+.gm-stars { color: #f5a623; letter-spacing: 2px; white-space: nowrap; }
+.gm-stars i { font-style: normal; color: var(--muted); opacity: .35; }
+
+.gm-arena { max-width: 720px; margin: 0 auto; }
+.gm-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gm-hearts { font-size: 1.3rem; }
+.gm-foe { text-align: center; margin: 6px 0 14px; }
+.gm-monster { display: block; font-size: 4.5rem; line-height: 1.2; animation: gm-float 2.4s ease-in-out infinite; }
+.is-boss .gm-monster { font-size: 6rem; }
+.gm-monster.hit { animation: gm-hit .45s; }
+.gm-monster.crit { animation: gm-crit .6s; }
+.gm-monster.taunt { animation: gm-taunt .6s; }
+.gm-monster.down { animation: gm-down .8s forwards; }
+.gm-hp { height: 14px; max-width: 320px; margin: 6px auto 2px; border-radius: 999px; border: 1px solid var(--border); overflow: hidden; }
+.gm-hp i { display: block; height: 100%; background: linear-gradient(90deg, #ff5f6d, #ffc371); transition: width .5s; }
+.gm-pop { min-height: 1.6em; font-weight: 600; }
+.gm-question { font-size: 1.12rem; font-weight: 600; margin-bottom: 10px; overflow-x: auto; }
+.gm-choices { display: grid; gap: 8px; }
+.gm-choice { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; overflow-x: auto; }
+.gm-choice[disabled] { cursor: default; opacity: .65; }
+.gm-choice.right { opacity: 1; border: 2px solid #16a34a; }
+.gm-choice.wrong { opacity: 1; border: 2px solid #dc2626; }
+.gm-key { flex: none; width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); font-size: .85rem; }
+#gm-after .feedback { margin: 12px 0; }
+.gm-end { text-align: center; }
+.gm-end .gm-stars { font-size: 2.4rem; }
+.gm-end .btn-row { justify-content: center; }
+
+@keyframes gm-float { 50% { transform: translateY(-8px); } }
+@keyframes gm-hit { 25% { transform: translateX(-14px) rotate(-8deg); } 50% { transform: translateX(14px) rotate(8deg); } 75% { transform: translateX(-6px); } }
+@keyframes gm-crit { 20% { transform: scale(.7) rotate(-20deg); filter: brightness(2); } 60% { transform: scale(1.2) rotate(15deg); } }
+@keyframes gm-taunt { 50% { transform: scale(1.35); } }
+@keyframes gm-down { to { transform: translateY(14px) rotate(95deg) scale(.7); opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .gm-monster, .gm-monster.hit, .gm-monster.crit, .gm-monster.taunt { animation: none; } .gm-monster.down { animation: none; opacity: .35; } }

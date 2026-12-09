@@ -35,9 +35,9 @@
     const isChoice = kind === 'quiz' || item.type === 'choice';
     const opts = isChoice ? '<fieldset class="opts">' + item.choices.map((c, k) => '<label class="opt"><input type="radio" name="' + item.id + '" value="' + k + '"><span>' + esc(c) + '</span></label>').join('') + '</fieldset>'
       : '<div class="answer-row"><input type="text" inputmode="decimal" autocomplete="off" aria-label="คำตอบ">' + (item.unit ? '<span>' + esc(item.unit) + '</span>' : '') + '</div>';
-    const q = kind === 'quiz' ? esc(item.q) : fill(item.q, item);
+    const q = kind === 'quiz' ? DS.fmtQ(item.q) : fill(item.q, item);
     let sol = kind === 'quiz' ? esc(item.explain) : item.solution;
-    const src = window.SrcNum ? window.SrcNum.colorize([kind === 'quiz' ? esc(item.q) : item.q], [sol], item.data) : null;
+    const src = window.SrcNum ? window.SrcNum.colorize([kind === 'quiz' ? DS.fmtQ(item.q) : item.q], [sol], item.data) : null;
     if (src && src.count) {
       sol = src.solutions[0] + window.SrcNum.LEGEND;
       SRC[item.id] = window.SrcNum.dataClass(kind === 'quiz' ? src.problems[0] : fill(src.problems[0], item), src.usedData);
